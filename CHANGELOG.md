@@ -2,8 +2,46 @@
 
 ### For Users
 
+#### ✨ Highlights
+
+- **libsignal v0.108.8** — refuses a pre-key message reflected to the side
+  that started the session, and Kyber keys with unreduced coefficients
+
+#### Changed
+
+- **libsignal v0.107.0 → v0.108.8** — [compare](https://github.com/signalapp/libsignal/compare/v0.107.0...v0.108.8).
+  Most of the range is in crates this package does not build — networking and
+  typed service APIs (`rust/net`), backups (`rust/message-backup`), key
+  transparency, usernames, zkgroup — and in the Java, Node and Swift bindings.
+  In the crates it does build, besides the refusals under Security below,
+  `IdentityKeyStore` gains `recordReceivedIdentity`, which libsignal calls
+  instead of `saveIdentity` for a message decrypted on an archived session.
+  That message saved nothing before either (since v0.106.0), and this package
+  does not pass the new call on, so what an `IdentityKeyStore` of yours is
+  told does not change. The generated Dart bindings did not change.
+
+  Third-party crates: `hax-lib`, `hax-lib-macros` and `hax-lib-macros-types`
+  0.5.0 are added for `spqr` 1.7.0, beside the 0.3.7 the ML-KEM crates keep.
+  `spqr` moves from 1.6.0 (`06959b4`) to 1.7.0 (`3a69df8`).
+
 #### Security
 
+- **A pre-key message reflected back to its sender is refused** — with
+  libsignal v0.107.0, the pre-key message that starts a session, sent back to
+  the side that sent it as if from its recipient, decrypted there. libsignal
+  v0.108.0 refuses a pre-key message carrying the base key of a session this
+  side started, which an honest peer never sends: `decrypt` throws
+  `LibSignalException` with `invalidMessage`, and the session is left as it was.
+- **A Kyber public key with an unreduced coefficient is refused** — v0.108.8
+  applies FIPS 203's modulus check to every Kyber and ML-KEM public key it
+  encapsulates to. `processPreKeyBundle` with such a key in the bundle, and
+  `KyberKeyPair.fromKeys` with such a public key, throw `invalidKey` ("bad KEM
+  public key"); both accepted it before, and no session is stored.
+- **The post-quantum ratchet refuses two downgrades** (`spqr` 1.7.0) — once a
+  peer has sent a newer version of it, a later message on that session with
+  an older version, or with none, is refused; and once the ratchet has moved
+  past its first epoch, messages keyed by that epoch's empty key are no longer
+  accepted.
 - **curve25519-dalek 5.1.0** — RUSTSEC-2026-0620: on its AVX-512 backend,
   5.0.0 could compute a scalar multiplication on an attacker-chosen Edwards or
   Ristretto point wrongly. That backend is chosen only by an explicit `cfg` or

@@ -233,7 +233,11 @@ fn code_for(error: &SignalProtocolError) -> LibSignalErrorCode {
         | SignalProtocolError::InvalidMacKeyLength(_)
         | SignalProtocolError::BadKEMKeyType(_)
         | SignalProtocolError::WrongKEMKeyType(_, _)
-        | SignalProtocolError::BadKEMKeyLength(_, _) => Code::InvalidKey,
+        | SignalProtocolError::BadKEMKeyLength(_, _)
+        // Since libsignal v0.108.8: a Kyber or ML-KEM public key of the right
+        // length that the KEM's own check refuses (an unreduced coefficient).
+        // Upstream's bindings give it the same code.
+        | SignalProtocolError::BadKEMPublicKey(_) => Code::InvalidKey,
         SignalProtocolError::SignatureValidationFailed => Code::InvalidSignature,
         SignalProtocolError::UntrustedIdentity(_) => Code::UntrustedIdentity,
         SignalProtocolError::InvalidPreKeyId
@@ -367,6 +371,7 @@ mod tests {
         P::BadKEMKeyType(_) => "BadKEMKeyType",
         P::WrongKEMKeyType(_, _) => "WrongKEMKeyType",
         P::BadKEMKeyLength(_, _) => "BadKEMKeyLength",
+        P::BadKEMPublicKey(_) => "BadKEMPublicKey",
         P::BadKEMCiphertextLength(_, _) => "BadKEMCiphertextLength",
     }
 
@@ -423,6 +428,7 @@ mod tests {
             (P::BadKEMKeyType(0x09), Code::InvalidKey),
             (P::WrongKEMKeyType(0x08, 0x09), Code::InvalidKey),
             (P::BadKEMKeyLength(kem::KeyType::Kyber1024, 3), Code::InvalidKey),
+            (P::BadKEMPublicKey(kem::KeyType::Kyber1024), Code::InvalidKey),
             (P::BadKEMCiphertextLength(kem::KeyType::Kyber1024, 3), Code::InvalidMessage),
         ];
         let rows: std::collections::BTreeSet<&str> =
