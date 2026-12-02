@@ -1,5 +1,17 @@
 ## [Unreleased]
 
+### For Users
+
+#### ✨ Highlights
+
+- **libsignal v0.108.8** — rejects non-canonical KEM public keys
+
+#### Changed
+
+- **Prekey bundle processing now rejects non-canonical Kyber keys** — libsignal moves from v0.107.0 to v0.108.8 ([compare](https://github.com/signalapp/libsignal/compare/v0.107.0...v0.108.8)). Auth/profile service and key-transparency, networking, backup, zkgroup, provisioning, language-binding, and bridge changes land in crates or bridges this Dart wrapper does not build or call; the Node build split is packaging work.
+
+  In the bound `libsignal-protocol` crate, the range changes `rust/protocol/src/error.rs`, `kem.rs`, `kem/kyber1024.rs`, `kem/kyber768.rs`, `kem/mlkem1024.rs`, `session_management.rs`, `storage/inmem.rs`, `storage/traits.rs` and `tahini.rs`. Malformed Kyber/ML-KEM public keys with non-canonical coefficients are now rejected during encapsulation, including when processing a prekey bundle, with an invalid key error. The transitive `spqr` dependency moves from v1.6.0 to v1.7.0.
+
 ### For Contributors
 
 #### Changed
