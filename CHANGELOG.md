@@ -4,6 +4,24 @@
 
 #### Changed
 
+- **copier template adopted: v4.22.0 → v4.23.0** — the build hook now
+  bounds waits for download responses and body data with a 60-second stall
+  timeout, and retries stalled downloads; it also adds detection and tailored
+  advice for an untrusted TLS certificate (`hook/build.dart`). The native cache
+  completeness marker is removed before a replacement download, and
+  `web/pkg/.wasm-version` before its files are copied, so an interrupted
+  replacement cannot leave a marker vouching for incomplete files. The
+  `.zip` extraction branch is removed. `Makefile` now reads cargo-ndk's
+  `-tVALUE` and `-t=VALUE` forms when stamping Android ABIs, clears
+  `example_cli/`'s cached hook result after a build, and removes the WASM
+  build stamps before `wasm-pack` starts; `CLAUDE.md` explains that a
+  half-finished `make build-web` leaves no stamp. The test and release
+  workflows now install the NDK in up to three tries, clear partial downloads
+  between attempts, and set `ANDROID_NDK_HOME` before the first try. Finally,
+  `scripts/src/update_changelog.dart` adds the target library and version to
+  summaries that omit them, so separate upstream updates do not produce
+  identical bullets, and changes its prompt to describe what scope exclusions
+  and code generation establish rather than naming those inputs or commands.
 - **copier template adopted: v4.21.0 → v4.22.0** — the integration tests run for
   a pull request or a push to main only when it changes what they read:
   `integration.yml` gives both triggers the same paths, which a test holds equal
