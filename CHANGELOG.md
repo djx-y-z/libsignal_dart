@@ -1,17 +1,34 @@
 ## [Unreleased]
 
+### For Users
+
+#### Fixed
+
+- **The build hook gives up on a server that stops answering** — its
+  20-second limit covered only the connection, so a server that accepted it
+  and then sent nothing, or stopped partway through the library, its checksums
+  file or an error page, held the build until it was killed. Each attempt now
+  waits a minute for the answer and a minute for each piece of it, a stall is
+  tried again like any network failure, and once the hook gives up its process
+  ends: a connection left waiting used to keep it alive.
+- **A certificate this machine does not trust stops the download at once** —
+  it was tried again for a minute and then reported as a network failure. The
+  build now stops at the first `CERTIFICATE_VERIFY_FAILED` and names the usual
+  causes: something such as a proxy answering in GitHub's place with a
+  certificate of its own, or a wrong certificate store or clock.
+- **The download cache no longer vouches for a file it is replacing** — an
+  entry that had lost a file kept its completeness marker while the file was
+  downloaded again, so an interruption left a cut-short library that the next
+  build used as it was. A web app's `web/pkg/` kept its version marker the same
+  way while the module was copied over. Both markers now go first.
+
 ### For Contributors
 
 #### Changed
 
-- **copier template adopted: v4.22.0 → v4.23.0** — the build hook now
-  bounds waits for download responses and body data with a 60-second stall
-  timeout, and retries stalled downloads; it also adds detection and tailored
-  advice for an untrusted TLS certificate (`hook/build.dart`). The native cache
-  completeness marker is removed before a replacement download, and
-  `web/pkg/.wasm-version` before its files are copied, so an interrupted
-  replacement cannot leave a marker vouching for incomplete files. The
-  `.zip` extraction branch is removed. `Makefile` now reads cargo-ndk's
+- **copier template adopted: v4.22.0 → v4.23.0** — brings the build hook
+  fixes under For Users, with a test for each, and drops the hook's unused
+  `.zip` extraction branch. `Makefile` now reads cargo-ndk's
   `-tVALUE` and `-t=VALUE` forms when stamping Android ABIs, clears
   `example_cli/`'s cached hook result after a build, and removes the WASM
   build stamps before `wasm-pack` starts; `CLAUDE.md` explains that a
