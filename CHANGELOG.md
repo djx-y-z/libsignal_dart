@@ -1,9 +1,24 @@
 ## [Unreleased]
 
+### For Users
+
+#### Security
+
+- **curve25519-dalek 5.1.0** — RUSTSEC-2026-0620: on its AVX-512 backend,
+  5.0.0 could compute a scalar multiplication on an attacker-chosen Edwards or
+  Ristretto point wrongly. That backend is chosen only by an explicit `cfg` or
+  by AVX-512 target features at build time, and no build here sets either, so
+  no released library is affected. The lock file moves to the patched version,
+  which `make rust-audit` and `make rust-deny` require.
+
 ### For Contributors
 
 #### Changed
 
+- **The bindings carry the comment rustc 1.100 generates** — it lists
+  `assert_fields_are_eq` once in `lib/src/rust/api/error.dart`, where 1.98 listed
+  it twice, and the check that regenerates the bindings in CI failed every pull
+  request on that one line. Nothing in the API moved.
 - **copier template adopted: v4.21.0 → v4.22.0** — the integration tests run for
   a pull request or a push to main only when it changes what they read:
   `integration.yml` gives both triggers the same paths, which a test holds equal
