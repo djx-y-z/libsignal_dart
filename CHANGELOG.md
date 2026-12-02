@@ -2,6 +2,18 @@
 
 ### For Users
 
+#### ✨ Highlights
+
+- **libsignal v0.108.8** — rejects non-canonical Kyber public keys
+
+#### Changed
+
+- **libsignal v0.108.8 rejects malformed Kyber keys in bundle processing** — [compare](https://github.com/signalapp/libsignal/compare/v0.107.0...v0.108.8). Networking and service changes in `rust/net`, key-transparency changes in `rust/keytrans`, backup changes in `rust/message-backup`, and zkgroup changes are in crates this package does not build. Java, Node and Swift bindings and Node packaging are not called by this Dart wrapper.
+
+  Protocol encapsulation now rejects Kyber/ML-KEM public keys with non-canonical coefficients, including when processing a prekey bundle, with an invalid-key error. This changes what `processPreKeyBundle` accepts during session establishment. The range also changes `rust/core/src/version.rs`, `rust/protocol/src/error.rs`, `rust/protocol/src/kem.rs`, `rust/protocol/src/kem/kyber1024.rs`, `rust/protocol/src/kem/kyber768.rs`, `rust/protocol/src/kem/mlkem1024.rs`, `rust/protocol/src/session_management.rs`, `rust/protocol/src/storage/inmem.rs`, `rust/protocol/src/storage/traits.rs`, `rust/protocol/src/tahini.rs`, `rust/protocol/test-support/src/client_stores.rs`, `rust/protocol/tests/identity_changes.rs` and `rust/protocol/tests/tahini.rs`. The generated Dart bindings did not change.
+
+  Third-party crates move with it: `hax-lib` 0.5.0, `hax-lib-macros` 0.5.0 and `hax-lib-macros-types` 0.5.0. None is added or removed. `spqr` moves from 1.6.0 (`06959b4`) to 1.7.0 (`3a69df8`).
+
 #### Security
 
 - **curve25519-dalek 5.1.0** — RUSTSEC-2026-0620: on its AVX-512 backend,
