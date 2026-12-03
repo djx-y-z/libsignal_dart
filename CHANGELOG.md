@@ -73,6 +73,11 @@
 
 #### Changed
 
+- **pin-project-lite 0.2.19** — 0.2.16 to 0.2.18 were yanked, and
+  `make rust-deny` refuses a yanked crate, so every pull request and `main`
+  failed on it. 0.2.19 only rejects declarations that 0.2.17 wrongly
+  accepted, and the crates here that use it (tokio and `futures-util`)
+  compile unchanged against it.
 - **The bindings carry the comment rustc 1.100 generates** — it lists
   `assert_fields_are_eq` once in `lib/src/rust/api/error.dart`, where 1.98 listed
   it twice, and the check that regenerates the bindings in CI failed every pull
