@@ -43,14 +43,7 @@ yanked = "deny"
 #   - This list and `.cargo/audit.toml` are not interchangeable. cargo-deny
 #     also reports *unmaintained* advisories, which `cargo audit` does not fail
 #     on, so an entry here is often one `make rust-audit` never needed.
-ignore = [
-    # proc-macro-error2 is unmaintained (RUSTSEC-2026-0173). It is a
-    # build-time-only proc-macro pulled transitively by upstream libsignal's
-    # ML-KEM stack (hax-lib-macros -> libcrux). It ships no code into the
-    # binary, has no safe upgrade, and is not actionable from this repo.
-    # Revisit when libsignal updates its libcrux/hax dependencies.
-    "RUSTSEC-2026-0173",
-]
+ignore = []
 
 [licenses]
 version = 2
