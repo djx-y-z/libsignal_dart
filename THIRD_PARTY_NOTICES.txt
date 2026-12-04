@@ -64,7 +64,7 @@ android_logger 0.15.1
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T26], LICENSE-MIT [T50]
 
-anyhow 1.0.104
+anyhow 1.0.105
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T117]
 
@@ -112,7 +112,7 @@ build-target 0.4.0
   License: MIT
   Texts:   LICENSE [T111]
 
-bumpalo 3.20.3
+bumpalo 3.20.4
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T79]
 
@@ -124,7 +124,7 @@ byteorder 1.5.0
   License: Unlicense OR MIT
   Texts:   COPYING [T131], LICENSE-MIT [T122], UNLICENSE [T130]
 
-bytes 1.12.1
+bytes 1.12.2
   License: MIT
   Texts:   LICENSE [T64]
 
@@ -132,7 +132,7 @@ cbc 0.2.1
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T18], LICENSE-MIT [T70]
 
-cc 1.11.1
+cc 1.12.0
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T33]
 
@@ -164,7 +164,7 @@ console_error_panic_hook 0.1.7
   License: Apache-2.0/MIT
   Texts:   LICENSE-APACHE [T19], LICENSE-MIT [T66]
 
-const-oid 0.10.2
+const-oid 0.10.3
   License: Apache-2.0 OR MIT
   Texts:   LICENSE-APACHE [T18], LICENSE-MIT [T85]
 
@@ -288,7 +288,7 @@ equivalent 1.0.3
   License: Apache-2.0 OR MIT
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T53]
 
-errno 0.3.14
+errno 0.3.15
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T34]
 
@@ -300,11 +300,11 @@ fiat-crypto 0.3.0
   License: MIT OR Apache-2.0 OR BSD-1-Clause
   Texts:   LICENSE-APACHE [T119], LICENSE-BSD-1 [T120], LICENSE-MIT [T125]
 
-find-msvc-tools 0.1.15
+find-msvc-tools 0.1.16
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T33]
 
-fixedbitset 0.5.7
+fixedbitset 0.5.9
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T42]
 
@@ -390,7 +390,7 @@ hashbrown 0.15.5
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T46]
 
-hashbrown 0.17.1
+hashbrown 0.17.2
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T46]
 
@@ -459,7 +459,7 @@ indexmap 2.14.2
   License: Apache-2.0 OR MIT
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T52]
 
-inout 0.2.5
+inout 0.2.6
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T18], LICENSE-MIT [T88]
 
@@ -467,15 +467,11 @@ itertools 0.13.0
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T38]
 
-itertools 0.14.0
-  License: MIT OR Apache-2.0
-  Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T38]
-
 itertools 0.15.0
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T38]
 
-itoa 1.0.18
+itoa 1.0.19
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T117]
 
@@ -669,6 +665,10 @@ prettyplease 0.2.37
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T117]
 
+prettyplease 0.3.0
+  License: MIT OR Apache-2.0
+  Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T117]
+
 proc-macro-crate 3.5.0
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T23], LICENSE-MIT [T117]
@@ -685,19 +685,19 @@ proc-macro2 1.0.107
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T117]
 
-prost-build 0.14.4
+prost-build 0.14.6
   License: Apache-2.0
   Texts:   LICENSE [T16]
 
-prost-derive 0.14.4
+prost-derive 0.14.6
   License: Apache-2.0
   Texts:   LICENSE [T16]
 
-prost-types 0.14.4
+prost-types 0.14.6
   License: Apache-2.0
   Texts:   LICENSE [T16]
 
-prost 0.14.4
+prost 0.14.6
   License: Apache-2.0
   Texts:   LICENSE [T16]
 
@@ -747,15 +747,15 @@ redox_syscall 0.5.18
   License: MIT
   Texts:   LICENSE [T61]
 
-regex-automata 0.4.18
+regex-automata 0.4.19
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T35]
 
-regex-syntax 0.8.11
+regex-syntax 0.8.12
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T35], src/unicode_tables/LICENSE-UNICODE [T133]
 
-regex 1.13.1
+regex 1.13.2
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T35]
 
@@ -827,7 +827,7 @@ slab 0.4.12
   License: MIT
   Texts:   LICENSE [T77]
 
-smallvec 1.16.5
+smallvec 1.16.6
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T67]
 
@@ -847,7 +847,7 @@ syn 2.0.119
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T117]
 
-syn 3.0.9
+syn 3.0.10
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T117]
 
@@ -875,11 +875,11 @@ toml_datetime 1.1.3+spec-1.1.0
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T8], LICENSE-MIT [T93]
 
-toml_edit 0.25.19+spec-1.1.0
+toml_edit 0.25.21+spec-1.1.0
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T8], LICENSE-MIT [T93]
 
-toml_parser 1.1.5+spec-1.1.0
+toml_parser 1.1.7+spec-1.1.0
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T8], LICENSE-MIT [T93]
 
@@ -895,7 +895,7 @@ universal-hash 0.6.1
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T18], LICENSE-MIT [T81]
 
-uuid 1.29.0
+uuid 1.29.3
   License: Apache-2.0 OR MIT
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T36]
 
@@ -951,15 +951,15 @@ x25519-dalek 3.0.0
   License: BSD-3-Clause
   Texts:   LICENSE [T62]
 
-zerocopy-derive 0.8.63
+zerocopy-derive 0.8.66
   License: BSD-2-Clause OR Apache-2.0 OR MIT
   Texts:   LICENSE-APACHE [T5], LICENSE-BSD [T99], LICENSE-MIT [T100]
 
-zerocopy 0.8.63
+zerocopy 0.8.66
   License: BSD-2-Clause OR Apache-2.0 OR MIT
   Texts:   LICENSE-APACHE [T5], LICENSE-BSD [T99], LICENSE-MIT [T100]
 
-zeroize 1.9.1
+zeroize 1.9.2
   License: Apache-2.0 OR MIT
   Texts:   LICENSE-APACHE [T6], LICENSE-MIT [T75]
 
@@ -1620,8 +1620,8 @@ Apache License
 ------------------------------------------------------------------------------
 
 Crates:
-  zerocopy-derive@0.8.63
-  zerocopy@0.8.63
+  zerocopy-derive@0.8.66
+  zerocopy@0.8.66
 
 Apache License
                            Version 2.0, January 2004
@@ -1835,7 +1835,7 @@ Crates:
   cmov@0.5.4
   ctutils@0.4.8
   derive-where@1.7.0
-  zeroize@1.9.1
+  zeroize@1.9.2
   zeroize_derive@1.5.0
 
 Apache License
@@ -2275,8 +2275,8 @@ Software.
 
 Crates:
   toml_datetime@1.1.3+spec-1.1.0
-  toml_edit@0.25.19+spec-1.1.0
-  toml_parser@1.1.5+spec-1.1.0
+  toml_edit@0.25.21+spec-1.1.0
+  toml_parser@1.1.7+spec-1.1.0
 
 Apache License
                            Version 2.0, January 2004
@@ -2891,18 +2891,19 @@ Apache License
    limitations under the License.
 
 ------------------------------------------------------------------------------
-[T11] referenced by 22 crate(s)
+[T11] referenced by 23 crate(s)
 ------------------------------------------------------------------------------
 
 Crates:
-  anyhow@1.0.104
+  anyhow@1.0.105
   async-trait@0.1.92
-  itoa@1.0.18
+  itoa@1.0.19
   libc@0.2.191
   num_enum@0.7.6
   num_enum_derive@0.7.6
   pastey@0.2.3
   prettyplease@0.2.37
+  prettyplease@0.3.0
   proc-macro2@1.0.107
   quote@1.0.47
   rustc-hash@2.1.3
@@ -2913,7 +2914,7 @@ Crates:
   serde_derive@1.0.229
   serde_json@1.0.154
   syn@2.0.119
-  syn@3.0.9
+  syn@3.0.10
   thiserror-impl@2.0.21
   thiserror@2.0.21
   unicode-ident@1.0.27
@@ -3941,7 +3942,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ------------------------------------------------------------------------------
-[T16] referenced by 74 crate(s)
+[T16] referenced by 73 crate(s)
 ------------------------------------------------------------------------------
 
 Crates:
@@ -3951,8 +3952,8 @@ Crates:
   autocfg@1.5.1
   backtrace@0.3.77
   bitflags@2.13.2
-  bumpalo@3.20.3
-  cc@1.11.1
+  bumpalo@3.20.4
+  cc@1.12.0
   cexpr@0.6.0
   cfg-if@1.0.5
   crossbeam-deque@0.8.8
@@ -3962,20 +3963,19 @@ Crates:
   displaydoc@0.2.7
   either@1.19.0
   equivalent@1.0.3
-  errno@0.3.14
+  errno@0.3.15
   fastrand@2.5.0
-  find-msvc-tools@0.1.15
-  fixedbitset@0.5.7
+  find-msvc-tools@0.1.16
+  fixedbitset@0.5.9
   gimli@0.34.0
   glob@0.3.4
   hashbrown@0.14.5
   hashbrown@0.15.5
-  hashbrown@0.17.1
+  hashbrown@0.17.2
   heck@0.5.0
   hermit-abi@0.5.3
   indexmap@2.14.2
   itertools@0.13.0
-  itertools@0.14.0
   itertools@0.15.0
   js-sys@0.3.106
   lazy_static@1.5.1
@@ -3993,23 +3993,23 @@ Crates:
   parking_lot_core@0.9.12
   petgraph@0.8.3
   pkg-config@0.3.34
-  prost-build@0.14.4
-  prost-derive@0.14.4
-  prost-types@0.14.4
-  prost@0.14.4
+  prost-build@0.14.6
+  prost-derive@0.14.6
+  prost-types@0.14.6
+  prost@0.14.6
   rayon-core@1.13.0
   rayon@1.12.0
-  regex-automata@0.4.18
-  regex-syntax@0.8.11
-  regex@1.13.1
+  regex-automata@0.4.19
+  regex-syntax@0.8.12
+  regex@1.13.2
   rustc-demangle@0.1.28
   rustc_version@0.4.1
   rustix@1.1.6
   scopeguard@1.2.0
-  smallvec@1.16.5
+  smallvec@1.16.6
   tempfile@3.27.0
   threadpool@1.8.1
-  uuid@1.29.0
+  uuid@1.29.3
   version_check@0.9.5
   wasip2@1.0.4+wasi-0.2.12
   wasm-bindgen-futures@0.4.79
@@ -4445,7 +4445,7 @@ Crates:
   cbc@0.2.1
   chacha20@0.10.2
   cipher@0.5.2
-  const-oid@0.10.2
+  const-oid@0.10.3
   cpubits@0.1.1
   cpufeatures@0.3.1
   crypto-common@0.1.7
@@ -4457,7 +4457,7 @@ Crates:
   hkdf@0.13.0
   hmac@0.13.0
   hybrid-array@0.4.15
-  inout@0.2.5
+  inout@0.2.6
   md-5@0.10.6
   polyval@0.7.3
   sha1@0.11.0
@@ -6533,9 +6533,9 @@ SOFTWARE.
 
 Crates:
   backtrace@0.3.77
-  cc@1.11.1
+  cc@1.12.0
   cfg-if@1.0.5
-  find-msvc-tools@0.1.15
+  find-msvc-tools@0.1.16
   js-sys@0.3.106
   pkg-config@0.3.34
   rustc-demangle@0.1.28
@@ -6577,7 +6577,7 @@ DEALINGS IN THE SOFTWARE.
 ------------------------------------------------------------------------------
 
 Crates:
-  errno@0.3.14
+  errno@0.3.15
 
 Copyright (c) 2014 Chris Wong
 
@@ -6616,9 +6616,9 @@ Crates:
   num-bigint@0.4.8
   num-integer@0.1.47
   num-traits@0.2.19
-  regex-automata@0.4.18
-  regex-syntax@0.8.11
-  regex@1.13.1
+  regex-automata@0.4.19
+  regex-syntax@0.8.12
+  regex@1.13.2
   threadpool@1.8.1
 
 Copyright (c) 2014 The Rust Project Developers
@@ -6652,7 +6652,7 @@ DEALINGS IN THE SOFTWARE.
 ------------------------------------------------------------------------------
 
 Crates:
-  uuid@1.29.0
+  uuid@1.29.3
 
 Copyright (c) 2014 The Rust Project Developers
 Copyright (c) 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon
@@ -6710,13 +6710,12 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[T38] referenced by 5 crate(s)
+[T38] referenced by 4 crate(s)
 ------------------------------------------------------------------------------
 
 Crates:
   either@1.19.0
   itertools@0.13.0
-  itertools@0.14.0
   itertools@0.15.0
   petgraph@0.8.3
 
@@ -6851,7 +6850,7 @@ DEALINGS IN THE SOFTWARE.
 ------------------------------------------------------------------------------
 
 Crates:
-  fixedbitset@0.5.7
+  fixedbitset@0.5.9
 
 Copyright (c) 2015-2017
 
@@ -6989,7 +6988,7 @@ DEALINGS IN THE SOFTWARE.
 Crates:
   hashbrown@0.14.5
   hashbrown@0.15.5
-  hashbrown@0.17.1
+  hashbrown@0.17.2
 
 Copyright (c) 2016 Amanieu d'Antras
 
@@ -7591,7 +7590,7 @@ DEALINGS IN THE SOFTWARE.
 ------------------------------------------------------------------------------
 
 Crates:
-  bytes@1.12.1
+  bytes@1.12.2
 
 Copyright (c) 2018 Carl Lerche
 
@@ -7690,7 +7689,7 @@ DEALINGS IN THE SOFTWARE.
 ------------------------------------------------------------------------------
 
 Crates:
-  smallvec@1.16.5
+  smallvec@1.16.6
 
 Copyright (c) 2018 The Servo Project Developers
 
@@ -7962,7 +7961,7 @@ DEALINGS IN THE SOFTWARE.
 ------------------------------------------------------------------------------
 
 Crates:
-  zeroize@1.9.1
+  zeroize@1.9.2
 
 Copyright (c) 2018-2026 The RustCrypto Project Developers
 
@@ -8081,7 +8080,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 ------------------------------------------------------------------------------
 
 Crates:
-  bumpalo@3.20.3
+  bumpalo@3.20.4
 
 Copyright (c) 2019 Nick Fitzgerald
 
@@ -8284,7 +8283,7 @@ DEALINGS IN THE SOFTWARE.
 ------------------------------------------------------------------------------
 
 Crates:
-  const-oid@0.10.2
+  const-oid@0.10.3
   cpufeatures@0.3.1
 
 Copyright (c) 2020-2026 The RustCrypto Project Developers
@@ -8384,7 +8383,7 @@ DEALINGS IN THE SOFTWARE.
 ------------------------------------------------------------------------------
 
 Crates:
-  inout@0.2.5
+  inout@0.2.6
 
 Copyright (c) 2022-2025 The RustCrypto Project Developers
 Copyright (c) 2022 Artyom Pavlov
@@ -8547,8 +8546,8 @@ DEALINGS IN THE SOFTWARE.
 Crates:
   env_filter@0.1.4
   toml_datetime@1.1.3+spec-1.1.0
-  toml_edit@0.25.19+spec-1.1.0
-  toml_parser@1.1.5+spec-1.1.0
+  toml_edit@0.25.21+spec-1.1.0
+  toml_parser@1.1.7+spec-1.1.0
 
 Copyright (c) Individual contributors
 
@@ -8723,8 +8722,8 @@ DEALINGS IN THE SOFTWARE.
 ------------------------------------------------------------------------------
 
 Crates:
-  zerocopy-derive@0.8.63
-  zerocopy@0.8.63
+  zerocopy-derive@0.8.66
+  zerocopy@0.8.66
 
 Copyright 2019 The Fuchsia Authors.
 
@@ -8756,8 +8755,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ------------------------------------------------------------------------------
 
 Crates:
-  zerocopy-derive@0.8.63
-  zerocopy@0.8.63
+  zerocopy-derive@0.8.66
+  zerocopy@0.8.66
 
 Copyright 2023 The Fuchsia Authors
 
@@ -9852,18 +9851,18 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[T117] referenced by 37 crate(s)
+[T117] referenced by 38 crate(s)
 ------------------------------------------------------------------------------
 
 Crates:
   adler2@2.0.1
-  anyhow@1.0.104
+  anyhow@1.0.105
   async-trait@0.1.92
   curve25519-dalek-derive@0.1.1
   displaydoc@0.2.7
   fastrand@2.5.0
   hermit-abi@0.5.3
-  itoa@1.0.18
+  itoa@1.0.19
   lazy_static@1.5.1
   linux-raw-sys@0.12.1
   minimal-lexical@0.2.1
@@ -9874,6 +9873,7 @@ Crates:
   pin-project-lite@0.2.19
   portable-atomic@1.15.0
   prettyplease@0.2.37
+  prettyplease@0.3.0
   proc-macro-crate@3.5.0
   proc-macro2@1.0.107
   quote@1.0.47
@@ -9886,7 +9886,7 @@ Crates:
   serde_derive@1.0.229
   serde_json@1.0.154
   syn@2.0.119
-  syn@3.0.9
+  syn@3.0.10
   thiserror-impl@2.0.21
   thiserror@2.0.21
   unicode-ident@1.0.27
@@ -10371,7 +10371,7 @@ authorization of the copyright holder.
 ------------------------------------------------------------------------------
 
 Crates:
-  regex-syntax@0.8.11
+  regex-syntax@0.8.12
 
 UNICODE, INC. LICENSE AGREEMENT - DATA FILES AND SOFTWARE
 
