@@ -4,8 +4,7 @@
 
 #### ✨ Highlights
 
-- **libsignal v0.108.8** — refuses a pre-key message reflected to the side
-  that started the session, and Kyber keys with unreduced coefficients
+- **libsignal v0.109.0** — refuses reflected pre-key messages and unreduced Kyber keys; trust warnings omit identity keys
 
 #### Changed
 
@@ -23,6 +22,11 @@
   Third-party crates: `hax-lib`, `hax-lib-macros` and `hax-lib-macros-types`
   0.5.0 are added for `spqr` 1.7.0, beside the 0.3.7 the ML-KEM crates keep.
   `spqr` moves from 1.6.0 (`06959b4`) to 1.7.0 (`3a69df8`).
+- **The v0.109.0 session path logs less identity-key data** — libsignal moves from v0.108.8 to v0.109.0 ([compare](https://github.com/signalapp/libsignal/compare/v0.108.8...v0.109.0)). Other range changes are in `rust/net`, `rust/zkgroup` and `rust/keytrans`, crates this package does not build; upstream bridge and language-binding changes are not built or called by its Dart wrapper. Documentation and CI changes are tooling.
+
+  In `rust/core/src/version.rs`, the version constant changes to `0.109.0`. In `rust/protocol/src/session_management.rs`, the untrusted-identity warnings no longer include the peer's public-key bytes; the same conditions still return `UntrustedIdentity`, so session operation results are unchanged. The generated Dart bindings did not change.
+
+  No third-party crate moves with it. None is added or removed. `spqr` stays at 1.7.0 (`3a69df8`).
 
 #### Security
 
