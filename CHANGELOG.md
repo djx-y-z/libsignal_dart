@@ -4,8 +4,7 @@
 
 #### ✨ Highlights
 
-- **libsignal v0.108.8** — refuses a pre-key message reflected to the side
-  that started the session, and Kyber keys with unreduced coefficients
+- **libsignal v0.109.1** — refuses reflected pre-key messages and unreduced Kyber keys
 
 #### Changed
 
@@ -23,6 +22,11 @@
   Third-party crates: `hax-lib`, `hax-lib-macros` and `hax-lib-macros-types`
   0.5.0 are added for `spqr` 1.7.0, beside the 0.3.7 the ML-KEM crates keep.
   `spqr` moves from 1.6.0 (`06959b4`) to 1.7.0 (`3a69df8`).
+- **libsignal v0.109.1 trims identity-key data from session warnings** — [compare](https://github.com/signalapp/libsignal/compare/v0.108.8...v0.109.1). Avatar URL validation and service API changes land in `rust/net/chat` and the upstream language bindings; this package does not build those crates or expose those bindings. Key-transparency, backup and zkgroup changes land in crates absent from this package's dependency graph. The other bridge, CI and tooling changes are not part of the Signal Protocol surface this package exposes.
+
+  In the crates this package builds, the range changes exactly four files: `rust/core/src/version.rs` changes the version string; `rust/protocol/cross-version-testing/tests/session_rollback_pre_tahini.rs` removes randomized proptest coverage while retaining a deterministic rollback test; and `rust/protocol/tests/tahini.rs` adds a test for an evicted peer-active session and recovery after archiving. In `rust/protocol/src/session_management.rs`, warnings for untrusted identities no longer include the encoded public key; the calls still return `UntrustedIdentity`. The generated Dart bindings did not change.
+
+  No third-party crate moves with it. None is added or removed. `spqr` stays at 1.7.0 (`3a69df8`).
 
 #### Security
 
