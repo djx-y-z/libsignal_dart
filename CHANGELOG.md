@@ -71,6 +71,16 @@
 
 ### For Contributors
 
+#### Added
+
+- **A test that libsignal's identity check comes before a missing signed
+  pre-key** (`rust/src/session_equivalence_tests.rs`) — a pre-key message
+  that would start a new session on a deleted signed pre-key, from a sender
+  that reinstalled, is refused as `UntrustedIdentity` by the bridge and by
+  libsignal alike, never as `InvalidKeyIdentifier`. Nothing pinned that order
+  before; a bridge that refused the missing key itself, before calling
+  libsignal, fails it.
+
 #### Changed
 
 - **pin-project-lite 0.2.19** — 0.2.16 to 0.2.18 were yanked, and

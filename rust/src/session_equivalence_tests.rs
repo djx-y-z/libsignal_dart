@@ -1269,6 +1269,34 @@ fn pre_key_messages_after_the_signed_pre_key_was_deleted() {
     );
 }
 
+/// A pre-key message that would start a new session on a signed pre-key the
+/// recipient no longer has, from a sender whose identity it no longer trusts.
+/// libsignal checks the sender's identity before it reads any pre-key, so the
+/// refusal is `UntrustedIdentity`, not `InvalidKeyIdentifier`. The bridge loads
+/// the keys a message names into its stores before calling libsignal; a bridge
+/// that refused a missing key itself, as it once did, would answer with the
+/// wrong error here, and the comparison would show it.
+#[test]
+fn an_untrusted_sender_is_refused_before_a_missing_signed_pre_key() {
+    let mut c = Conversation::new("untrusted sender, signed pre-key deleted");
+    c.establish(ALICE, BOB);
+    c.apply(Op::Reinstall(BOB));
+    c.apply(Op::Fetch(BOB, ALICE));
+    c.apply(Op::Send(BOB, ALICE));
+    c.apply(Op::DeleteSignedPreKey(ALICE));
+    c.deliver_last(BOB, ALICE);
+    assert_eq!(
+        c.reached.failures.get("UntrustedIdentity").copied(),
+        Some(1),
+        "the new identity was not refused first"
+    );
+    assert_eq!(
+        c.reached.failures.get("InvalidKeyIdentifier"),
+        None,
+        "the missing signed pre-key was reported before the untrusted identity"
+    );
+}
+
 /// Random scripts: messages plain and sealed, delivered in order, out of order,
 /// twice or never; sessions archived and started over by either side; an
 /// identity forgotten, a party reinstalling, its new identity trusted again.
