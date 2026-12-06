@@ -80,6 +80,18 @@
   libsignal alike, never as `InvalidKeyIdentifier`. Nothing pinned that order
   before; a bridge that refused the missing key itself, before calling
   libsignal, fails it.
+- **The isolate-count tests see a count that was not kept**
+  (`test/platform/isolate_count_scenarios.dart`,
+  `test/platform/isolate_count_test.dart`) — both tests passed with a count
+  that was made and then dropped, because a scenario is over before the VM
+  collects anything. The second-library scenario now has the VM collect its
+  garbage before the worker exits, and a new test counts what a worker that
+  has come and gone leaves behind. Which of the two fails depends on what was
+  dropped, measured on Dart 3.10.3 and 3.14.0: with the finalizer still held,
+  the count is undone at the collection and the main isolate loses its
+  answers; with the finalizer dropped along with its object, the count is
+  never undone, nothing hangs, and only the new test, which then finds one
+  count too many, can tell.
 
 #### Changed
 

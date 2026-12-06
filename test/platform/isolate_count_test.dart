@@ -2,7 +2,8 @@
 // library for as long as it lives: one that is not loses every async answer
 // as soon as the last counted isolate shuts down (`countIsolateInLibrary` in
 // lib/src/platform/platform_io.dart). Both ways flutter_rust_bridge 2.13.0
-// leaves an isolate out are reproduced here.
+// leaves an isolate out are reproduced here, and so is the other half of the
+// bargain: an isolate that has gone leaves no count behind.
 //
 // Each scenario runs in a child process (isolate_count_scenarios.dart, which
 // says why), so this file only reads verdicts and never touches the library's
@@ -66,4 +67,26 @@ void main() {
     () async => expectAnswered(await verdictOf('init-race')),
     timeout: const Timeout(Duration(minutes: 3)),
   );
+
+  test('a worker that initialized libsignal, collected its garbage and exited '
+      'leaves the count of isolates where it was', () async {
+    // A count that is never undone hangs nothing, so the scenarios count:
+    // how many times the library's count can be taken down before it
+    // installs its no-op, with a worker having come and gone and without.
+    //
+    // A worker's finalizers can land a moment after the notice of its exit,
+    // and a count that is only late reads like one that was left. One that is
+    // never undone is left every time, so another look tells the two apart.
+    // None was late in 560 runs under load on the machine this was written
+    // on; the runners are slower.
+    var untouched = '';
+    var afterWorker = '';
+    for (var look = 1; look <= 3; look++) {
+      untouched = await verdictOf('counts-held');
+      afterWorker = await verdictOf('counts-held-after-worker');
+      expect(untouched, startsWith('COUNTS'));
+      if (afterWorker == untouched) break;
+    }
+    expect(afterWorker, untouched);
+  }, timeout: const Timeout(Duration(minutes: 3)));
 }
