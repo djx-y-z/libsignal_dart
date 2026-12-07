@@ -4,7 +4,7 @@
 
 #### ✨ Highlights
 
-- **libsignal v0.108.8** — refuses a pre-key message reflected to the side
+- **libsignal v0.109.1** — refuses a pre-key message reflected to the side
   that started the session, and Kyber keys with unreduced coefficients
 
 #### Changed
@@ -23,6 +23,17 @@
   Third-party crates: `hax-lib`, `hax-lib-macros` and `hax-lib-macros-types`
   0.5.0 are added for `spqr` 1.7.0, beside the 0.3.7 the ML-KEM crates keep.
   `spqr` moves from 1.6.0 (`06959b4`) to 1.7.0 (`3a69df8`).
+- **libsignal v0.108.8 → v0.109.1** — [compare](https://github.com/signalapp/libsignal/compare/v0.108.8...v0.109.1).
+  In the crates this package builds, the one change outside upstream's tests
+  is the text of a warning: libsignal no longer writes an untrusted identity's
+  public key into the warning it logs before refusing the message or the send
+  with `UntrustedIdentity`. This package installs no logger, so that warning
+  was never written anywhere, and what every call returns or throws stays as
+  it was. The rest of the range is in crates this package does not build —
+  networking (`rust/net`), key transparency, backups, zkgroup and the bridge
+  layer — and in the Java, Node and Swift bindings. The generated Dart
+  bindings did not change, no third-party crate moves, and `spqr` stays at
+  1.7.0 (`3a69df8`).
 
 #### Security
 
