@@ -398,14 +398,23 @@ String? _readWasmVersionMarker(Directory webPkgDir) {
 /// Records which version provisioned `web/pkg/` so a later build can detect an
 /// upgrade and refresh. Best-effort: a write failure must not fail the build —
 /// without the marker the next build simply re-provisions.
-void _writeWasmVersionMarker(Directory webPkgDir, String version) {
+///
+/// The marker is given the modification time of [derivedFrom], the file its
+/// content was read from, when there is one; see [refreshWebPkg] for why.
+void _writeWasmVersionMarker(
+  Directory webPkgDir,
+  String version, {
+  File? derivedFrom,
+}) {
   try {
     if (!webPkgDir.existsSync()) {
       webPkgDir.createSync(recursive: true);
     }
-    File(
-      '${webPkgDir.path}/$_wasmVersionMarkerName',
-    ).writeAsStringSync('$version\n');
+    final marker = File('${webPkgDir.path}/$_wasmVersionMarkerName')
+      ..writeAsStringSync('$version\n');
+    if (derivedFrom != null) {
+      marker.setLastModifiedSync(derivedFrom.lastModifiedSync());
+    }
   } catch (_) {
     // Non-fatal.
   }
@@ -505,7 +514,12 @@ Future<void> _handleWebBuild(
     output.dependencies.add(lockUri);
     // ignore: avoid_print
     print('Using local WASM build from ${localWasmDir.path}');
-    await refreshWebPkg(localWasmDir.uri, webPkgDir, _localWasmMarker);
+    await refreshWebPkg(
+      localWasmDir.uri,
+      webPkgDir,
+      _localWasmMarker,
+      derivedFrom: File('${localWasmDir.path}/$localBuildStampName'),
+    );
     return;
   }
 
@@ -543,11 +557,40 @@ Future<void> _handleWebBuild(
 
   // Copy WASM files to web/pkg/ and record the version so the next build can
   // detect an upgrade and refresh instead of serving stale binaries.
-  await refreshWebPkg(cacheDir, webPkgDir, version);
+  await refreshWebPkg(
+    cacheDir,
+    webPkgDir,
+    version,
+    derivedFrom: File.fromUri(packageRoot.resolve('rust/Cargo.toml')),
+  );
 }
 
 /// Fills [webPkgDir] with [files] from [sourceDir], then records [marker]
 /// there: the version they came from, or the local build's sentinel.
+///
+/// The marker is a dependency the hook declares, so that a wiped web/pkg/ runs
+/// it again, and it is also a file the hook writes. hooks_runner takes a
+/// dependency modified after it started the hook for one that changed under
+/// it: it prints "File modified during build. Build must be rerun.", in red in
+/// the output of a build that succeeds, and holds the hook's result for stale.
+/// Dart 3.10 reads a modification time to the second, so there that was every
+/// run of the hook that outlasted the second it started in: a download always,
+/// the copy of a local build now and then. Dart 3.14 reads it to the
+/// millisecond, and there it was every run that wrote the marker. Two things
+/// here keep the hook's own writing from reading as that:
+///
+/// - Nothing is written when [webPkgDir] holds exactly this already (see
+///   [webPkgHolds]). A local build was laid out again on every run of the
+///   hook, its marker being a sentinel that names no version. Where
+///   hooks_runner is asked on every launch, as under `flutter run` from
+///   Flutter 3.44, a run reported that way was therefore followed by another
+///   on the next launch, and that one could be reported in its turn.
+/// - The marker takes the modification time of [derivedFrom], the file its
+///   content was read from: the crate manifest for a version, the local
+///   build's stamp for the sentinel. Both are dependencies in their own right,
+///   so a marker as old as its source is reported exactly when the source is.
+///   Without it the build that lays web/pkg/ out printed that line, once for
+///   every install and every upgrade.
 ///
 /// The old marker goes first. A marker naming this version is what lets the
 /// next build skip all of this, and one left in place while the files are
@@ -558,11 +601,46 @@ Future<void> refreshWebPkg(
   Directory webPkgDir,
   String marker, {
   List<String> files = _wasmFiles,
+  File? derivedFrom,
 }) async {
+  if (webPkgHolds(sourceDir, webPkgDir, marker, files: files)) return;
   final old = File('${webPkgDir.path}/$_wasmVersionMarkerName');
   if (old.existsSync()) old.deleteSync();
   await _copyWasmFilesToAppRoot(sourceDir, webPkgDir, files);
-  _writeWasmVersionMarker(webPkgDir, marker);
+  _writeWasmVersionMarker(webPkgDir, marker, derivedFrom: derivedFrom);
+}
+
+/// Whether [webPkgDir] holds every one of [files] byte for byte as [sourceDir]
+/// has it, under [marker].
+///
+/// Bytes, not names or times: the local build's marker is the same sentinel
+/// after every rebuild, so only the files themselves say whether the copy is
+/// the build that is there now. A file that cannot be read counts as a
+/// difference, which costs one more copy. Public for its tests.
+bool webPkgHolds(
+  Uri sourceDir,
+  Directory webPkgDir,
+  String marker, {
+  List<String> files = _wasmFiles,
+}) {
+  if (_readWasmVersionMarker(webPkgDir) != marker) return false;
+  try {
+    for (final name in files) {
+      final source = File.fromUri(sourceDir.resolve(name));
+      final copy = File('${webPkgDir.path}/$name');
+      if (!source.existsSync() || !copy.existsSync()) return false;
+      if (source.lengthSync() != copy.lengthSync()) return false;
+      final sourceBytes = source.readAsBytesSync();
+      final copyBytes = copy.readAsBytesSync();
+      if (sourceBytes.length != copyBytes.length) return false;
+      for (var i = 0; i < sourceBytes.length; i++) {
+        if (sourceBytes[i] != copyBytes[i]) return false;
+      }
+    }
+  } on FileSystemException {
+    return false;
+  }
+  return true;
 }
 
 /// The files of a local WASM build that exist now, for the hook to declare as

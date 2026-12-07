@@ -95,6 +95,14 @@
 
 #### Changed
 
+- **copier template adopted: v4.23.0 → v4.24.0** — completes Flutter SDK setup and updates native-library counting, build tooling, web hooks and update workflows.
+  `.github/actions/setup-fvm/action.yml` now runs `fvm flutter precache --universal` after installation, so SDK packages such as `sky_engine` are present before `dart pub get`. `lib/src/platform/platform_io.dart` counts an isolate once per native library, keyed by the address of that library’s counting function; retrying initialization with another library no longer leaves that library uncounted.
+
+  `hook/build.dart` avoids rewriting `web/pkg/` when its marker and files already match, and sets a written marker’s modification time from the manifest or local build stamp it came from. This prevents the hook’s own marker write from making its declared dependency appear modified during the build. In `Makefile`, `stamp_build` now consults `cargo metadata` for the build and workspace directories before stamping; `CARGO_DENY_VERSION` pins cargo-deny to 0.22.3, and `rust-deny` rejects a different version. `rust-update` now calls the new `scripts/update_lockfile.dart`, which can unlock up to three resolver-conflicting crates, once each, before retrying the update.
+
+  `.github/workflows/check-libsignal-updates.yml` adds a conditional `make rust-check` before opening an update pull request and reports failures with `compile-failed`; that label also blocks superseding older failed updates. It adds a `repair-on-red` job configured to wait for Tests on the pushed commit. `.github/workflows/repair-build.yml` expands failure-log summaries to include tool `error:` lines, conditionally installs cargo-deny or cargo-audit, and removes `compile-failed` on the recovery path. `.github/workflows/refresh-notices.yml` also runs after failed Tests runs from this repository’s `dependabot/cargo/` pull-request branches.
+
+  `scripts/update_evidence.dart` now writes compare evidence with missing bound-crate patches filled from local diffs and uses gathered evidence for other git-dependency ranges. `scripts/src/update_changelog.dart` is conflicted: the template side offers local-diff fallback for capped or patchless compares, ordered patch evidence, and ranges for other git dependencies; those changes are not yet the resolved outcome. `scripts/src/upstream_source.dart` and `test/scripts/release_frb_test.dart` are also conflicted; their template sides offer formatter-stable crate lists and test-name constants/assertions, respectively, not adopted outcomes. `scripts/src/release_frb.dart` now logs the crate name dynamically. Formatter-stable constants/layout changes also appear in `scripts/src/common.dart` and `test/platform/native_asset_search_paths_test.dart`.
 - **pin-project-lite 0.2.19** — 0.2.16 to 0.2.18 were yanked, and
   `make rust-deny` refuses a yanked crate, so every pull request and `main`
   failed on it. 0.2.19 only rejects declarations that 0.2.17 wrongly
