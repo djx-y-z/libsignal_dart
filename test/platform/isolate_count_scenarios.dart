@@ -6,7 +6,8 @@
 // place.
 //
 //   dart --disable-dart-dev test/platform/isolate_count_scenarios.dart \
-//       <second-library|init-race|counts-held|counts-held-after-worker>
+//       <second-library|retried-init|init-race|counts-held|
+//        counts-held-after-worker>
 //
 // The bare VM, not `dart run`, which would copy the hooked library over the
 // one the test runner has loaded (the test says more). The library is the one
@@ -24,7 +25,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_rust_bridge/src/generalized_frb_rust_binding/generalized_frb_rust_binding.dart';
 import 'package:libsignal/libsignal.dart';
 import 'package:libsignal/src/platform/platform_io.dart'
-    show getLibraryName, nativeAssetSearchPaths;
+    show countIsolateInLibrary, getLibraryName, nativeAssetSearchPaths;
 
 /// Whether an async call is answered. An isolate this library no longer
 /// counts, once the last counted one has shut down, posts every answer to a
@@ -158,6 +159,53 @@ Future<String> secondLibrary() async {
       : 'HANG the main isolate lost its answers when the worker exited';
 }
 
+/// An `init` that failed after it had counted the isolate is tried again
+/// with another library, in an isolate where another flutter_rust_bridge
+/// library was initialized first; then a worker initializes only this one and
+/// exits.
+///
+/// The failed attempt leaves the isolate counted in the library it loaded.
+/// The next one loads another native image, which keeps a count of its own,
+/// and the isolate has to be counted there as well: counted once altogether,
+/// it was left out of the library it went on to use, and the worker's exit
+/// took that library's count to zero. Deterministic.
+Future<String> retriedInit() async {
+  final ours = loadedLibraryPath();
+  final extension = ours.substring(ours.lastIndexOf('.'));
+  final copies = Directory.systemTemp.createTempSync('frb_retried_init_').path;
+  final other = '$copies/other_frb_library$extension';
+  final abandoned = '$copies/abandoned_attempt$extension';
+  File(ours).copySync(other);
+  File(ours).copySync(abandoned);
+  final images = {
+    for (final path in [ours, other, abandoned])
+      DynamicLibrary.open(
+        path,
+      ).lookup<Void>('frb_create_shutdown_callback').address,
+  };
+  if (images.length != 3) {
+    return 'SKIP the copies of the library are not separate native images '
+        'here';
+  }
+
+  GeneralizedFrbRustBinding(ExternalLibrary.open(other)).initShutdownWatcher();
+  // What an `init` that failed after counting the isolate leaves behind: no
+  // library initialized, and the isolate counted in the one it had loaded.
+  countIsolateInLibrary(ExternalLibrary.open(abandoned));
+  await LibSignal.init();
+  if (!await answers()) return 'HANG before any worker ran';
+  await collectGarbage();
+
+  final workerAnswered = await inIsolate(() async {
+    await LibSignal.init();
+    return answers();
+  });
+  if (!workerAnswered) return 'HANG in the worker';
+  return await answers()
+      ? 'OK the main isolate is answered after the worker exited'
+      : 'HANG the main isolate lost its answers when the worker exited';
+}
+
 typedef _Create =
     Pointer<NativeFunction<Void Function(Pointer<Void>)>> Function();
 
@@ -245,6 +293,7 @@ Future<String> countsHeld({required bool afterWorker}) async {
 Future<void> main(List<String> args) async {
   final verdict = switch (args.single) {
     'second-library' => await secondLibrary(),
+    'retried-init' => await retriedInit(),
     'init-race' => await initRace(),
     'counts-held' => await countsHeld(afterWorker: false),
     'counts-held-after-worker' => await countsHeld(afterWorker: true),

@@ -62,6 +62,13 @@ void main() {
   );
 
   test(
+    'an init tried again with another library, after one that failed, '
+    'counts the isolate in the library it goes on to use',
+    () async => expectAnswered(await verdictOf('retried-init')),
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  test(
     'an isolate initializing while another keeps counting to zero is '
     'counted before the post function is installed',
     () async => expectAnswered(await verdictOf('init-race')),

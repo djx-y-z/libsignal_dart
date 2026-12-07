@@ -130,13 +130,7 @@ A paragraph that belongs to the section, not to the bullet.
       final result = stampFrbHighlight(changelog, '5.2.0');
       final lines = result.split('\n');
 
-<<<<<<< before updating
-      final frbIdx = lines.indexWhere(
-        (l) => l.contains('**libsignal_frb v5.2.0**'),
-      );
-=======
       final frbIdx = lines.indexWhere((l) => l.contains('**$_frb v5.2.0**'));
->>>>>>> after updating
       final lastContinuationIdx = lines.indexWhere((l) => l.contains('effect'));
       expect(frbIdx, greaterThan(lastContinuationIdx));
 
@@ -204,19 +198,6 @@ A paragraph that belongs to the section, not to the bullet.
 ''';
       final result = stampFrbHighlight(changelog, '5.2.0');
       final lines = result.split('\n');
-<<<<<<< before updating
-      final libsignalIdx = lines.indexWhere(
-        (l) => l.contains('**libsignal v0.97.4**'),
-      );
-      final frbIdx = lines.indexWhere(
-        (l) => l.contains('**libsignal_frb v5.2.0**'),
-      );
-      expect(libsignalIdx, greaterThanOrEqualTo(0));
-      expect(
-        frbIdx,
-        equals(libsignalIdx + 1),
-        reason: 'frb line should follow the libsignal highlight',
-=======
       final nativeIdx = lines.indexWhere(
         (l) => l.contains('**$_lib v0.97.4**'),
       );
@@ -226,7 +207,6 @@ A paragraph that belongs to the section, not to the bullet.
         frbIdx,
         equals(nativeIdx + 1),
         reason: 'frb line should follow the $_lib highlight',
->>>>>>> after updating
       );
       // Did not leak into the released section.
       final releasedIdx = lines.indexWhere((l) => l.startsWith('## [6.0.0]'));

@@ -62,7 +62,13 @@ patch shows — the same result for every input, or a different one:
   `identity_key.rs` is `IdentityKeyPair`; `proto.rs` and `proto/` are the bytes
   every parse and `serialize` reads and writes; `storage.rs` and its directory
   are the store callbacks; `error.rs` holds the variants `LibSignalErrorCode`
-  maps.
+  maps. The bridge runs libsignal on stores of its own and then replays their
+  writes to the Dart stores, and one callback is never replayed:
+  `IdentityKeyStore`'s `record_received_identity`, which the bridge leaves to
+  libsignal's default, a call that does nothing. So a change to what that call
+  is told reaches no Dart store, while a change that moves a case between it
+  and `save_identity` decides whether the Dart store's `saveIdentity` is called
+  for that case at all.
 - `signal-crypto`: its AES-256-CBC (`aes_cbc.rs`) is what `triple_ratchet.rs`
   and `group_cipher.rs` call to encrypt and decrypt the body of every Double
   Ratchet and every SenderKey message.
@@ -93,20 +99,21 @@ asserted it as a standing fact, when the encoder was byte-identical across the
 two tags and the real change was a security hardening — a peer could no longer
 turn post-quantum ratcheting off by presenting a version the client does not
 recognise. The model hedged the claim it was handed; the premise was still
-wrong. **`spqr` is a different repository, so a version bump here is the only
-trace it leaves in the libsignal compare the prompt is given — its contents are
-never in that material.** So treat the bump as in scope and report it as the
-version move it is, and make no claim about what changed inside it — not even
-that the material does not say: a reader of the CHANGELOG has no material. Do
-not infer the change from the bump, from the dependency's name, or from this
-paragraph.
-
-⚠️ And nothing here may tell the model to go and fetch that range. This file is
-pasted into a prompt whose client sends a plain completion with **no tools at
-all**, so an instruction to run a command is one it cannot follow and can only
-appear to satisfy by inventing the answer — the same failure, one level up.
-Reading the range by hand is the job of whoever finishes the pull request;
-CLAUDE.md carries the command.
+wrong. **So what moved inside `spqr` is read from its own range, never from
+its version.** `spqr` is a different repository, and the libsignal compare
+shows it only as a version in a manifest; when it moves, its own range comes
+in the section for git dependencies from other repositories, with patches.
+Describe what those patches show, by the same rules as the patches of the
+crates this package builds, and name which of the effects above — the bytes on
+the wire, how many messages an epoch takes, whether a message is accepted — a
+change reaches only where its patch shows it reaching one. When that section is
+absent or does not name `spqr`, its contents are not in the material: make no
+claim about what changed inside it — not even that the material does not say,
+since a reader of the CHANGELOG has no material. The version move itself is in
+the paragraph the script appends to the entry. Do not infer a change from the
+bump, from the dependency's name, or from this paragraph. And the model that
+reads this has no tools, so nothing in this file may ask it to fetch or run
+anything: it could only appear to, by inventing the answer.
 
 ## Not bound or exposed
 

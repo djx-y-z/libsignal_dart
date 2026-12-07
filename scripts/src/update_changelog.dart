@@ -2024,16 +2024,12 @@ const changelogScopePath = '.github/agent-prompts/changelog-scope.md';
 /// with six. A single string would be collapsed onto one line for the short
 /// answer and split for the long one, and the template source can only be
 /// correct for one of them.
-<<<<<<< before updating
-const boundCrateNames = <String>['`libsignal-protocol`', '`libsignal-core`'];
-=======
 const boundCrateNames = <String>[
   // One per line however short they are: this comment keeps `dart format`
   // from joining them, which it would do for some answers and not others.
   '`libsignal-protocol`',
   '`libsignal-core`',
 ];
->>>>>>> after updating
 
 /// [boundCrateNames] as the prompt writes them; empty when none are answered.
 final boundCrates = boundCrateNames.join(', ');
