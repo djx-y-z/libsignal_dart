@@ -654,17 +654,21 @@ template writes that file once and never overwrites it, so keeping it current is
 this project's job — a stale list is how somebody else's release notes end up
 described as our features.
 
-**The `spqr` range is read by a person, from the update's evidence.** The
+**The model reads the `spqr` range, and a person checks what it wrote.** The
 sparse post-quantum ratchet runs inside the exposed Double Ratchet but is its
-own repository, so a bump leaves exactly one trace in the libsignal compare the
-prompt is given — a version number in a manifest. The model is sent a plain
-completion with no tools, so it cannot go and look, and the scope file is
-deliberately written so that it never asks it to. A moved `spqr` also keeps the
-update from being eligible to merge unread. Its range — commits, files and
-patches — is `other-git-deps/spqr.md` in the `update-evidence` artifact the
-update workflow attaches to its run (the pull request links it), and
-`make update-evidence ARGS="--out <dir>"` writes the same locally; the build
-repair's agent gets it in `.agent-scratch/evidence/`.
+own repository, so the libsignal compare shows a bump only as a version number
+in a manifest. The update therefore fetches `spqr`'s own range — commits, files
+and patches — and gives it to the model in a section of its own, and the scope
+file asks it to describe what those patches show. When that fetch fails, the
+section is missing and the scope file asks for no claim about what changed
+inside. The model is still sent a plain completion with no tools, so nothing in
+the scope file may ask it to fetch anything. A moved `spqr` keeps the update
+from being eligible to merge unread, so the entry is read against the range: it
+is `other-git-deps/spqr.md` in the `update-evidence` artifact the update
+workflow attaches to its run (the pull request links it, and its README names a
+range that could not be fetched), and `make update-evidence ARGS="--out <dir>"`
+writes the same locally; the build repair's agent gets it in
+`.agent-scratch/evidence/`.
 
 ⚠ **Then diff the encoder, not just the file list.** On 1.5.3 → 1.6.0 the
 serializer moved in the diff and was byte-identical all the same — the parsing

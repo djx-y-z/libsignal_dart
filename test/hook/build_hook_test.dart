@@ -821,6 +821,72 @@ void main() {
           );
           expect(marker().existsSync(), isFalse);
         });
+
+        Future<void> refresh({File? derivedFrom}) => build_hook.refreshWebPkg(
+          Directory('${dir.path}/cache/').uri,
+          pkg,
+          '2.0.0',
+          files: files,
+          derivedFrom: derivedFrom,
+        );
+        File copied(String name) => File('${pkg.path}/$name');
+        // A time no write of these tests can leave on a file.
+        final longAgo = DateTime(2001);
+
+        test('is left untouched when it holds all of it already', () async {
+          // hooks_runner takes a dependency written while the hook ran for
+          // one that changed under it, and holds the hook's result for stale.
+          // The marker is such a dependency, and a local build was laid out
+          // on every run of the hook, so one run reported that way led to
+          // the next.
+          await refresh();
+          final all = [marker(), ...files.map(copied)];
+          for (final file in all) {
+            file.setLastModifiedSync(longAgo);
+          }
+
+          await refresh();
+
+          for (final file in all) {
+            expect(file.lastModifiedSync(), longAgo, reason: file.path);
+          }
+        });
+
+        test('is laid out again when a file differs', () async {
+          // A local build's marker is the same sentinel after every rebuild,
+          // so it cannot say the copy is the build that is there now, and
+          // neither can a length: this one is the same.
+          await refresh();
+          copied('module_bg.wasm').writeAsStringSync('THE MODULE');
+
+          await refresh();
+
+          expect(copied('module_bg.wasm').readAsStringSync(), 'the module');
+          expect(marker().readAsStringSync(), '2.0.0\n');
+        });
+
+        test('is laid out again when a file is gone', () async {
+          await refresh();
+          copied('module.js').deleteSync();
+
+          await refresh();
+
+          expect(copied('module.js').readAsStringSync(), 'loader');
+        });
+
+        test('gets a marker as old as its source', () async {
+          // A file the hook has just written is newer than the moment
+          // hooks_runner started the hook, which is all it takes to be
+          // reported as modified during the build.
+          final manifest = File('${dir.path}/Cargo.toml')
+            ..writeAsStringSync('version = "2.0.0"\n')
+            ..setLastModifiedSync(longAgo);
+
+          await refresh(derivedFrom: manifest);
+
+          expect(marker().readAsStringSync(), '2.0.0\n');
+          expect(marker().lastModifiedSync(), longAgo);
+        });
       });
 
       test('fails when the archive lacks a file', () async {

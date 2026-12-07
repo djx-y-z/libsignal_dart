@@ -68,6 +68,30 @@
   downloaded again, so an interruption left a cut-short library that the next
   build used as it was. A web app's `web/pkg/` kept its version marker the same
   way while the module was copied over. Both markers now go first.
+- **An isolate is counted in each native library it initializes** — since
+  9.0.0, `LibSignal.init` counts the isolate in the native library it loads, so
+  that a worker's exit cannot leave the main isolate's calls unanswered. It
+  remembered only that the isolate had been counted, not in which library. An
+  `init` that failed after counting it and was tried again with another
+  `libraryPath` loaded another native image, which keeps a count of its own,
+  and the isolate stayed counted in the first alone. Where another
+  flutter_rust_bridge package had been initialized first in that isolate, a
+  worker that initialized only libsignal and exited then took the count of the
+  library in use to zero, and the main isolate's async calls were never
+  answered again. Each library now keeps its own entry, so the same library
+  opened twice is still counted once.
+- **A web build no longer reports the hook's version marker as modified** — the
+  build hook declares `web/pkg/.wasm-version` as an input, so that a deleted
+  `web/pkg/` runs it again, and it also writes that file, which the hooks
+  runner took for a change made under it: the build that laid out `web/pkg/`
+  printed "File modified during build. Build must be rerun." in red although it
+  succeeded, and under `flutter run` on Flutter 3.50.1 a local WASM build was
+  laid out and reported again at every launch. The hook now leaves `web/pkg/`
+  alone when it already holds the same files under the same marker, and a
+  marker it writes takes the modification time of the file its content came
+  from. With a real download of the 8.0.1 module on Flutter 3.38.4, the old
+  hook printed the line and the new one does not; a `web/pkg/` deleted by hand
+  still runs the hook again.
 
 ### For Contributors
 
@@ -92,9 +116,67 @@
   answers; with the finalizer dropped along with its object, the count is
   never undone, nothing hangs, and only the new test, which then finds one
   count too many, can tell.
+- **A test of an `init` tried again with another library**
+  (`test/platform/isolate_count_scenarios.dart`,
+  `test/platform/isolate_count_test.dart`) — the `retried-init` scenario
+  initializes another flutter_rust_bridge library first, counts the isolate in
+  a copy of this one as a failed `init` would, then runs `LibSignal.init` and a
+  worker that uses only libsignal. With the count this adoption replaces, the
+  main isolate loses its answers when the worker exits; with the new one it is
+  answered.
 
 #### Changed
 
+- **copier template adopted: v4.23.0 → v4.24.0** — brings the two fixes under
+  For Users, with a test for each, and what the four bullets after this one
+  describe. Besides those, the update workflow runs `make rust-check` once its
+  lock update and codegen have completed, labels a pull request that does not
+  compile `compile-failed` before anyone opens it, and hands it to the build
+  repair as soon as Tests confirms it. The repair now starts from the tools'
+  own `error:` lines as well as the runner's, and re-runs the failed job's
+  command before it calls the work done. The update entry is written from the
+  patches even on a compare at its 300-file cap, which the script fills from a
+  blobless fetch, and a crate version that joins the graph beside one that
+  stays is no longer called a move. `make rust-update` unlocks a locked crate
+  an upstream bump needs a newer version of, at most three, each once;
+  `CARGO_DENY_VERSION` pins cargo-deny to 0.22.3; and `refresh-notices.yml`
+  also runs when Tests fails on a Dependabot cargo pull request, so its
+  notices follow within the hour, not the next morning. The scripts and their
+  tests render as `dart format` lays them out, which is why this adoption's
+  three conflicts were line breaks alone; each took the template's side.
+- **The update entry reads what moved inside `spqr` from its own range**
+  (`.github/agent-prompts/changelog-scope.md`, `CLAUDE.md`) — the scope file
+  told the model to say nothing about `spqr`'s contents, since the prompt
+  carried only its version. The update now hands the model `spqr`'s own range
+  with patches, so the scope file asks for what those patches show, and keeps
+  the old rule for an update whose range could not be fetched. It also names
+  the one store callback the bridge never replays to a Dart store,
+  `record_received_identity`: in a trial run for libsignal v0.108.8 the model
+  wrote that the call reports the received identity, which no Dart store is
+  told.
+- **RUSTSEC-2026-0173 is no longer ignored** (`rust/deny.toml`) — cargo-deny
+  0.22.3, the version `make rust-deny` now requires, reports the entry as
+  `advisory-not-detected` ("no crate matched advisory criteria"), the warning
+  `deny.toml` names as the signal to delete it. `proc-macro-error2` stays in
+  the graph, and `make rust-audit` still warns about it. Run
+  `make setup-rust-tools` once to get that cargo-deny.
+- **CI completes a newly installed Flutter SDK before using it**
+  (`.github/actions/setup-fvm/action.yml`) — `fvm install` leaves out the
+  packages the engine brings, sky_engine among them, which the first `flutter`
+  command downloads, and the integration jobs' first use of the SDK is
+  `dart pub get`. On a runner with no cached SDK, both Apple integration jobs
+  stopped at "could not find package sky_engine in the Flutter SDK" on three
+  runs. The action now runs `flutter precache --universal` after the install;
+  on a warm SDK it downloads nothing, and on twelve jobs that installed Flutter
+  from nothing (#177) it fetched sky_engine in each and all of them passed.
+- **`make build` asks cargo where it builds before stamping** (`Makefile`) —
+  the stamp was withheld only under `CARGO_TARGET_DIR`. Under
+  `CARGO_BUILD_TARGET_DIR`, or `build.target-dir` in a cargo config file
+  (`~/.cargo/config.toml` included), the new library went elsewhere and the
+  one left in `rust/target/release/` got the stamp, so the hook loaded it as
+  the current build. The stamp now follows `cargo metadata`, and is withheld
+  unless cargo builds into the workspace's own `target/`. A target named in a
+  config file (`build.target`) is still not seen.
 - **pin-project-lite 0.2.19** — 0.2.16 to 0.2.18 were yanked, and
   `make rust-deny` refuses a yanked crate, so every pull request and `main`
   failed on it. 0.2.19 only rejects declarations that 0.2.17 wrongly

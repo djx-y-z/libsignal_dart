@@ -1076,6 +1076,11 @@ const UpstreamHttp upstreamHttp = NetworkUpstreamHttp(
 final UpstreamSource upstreamSource = upstreamSourceFor(
   kind: upstreamSourceKind,
   repo: 'signalapp/libsignal',
-  crates: const ['libsignal-protocol', 'libsignal-core'],
+  crates: const [
+    // One per line however short they are: this comment keeps `dart format`
+    // from joining them, which it would do for some answers and not others.
+    'libsignal-protocol',
+    'libsignal-core',
+  ],
   tagPrefix: 'v',
 );

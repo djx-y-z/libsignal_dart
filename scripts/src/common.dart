@@ -45,10 +45,14 @@ void logPlatform(String platform, String message) =>
     print(Colors.colorize('[$platform] $message', Colors.cyan));
 
 void printBuildHeader(String platform) {
+  // The name through a constant, not inline: inline, whether the line fits
+  // depends on the package name's length, and `dart format` then lays the
+  // rendered file out differently from this source in some projects.
+  const package = 'libsignal';
   final separator = '=' * 60;
   print('');
   print(Colors.colorize(separator, Colors.bold));
-  print(Colors.colorize('  Building libsignal for $platform', Colors.bold));
+  print(Colors.colorize('  Building $package for $platform', Colors.bold));
   print(Colors.colorize(separator, Colors.bold));
   print('');
 }
