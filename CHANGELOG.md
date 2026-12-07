@@ -4,7 +4,8 @@
 
 #### ✨ Highlights
 
-- **libsignal v0.109.1** — preserves pre-key/Kyber refusals; redacts identity-key warnings
+- **libsignal v0.109.1** — refuses a pre-key message reflected to the side
+  that started the session, and Kyber keys with unreduced coefficients
 
 #### Changed
 
@@ -22,11 +23,17 @@
   Third-party crates: `hax-lib`, `hax-lib-macros` and `hax-lib-macros-types`
   0.5.0 are added for `spqr` 1.7.0, beside the 0.3.7 the ML-KEM crates keep.
   `spqr` moves from 1.6.0 (`06959b4`) to 1.7.0 (`3a69df8`).
-- **The v0.109.1 bump preserves session errors while redacting identity keys from warnings** — [compare](https://github.com/signalapp/libsignal/compare/v0.108.8...v0.109.1). Avatar URL validation and unauthenticated-key service changes land in `rust/net` and its Java, Node, Swift, and bridge interfaces, which this package neither builds nor calls. Key transparency, backup/zkgroup, and networking changes land in crates outside this package's dependency graph; CI, documentation, acknowledgments, and language-binding/tooling changes are outside the Rust crates and Dart surface this package builds.
-
-  In the bound crates, the range changes `rust/core/src/version.rs` (the version string), `rust/protocol/src/session_management.rs`, and two protocol test files. In `session_management.rs`, warnings for untrusted identities in sending and receiving no longer include the identity's public-key bytes; the calls still return `UntrustedIdentity`. The Tahini test adds coverage for a peer's active session being evicted from the archive, its next message failing with `InvalidPreKeyId`, and a subsequent send succeeding after the peer archives its session. The cross-version rollback test removes the randomized proptest and retains a deterministic test of rollback from a full Tahini archive. The generated Dart bindings did not change.
-
-  No third-party crate moves with it. None is added or removed. `spqr` stays at 1.7.0 (`3a69df8`).
+- **libsignal v0.108.8 → v0.109.1** — [compare](https://github.com/signalapp/libsignal/compare/v0.108.8...v0.109.1).
+  In the crates this package builds, the one change outside upstream's tests
+  is the text of a warning: libsignal no longer writes an untrusted identity's
+  public key into the warning it logs before refusing the message or the send
+  with `UntrustedIdentity`. This package installs no logger, so that warning
+  was never written anywhere, and what every call returns or throws stays as
+  it was. The rest of the range is in crates this package does not build —
+  networking (`rust/net`), key transparency, backups, zkgroup and the bridge
+  layer — and in the Java, Node and Swift bindings. The generated Dart
+  bindings did not change, no third-party crate moves, and `spqr` stays at
+  1.7.0 (`3a69df8`).
 
 #### Security
 
