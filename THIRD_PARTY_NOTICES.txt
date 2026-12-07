@@ -120,7 +120,7 @@ bytemuck 1.25.2
   License: Zlib OR Apache-2.0 OR MIT
   Texts:   LICENSE-APACHE [T24], LICENSE-MIT [T106], LICENSE-ZLIB [T78]
 
-byteorder 1.5.0
+byteorder 1.5.1
   License: Unlicense OR MIT
   Texts:   COPYING [T131], LICENSE-MIT [T122], UNLICENSE [T130]
 
@@ -807,7 +807,7 @@ sha1 0.11.0
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T18], LICENSE-MIT [T59]
 
-sha2 0.11.1
+sha2 0.11.3
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T18], LICENSE-MIT [T59]
 
@@ -4461,7 +4461,7 @@ Crates:
   md-5@0.10.6
   polyval@0.7.3
   sha1@0.11.0
-  sha2@0.11.1
+  sha2@0.11.3
   universal-hash@0.6.1
 
 Apache License
@@ -7419,7 +7419,7 @@ DEALINGS IN THE SOFTWARE.
 
 Crates:
   sha1@0.11.0
-  sha2@0.11.1
+  sha2@0.11.3
 
 Copyright (c) 2016-2026 The RustCrypto Project Developers
 Copyright (c) 2016 Artyom Pavlov
@@ -10033,7 +10033,7 @@ SOFTWARE.
 
 Crates:
   aho-corasick@1.1.5
-  byteorder@1.5.0
+  byteorder@1.5.1
   memchr@2.8.3
 
 The MIT License (MIT)
@@ -10278,7 +10278,7 @@ SOFTWARE.
 
 Crates:
   aho-corasick@1.1.5
-  byteorder@1.5.0
+  byteorder@1.5.1
   memchr@2.8.3
 
 This is free and unencumbered software released into the public domain.
@@ -10312,7 +10312,7 @@ For more information, please refer to <http://unlicense.org/>
 
 Crates:
   aho-corasick@1.1.5
-  byteorder@1.5.0
+  byteorder@1.5.1
   memchr@2.8.3
 
 This project is dual-licensed under the Unlicense and MIT licenses.
