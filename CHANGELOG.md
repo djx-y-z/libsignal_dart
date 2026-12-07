@@ -138,6 +138,7 @@
 
 #### Changed
 
+- **copier template adopted: v4.24.0 → v4.24.1** — `.copier-answers.yml` now records `_commit: v4.24.1`, so copier tracks this project at the adopted template revision. No other project-file changes are shown.
 - **copier template adopted: v4.23.0 → v4.24.0** — brings the two fixes under
   For Users, with a test for each, and what the four bullets after this one
   describe. Besides those, the update workflow runs `make rust-check` once its
