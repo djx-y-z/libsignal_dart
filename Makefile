@@ -368,10 +368,14 @@ READ_CRATE_VERSION = grep -m1 -E '^version[[:space:]]*=' rust/Cargo.toml \
 # of the other two. `cargo metadata` resolves all three, from the directory the
 # build ran in, which `$(2)` names when it is not this one: cargo reads its config
 # files from there upwards. Its two paths are compared with each other and never
-# with one of ours, so nothing depends on how the platform writes a path; the
-# second pattern is the separator as JSON escapes it on Windows. What it cannot
-# see is a target named in a config file (`build.target`): that build goes to
-# rust/target/<triple>/release/ with nothing here to say so.
+# with one of ours, so nothing depends on how the platform writes a path: each
+# has its backslashes and slashes turned into single slashes first. No backslash
+# is spelt out as a pattern. cargo's JSON doubles a Windows backslash, and on
+# Windows a backslash pair in a recipe reached the shell as one, so a pattern
+# naming the doubled separator never matched and nothing was stamped there;
+# `tr '\\\\'` names the backslash whether its pairs arrive whole or halved.
+# What it cannot see is a target named in a config file (`build.target`): that
+# build goes to rust/target/<triple>/release/ with nothing here to say so.
 stamp_build = stamp() { \
 		[ -d "rust/target/$$1" ] || return 0; \
 		$(READ_CRATE_VERSION) > "rust/target/$$1/.crate-version"; \
@@ -388,11 +392,12 @@ stamp_build = stamp() { \
 	fi; \
 	built_in=$$(printf '%s\n' "$$layout" | sed -n -E 's/.*"target_directory":"([^"]*)".*/\1/p'); \
 	crate_in=$$(printf '%s\n' "$$layout" | sed -n -E 's/.*"workspace_root":"([^"]*)".*/\1/p'); \
-	case "$${built_in\#"$$crate_in"}" in \
-		/target|'\\target') ;; \
-		*) echo "Not stamped: cargo builds into $${built_in:-a directory it did not name}, not rust/target/, so the hook would not find this build."; \
-			exit 0 ;; \
-	esac; \
+	built_at=$$(printf '%s' "$$built_in" | tr '\\\\' / | tr -s /); \
+	crate_at=$$(printf '%s' "$$crate_in" | tr '\\\\' / | tr -s /); \
+	if [ -z "$$crate_at" ] || [ "$$built_at" != "$$crate_at/target" ]; then \
+		echo "Not stamped: cargo builds into $${built_in:-a directory it did not name}, not $${crate_in:-its workspace}/target, so the hook would not find this build."; \
+		exit 0; \
+	fi; \
 	stamped=; set -- $(ARGS); \
 	for arg in "$$@"; do \
 		case "$$arg" in \
