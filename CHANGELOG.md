@@ -138,6 +138,29 @@
 
 #### Changed
 
+- **copier template adopted: v4.24.0 → v4.25.0** — keeps generated changelog
+  entries readable and makes update fetches and build repair more reliable.
+  `.copier-answers.yml` now records `v4.25.0`. `wrapListItem` in
+  `scripts/src/common.dart` wraps entries to 80 columns, preserving Markdown
+  constructs and paragraph structure; `scripts/src/update_changelog.dart` and
+  `scripts/src/update_template.dart` apply it when writing entries. The update
+  prompt now asks for Highlights that carry earlier wording forward in clear
+  reader-facing language, add only caller-visible changes, and retain their
+  wording when nothing caller-visible changed. It also says upstream logging
+  changes matter only when this package installs a logger. Release-note and
+  compare requests now go through `upstreamHttp`, and upstream file requests
+  use `githubApiFetch`, which sends the available token and returns status and
+  body so a missing file is distinct from a failed fetch.
+
+  `.github/workflows/repair-build.yml` now gathers failed-job logs individually,
+  putting Linux x86_64 first and recording each failed job's first error in the
+  run context. `.github/agent-prompts/repair-build.md` treats jobs with the
+  same error as one failure and requires an allowed command to reproduce that
+  error before a change and pass afterward; when none can do so, the verdict
+  is `cannot-fix`. The workflow no longer installs cargo-deny and cargo-audit
+  for the repair agent. Added tests cover wrapping, wrapped Highlights being
+  read and replaced, singular breaking-entry contradictions, and wrapping
+  adoption entries.
 - **copier template adopted: v4.23.0 → v4.24.0** — brings the two fixes under
   For Users, with a test for each, and what the four bullets after this one
   describe. Besides those, the update workflow runs `make rust-check` once its

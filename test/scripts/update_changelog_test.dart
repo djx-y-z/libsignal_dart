@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 import '../../scripts/src/ai_client.dart';
+import '../../scripts/src/common.dart';
 import '../../scripts/src/update_changelog.dart';
 import '../../scripts/src/upstream_source.dart';
 
@@ -410,6 +411,13 @@ void _breakingContradictionTests() {
       expect(breakingContradictsNoImpact(changed), isTrue);
     });
 
+    test('flags it when the note is in the singular', () {
+      const changed =
+          '- **BREAKING:** Remove `require_pq_ratio` from the bound API\n'
+          "  The constant-only change does not affect this library's public API";
+      expect(breakingContradictsNoImpact(changed), isTrue);
+    });
+
     test('allows a breaking bullet without the note', () {
       const changed =
           '- Update libsignal native library to v0.100.0 (link)\n'
@@ -672,26 +680,29 @@ void _breakingContradictionTests() {
   });
 
   group('upstreamFileFrom', () {
-    // `curl -s` exits 0 on every HTTP status, so the status `-w` appends is
-    // all that tells a file from GitHub's error about it. A rate-limited
-    // request used to be read as the file, then as "no notes in it", and the
-    // update went out as a release that published none.
+    // The status is all that tells a file from GitHub's error about it. A
+    // rate-limited request used to be read as the file, then as "no notes in
+    // it", and the update went out as a release that published none.
     test('returns the body of a 200, its own newlines kept', () {
       expect(
-        upstreamFileFrom('v1.2.3\n\n- A change.\n\n200'),
+        upstreamFileFrom(status: 200, body: 'v1.2.3\n\n- A change.\n'),
         'v1.2.3\n\n- A change.\n',
       );
     });
 
     test('returns null for a file the repository does not keep', () {
-      expect(upstreamFileFrom('{"message":"Not Found"}\n404'), isNull);
+      expect(
+        upstreamFileFrom(status: 404, body: '{"message":"Not Found"}'),
+        isNull,
+      );
     });
 
     for (final status in [403, 429, 500, 502]) {
       test('does not take the error of a $status for the file', () {
         expect(
           () => upstreamFileFrom(
-            '{"message":"API rate limit exceeded for 203.0.113.7."}\n$status',
+            status: status,
+            body: '{"message":"API rate limit exceeded for 203.0.113.7."}',
           ),
           throwsA(
             isA<UpstreamUnfetched>().having((e) => e.status, 'status', status),
@@ -700,9 +711,12 @@ void _breakingContradictionTests() {
       });
     }
 
-    test('does not take output without a status for the file', () {
+    test('does not take an answer with no status for the file', () {
       expect(
-        () => upstreamFileFrom('{"message":"API rate limit exceeded"}'),
+        () => upstreamFileFrom(
+          status: 0,
+          body: '{"message":"API rate limit exceeded"}',
+        ),
         throwsA(isA<UpstreamUnfetched>().having((e) => e.status, 'status', 0)),
       );
     });
@@ -939,6 +953,50 @@ void _breakingContradictionTests() {
         ),
         startsWith('ai_provider=anthropic/claude-opus-5\n'),
       );
+    });
+  });
+
+  group('insertChangelogEntry wraps what it writes', () {
+    // A model does not wrap at the house width however it is asked, so the
+    // script does, at the one place text enters the file.
+    const longHighlight =
+        '**libsignal v0.9.0** — refuses a message reflected to the side '
+        'that started the session, and keys with an unreduced coefficient';
+    final longChanged =
+        '- **The v0.9.0 update refuses two inputs it accepted** — the range '
+        '([compare](https://example.com/compare/v0.8.0...v0.9.0)) changes '
+        '`src/session.rs` and `src/kem.rs` in the crates this package builds, '
+        'and nothing else outside their tests.\n\n'
+        '  ${'More detail in a second paragraph. ' * 4}';
+
+    test('writes the Highlights line and the Changed entry wrapped', () {
+      final result = insertChangelogEntry(
+        currentChangelog: _withUnreleased,
+        nativeHighlight: longHighlight,
+        changed: longChanged,
+      );
+      expect(result, contains(wrapListItem('- $longHighlight')));
+      expect(result, contains(wrapListItem(longChanged)));
+      expect(wrapListItem('- $longHighlight').split('\n'), hasLength(2));
+    });
+
+    test('reads its wrapped Highlights line back whole, and replaces it', () {
+      final first = insertChangelogEntry(
+        currentChangelog: _withUnreleased,
+        nativeHighlight: longHighlight,
+        changed: '- **Bumped** — detail',
+      );
+      final standing = nativeHighlightsIn(first);
+      expect(standing, hasLength(1));
+      expect(asOneLine(standing.single), '- $longHighlight');
+
+      final second = insertChangelogEntry(
+        currentChangelog: first,
+        nativeHighlight: defaultHighlightFor('v0.9.1'),
+        changed: '- **Bumped again** — detail',
+      );
+      expect(second, isNot(contains('unreduced')));
+      expect(nativeHighlightsIn(second), hasLength(1));
     });
   });
 
