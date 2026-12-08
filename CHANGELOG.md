@@ -35,6 +35,29 @@
   (`rust/net`), key transparency, backups, zkgroup and the bridge layer — and in
   the Java, Node and Swift bindings. The generated Dart bindings did not change,
   no third-party crate moves, and `spqr` stays at 1.7.0 (`3a69df8`).
+- **Third-party crates in every library move by patch releases**
+  (`rust/Cargo.lock`, `THIRD_PARTY_NOTICES.txt`) — Dependabot's bumps (#171,
+  #180). Each of these reaches every library, the web module included:
+  `zeroize` 1.9.2, `sha2` 0.11.3, `inout` 0.2.6, `prost` 0.14.6, `bytes`
+  1.12.2, `hashbrown` 0.17.2, `uuid` 1.29.3, `zerocopy` 0.8.66, `smallvec`
+  1.16.6, `const-oid` 0.10.3, `byteorder` 1.5.1 and `anyhow` 1.0.105; `regex`
+  1.13.2 and its two companion crates reach only the Android libraries,
+  through flutter_rust_bridge's logger. On every native platform `zeroize`
+  1.9.2 wipes a slice with one bulk fill followed by an assembly barrier that
+  keeps the compiler from removing it, where 1.9.1 wrote each element as a
+  volatile write; the web module keeps the volatile writes, and what is
+  wiped, and when, does not change. `inout` 0.2.6 removes a Stacked/Tree
+  Borrows violation in `InOutBufReserved`, the buffer behind libsignal's
+  AES-256-CBC padding, and computes the same values. `sha2` 0.11.3 (0.11.2
+  was yanked) reorganizes its portable code, which the web module and the
+  32-bit Arm library use, and makes SHA-512 faster on x86_64 with AVX2; its
+  other fixes are for big-endian Arm, RISC-V and explicitly chosen backends.
+  `prost` 0.14.5 and 0.14.6 change how map fields are read and how repeated
+  proto3 fields with options are written, and the messages of libsignal and
+  `spqr` have neither. The build-time crates move too and only run at compile
+  time — `cc`, `syn`, `prost-build`, `toml_edit` and others; `prost-build` now
+  takes `prettyplease` 0.3.0 and no longer `itertools` 0.14.0. `serde_json` is
+  in the lock file but in no build.
 
 #### Security
 
