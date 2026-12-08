@@ -51,7 +51,7 @@ help:
 	@echo "    make setup-protoc                 - Install protoc (Protocol Buffers compiler)"
 	@echo "    make setup-android                - Install Android build tools (cargo-ndk)"
 	@echo "    make setup-web                    - Install web build tools (wasm-pack $(WASM_PACK_VERSION))"
-	@echo "    make setup-repo-protections       - Apply GitHub rulesets + both release environments (needs gh admin)"
+	@echo "    make setup-repo-protections       - Apply GitHub rulesets, Actions settings + both release environments (needs gh admin)"
 	@echo ""
 	@echo "  BUILD & CODEGEN"
 	@echo "    make codegen                      - Generate Dart bindings from Rust code"
