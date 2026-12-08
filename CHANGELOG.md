@@ -21,6 +21,10 @@
   settings and where to change them by hand, and `Makefile` updates the command
   description. `test/scripts/repo_protections_test.dart` adds expectations for
   the request bodies and read-back mismatches.
+- **This repository already holds both Actions settings** (`CLAUDE.md`) — they
+  were set by hand on 2026-12-08, before this adoption, so
+  `make setup-repo-protections` needs no re-run here; its line in `CLAUDE.md`
+  now names them.
 
 ## [9.0.2] - 2026-12-08
 
