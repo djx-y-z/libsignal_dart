@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 import '../../scripts/src/ai_client.dart';
+import '../../scripts/src/common.dart';
 import '../../scripts/src/update_changelog.dart';
 import '../../scripts/src/upstream_source.dart';
 
@@ -939,6 +940,50 @@ void _breakingContradictionTests() {
         ),
         startsWith('ai_provider=anthropic/claude-opus-5\n'),
       );
+    });
+  });
+
+  group('insertChangelogEntry wraps what it writes', () {
+    // A model does not wrap at the house width however it is asked, so the
+    // script does, at the one place text enters the file.
+    const longHighlight =
+        '**libsignal v0.9.0** — refuses a message reflected to the side '
+        'that started the session, and keys with an unreduced coefficient';
+    final longChanged =
+        '- **The v0.9.0 update refuses two inputs it accepted** — the range '
+        '([compare](https://example.com/compare/v0.8.0...v0.9.0)) changes '
+        '`src/session.rs` and `src/kem.rs` in the crates this package builds, '
+        'and nothing else outside their tests.\n\n'
+        '  ${'More detail in a second paragraph. ' * 4}';
+
+    test('writes the Highlights line and the Changed entry wrapped', () {
+      final result = insertChangelogEntry(
+        currentChangelog: _withUnreleased,
+        nativeHighlight: longHighlight,
+        changed: longChanged,
+      );
+      expect(result, contains(wrapListItem('- $longHighlight')));
+      expect(result, contains(wrapListItem(longChanged)));
+      expect(wrapListItem('- $longHighlight').split('\n'), hasLength(2));
+    });
+
+    test('reads its wrapped Highlights line back whole, and replaces it', () {
+      final first = insertChangelogEntry(
+        currentChangelog: _withUnreleased,
+        nativeHighlight: longHighlight,
+        changed: '- **Bumped** — detail',
+      );
+      final standing = nativeHighlightsIn(first);
+      expect(standing, hasLength(1));
+      expect(asOneLine(standing.single), '- $longHighlight');
+
+      final second = insertChangelogEntry(
+        currentChangelog: first,
+        nativeHighlight: defaultHighlightFor('v0.9.1'),
+        changed: '- **Bumped again** — detail',
+      );
+      expect(second, isNot(contains('unreduced')));
+      expect(nativeHighlightsIn(second), hasLength(1));
     });
   });
 

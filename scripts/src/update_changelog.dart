@@ -2463,7 +2463,9 @@ Return a JSON object with EXACTLY two string fields:
 2. "changed" — the "#### Changed" entry.
 
 ## Rules for "libsignal_highlight"
-1. Format exactly: "**libsignal $shown** — <brief 3-7 word description>".
+1. Format exactly: "**libsignal $shown** — <description>": a few words
+   when there is little to say, and as many as rule 4 needs when it carries
+   earlier updates forward. One sentence either way.
 2. If nothing in this update changes what our exposed surface does (the common
    case: no API moved, and every changed body gives the same results as
    before), and the line yours replaces is absent or is itself this default (at
@@ -2475,8 +2477,12 @@ Return a JSON object with EXACTLY two string fields:
    replaces". It is the section's one line for libsignal, so it has to hold
    for the whole release, every update since the last release included: keep
    what that line says that this update leaves true, add what this update
-   changes, and name $shown. It may need more words than rule 1's few to carry
-   that forward; it stays one line. Do not mention that a line was replaced.
+   changes FOR A CALLER OF THIS PACKAGE, and name $shown. Carry the kept part
+   over in its own words, or in words a reader understands without the rest
+   of this file: a shorthand such as "keeps the X/Y refusals" no longer says
+   what is refused. When this update changes nothing a caller sees, your line
+   is the one it replaces with only the version moved. It stays one line; it
+   is wrapped when it is written. Do not mention that a line was replaced.
 
 ## Rules for "changed" (THIS IS THE IMPORTANT PART — match the house style)
 1. Write ONE bullet in the house format every bullet in the entries above
@@ -2507,6 +2513,13 @@ Return a JSON object with EXACTLY two string fields:
      library call for an operator, another walk over the same data), or a
      different one, and then what it now returns, accepts or refuses. That is
      checkable from the patch, and it is what a reader needs.
+   - A body that changes only what upstream LOGS — the message or the fields of
+     a `log::` or `tracing::` call — changes what a caller sees only if this
+     package installs a logger, and the scope section says whether it does.
+     Where it says none is installed, say that in those terms ("this package
+     installs no logger, so the message is written nowhere") instead of
+     describing the message. Where it says nothing about logging, describe the
+     change as what upstream logs, never as a change in behaviour.
    - Out-of-scope work is excluded BY MECHANISM, never by caption. Do not name
      the areas and append a verdict — "none of which this library exposes", "not
      relevant here", "internal only". A verdict reads the same whatever the
@@ -2544,6 +2557,10 @@ Return a JSON object with EXACTLY two string fields:
    answer: say which files in those crates the range actually changed, because
    that is checkable and a verdict is not. "Between them the range changes
    exactly one file, and it is the version string" is the shape to aim for.
+   Upstream's own tests are among those files and may be named as such ("and
+   two of upstream's tests"), but what a test checks, adds or drops is never
+   part of the entry: it is upstream's evidence for its change, not a change to
+   this package, and the patches it covers are what you describe.
 4. When it is true, state that conclusion ONCE, and in these exact words:
        $noImpactPhrase
    Write that phrase verbatim, as the close of a sentence you are already
@@ -2732,12 +2749,19 @@ String insertChangelogEntry({
 }) {
   final lines = currentChangelog.split('\n');
 
+  // What this script writes is wrapped to the house width here, once, whatever
+  // wrote it — see [wrapListItem]. The summary and the no-impact phrase have
+  // been read by then ([withVersionInSummary], [breakingContradictsNoImpact]),
+  // and both of those read them on one line.
+  final highlightItem = wrapListItem('- $nativeHighlight');
+  final changedItem = wrapListItem(changed);
+
   final hasUnreleased = lines.any((l) => l.startsWith('## [Unreleased]'));
 
   if (hasUnreleased) {
-    return _insertIntoUnreleased(lines, nativeHighlight, changed);
+    return _insertIntoUnreleased(lines, highlightItem, changedItem);
   } else {
-    return _createUnreleasedSection(lines, nativeHighlight, changed);
+    return _createUnreleasedSection(lines, highlightItem, changedItem);
   }
 }
 
@@ -2762,7 +2786,7 @@ final _linkReference = RegExp(r'^\[[^\]]+\]:\s');
 /// its block too, so successive bumps read in the order they landed.
 String _insertIntoUnreleased(
   List<String> lines,
-  String nativeHighlight,
+  String highlightItem,
   String changed,
 ) {
   final result = <String>[];
@@ -2820,7 +2844,7 @@ String _insertIntoUnreleased(
 
   void closeHighlights() {
     if (highlightsIdx < 0) return;
-    final line = '- $nativeHighlight';
+    final line = highlightItem;
     final crateLine = result.indexWhere(
       (l) => l.startsWith(_crateHighlightPrefix),
       highlightsIdx + 1,
@@ -2855,7 +2879,7 @@ String _insertIntoUnreleased(
         '',
         '#### ✨ Highlights',
         '',
-        '- $nativeHighlight',
+        highlightItem,
       ]);
       insertedHighlights = true;
     }
@@ -2883,7 +2907,7 @@ String _insertIntoUnreleased(
           '',
           '#### ✨ Highlights',
           '',
-          '- $nativeHighlight',
+          highlightItem,
           '',
           '#### Changed',
           '',
@@ -3009,7 +3033,7 @@ bool precedesChanged(String line) =>
 /// Create a new [Unreleased] section at the top.
 String _createUnreleasedSection(
   List<String> lines,
-  String nativeHighlight,
+  String highlightItem,
   String changed,
 ) {
   final result = <String>[];
@@ -3033,7 +3057,7 @@ String _createUnreleasedSection(
       '',
       '#### ✨ Highlights',
       '',
-      '- $nativeHighlight',
+      highlightItem,
       '',
       '#### Changed',
       '',
