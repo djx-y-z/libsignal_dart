@@ -6,6 +6,7 @@
 
 - **libsignal v0.109.1** — refuses a pre-key message reflected to the side
   that started the session, and Kyber keys with unreduced coefficients
+- **libsignal_frb v8.0.2** — Rust FFI bindings
 
 #### Changed
 
