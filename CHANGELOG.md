@@ -1,5 +1,29 @@
 ## [Unreleased]
 
+### For Users
+
+#### ✨ Highlights
+
+- **libsignal v0.109.2** — internal/dependency update, no public-API impact
+
+#### Changed
+
+- **libsignal v0.109.2 changes only the version string in the crates this
+  package builds** —
+  [compare](https://github.com/signalapp/libsignal/compare/v0.109.1...v0.109.2).
+  The other code changes land in `rust/net` and its network service types, which
+  this package does not build, and in Java, Swift, Node and upstream Rust bridge
+  files, which are not this package's Dart bindings. The remaining changes are
+  repository metadata, build configuration and acknowledgments.
+
+  Among the crates this package builds, the range changes exactly one file:
+  `rust/core/src/version.rs`, updating `VERSION` from `0.109.1` to `0.109.2`.
+  The generated Dart bindings did not change. These changes do not affect this
+  library's public API.
+
+  No third-party crate moves with it. None is added or removed. `spqr` stays at
+  1.7.0 (`3a69df8`).
+
 ### For Contributors
 
 #### Changed
