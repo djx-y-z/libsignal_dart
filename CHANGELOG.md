@@ -1,3 +1,31 @@
+## [Unreleased]
+
+### For Contributors
+
+#### Changed
+
+- **copier template adopted: v4.25.0 → v4.26.0** — makes fork pull-request runs
+  wait for approval from every outside contributor, and limits the default token
+  for workflows without `permissions:`. `.copier-answers.yml` now records
+  `v4.26.0`. `scripts/src/repo_protections.dart` defines the requests:
+  `approval_policy: all_external_contributors` and, for the `workflow` setting,
+  `default_workflow_permissions: read` with
+  `can_approve_pull_request_reviews: false`. This matters because GitHub's
+  default asks only first-time contributors before running fork code on the
+  repository's runners. Every workflow here declares its own `permissions:`, so
+  the default token applies only to a new workflow that omits it.
+  `scripts/setup_repo_protections.dart` sends both settings on every run,
+  including `--no-environment`, reads them back, and warns if GitHub refuses
+  them or they still differ; `--dry-run` shows the requests. The setup does not
+  fail when GitHub refuses a setting. `.github/rulesets/README.md` documents the
+  settings and where to change them by hand, and `Makefile` updates the command
+  description. `test/scripts/repo_protections_test.dart` adds expectations for
+  the request bodies and read-back mismatches.
+- **This repository already holds both Actions settings** (`CLAUDE.md`) — they
+  were set by hand on 2026-12-08, before this adoption, so
+  `make setup-repo-protections` needs no re-run here; its line in `CLAUDE.md`
+  now names them.
+
 ## [9.0.2] - 2026-12-08
 
 ### For Users
