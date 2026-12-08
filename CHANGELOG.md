@@ -24,16 +24,16 @@
   0.5.0 are added for `spqr` 1.7.0, beside the 0.3.7 the ML-KEM crates keep.
   `spqr` moves from 1.6.0 (`06959b4`) to 1.7.0 (`3a69df8`).
 - **libsignal v0.108.8 → v0.109.1** — [compare](https://github.com/signalapp/libsignal/compare/v0.108.8...v0.109.1).
-  In the crates this package builds, the one change outside upstream's tests
-  is the text of a warning: libsignal no longer writes an untrusted identity's
-  public key into the warning it logs before refusing the message or the send
-  with `UntrustedIdentity`. This package installs no logger, so that warning
-  was never written anywhere, and what every call returns or throws stays as
-  it was. The rest of the range is in crates this package does not build —
-  networking (`rust/net`), key transparency, backups, zkgroup and the bridge
-  layer — and in the Java, Node and Swift bindings. The generated Dart
-  bindings did not change, no third-party crate moves, and `spqr` stays at
-  1.7.0 (`3a69df8`).
+  In the crates this package builds, the range changes the version string in
+  `rust/core/src/version.rs` and, outside upstream's tests, the text of a
+  warning: libsignal no longer writes an untrusted identity's public key into
+  the warning it logs before refusing the message or the send with
+  `UntrustedIdentity`. This package installs no logger, so that warning was
+  never written anywhere, and what every call returns or throws stays as it was.
+  The rest of the range is in crates this package does not build — networking
+  (`rust/net`), key transparency, backups, zkgroup and the bridge layer — and in
+  the Java, Node and Swift bindings. The generated Dart bindings did not change,
+  no third-party crate moves, and `spqr` stays at 1.7.0 (`3a69df8`).
 
 #### Security
 
@@ -138,6 +138,34 @@
 
 #### Changed
 
+- **copier template adopted: v4.24.0 → v4.25.0** — keeps generated changelog
+  entries readable and makes update fetches and build repair more reliable.
+  `.copier-answers.yml` now records `v4.25.0`. `wrapListItem` in
+  `scripts/src/common.dart` wraps entries to 80 columns, preserving Markdown
+  constructs and paragraph structure; `scripts/src/update_changelog.dart` and
+  `scripts/src/update_template.dart` apply it when writing entries. The update
+  prompt now asks for Highlights that carry earlier wording forward in clear
+  reader-facing language, add only caller-visible changes, and retain their
+  wording when nothing caller-visible changed. It also says upstream logging
+  changes matter only when this package installs a logger. Release-note and
+  compare requests now go through `upstreamHttp`, and upstream file requests
+  use `githubApiFetch`, which sends the available token and returns status and
+  body so a missing file is distinct from a failed fetch.
+
+  `.github/workflows/repair-build.yml` now gathers failed-job logs individually,
+  putting Linux x86_64 first and recording each failed job's first error in the
+  run context. `.github/agent-prompts/repair-build.md` treats jobs with the
+  same error as one failure and requires an allowed command to reproduce that
+  error before a change and pass afterward; when none can do so, the verdict
+  is `cannot-fix`. The workflow no longer installs cargo-deny and cargo-audit
+  for the repair agent. Added tests cover wrapping, wrapped Highlights being
+  read and replaced, singular breaking-entry contradictions, and wrapping
+  adoption entries.
+- **The update entry is told that this package installs no logger**
+  (`.github/agent-prompts/changelog-scope.md`) — template v4.25.0 has the entry
+  call a change to what upstream logs invisible only where the scope file says
+  no logger is installed. This package installs none, so a reworded `log::warn!`
+  in libsignal, as in v0.109.1, reaches no user.
 - **copier template adopted: v4.23.0 → v4.24.0** — brings the two fixes under
   For Users, with a test for each, and what the four bullets after this one
   describe. Besides those, the update workflow runs `make rust-check` once its

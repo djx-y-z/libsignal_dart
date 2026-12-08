@@ -581,52 +581,51 @@ Future<UpstreamRevision?> _revisionOf(String pin) async {
 }
 
 /// The body of the GitHub release for the tag [version].
+///
+/// Through [upstreamHttp], which authenticates with the job's token: a bare
+/// `curl` asked anonymously, at 60 requests an hour per IP that a hosted
+/// runner shares with other jobs, and a replay of this script failed here on
+/// exactly that.
 Future<String> _fetchGithubReleaseNotes(String version) async {
-  final result = await Process.run('curl', [
-    '-s',
-    'https://api.github.com/repos/signalapp/libsignal/releases/tags/$version',
-  ]);
-
-  if (result.exitCode != 0) {
-    throw Exception('Failed to fetch release from GitHub');
-  }
-
-  return releaseNotesFrom(
-    jsonDecode(result.stdout as String) as Map<String, dynamic>,
-    version,
+  final body = await upstreamHttp.getJson(
+    Uri.parse(
+      'https://api.github.com/repos/signalapp/libsignal/releases/tags/$version',
+    ),
   );
+  return releaseNotesFrom(jsonDecode(body) as Map<String, dynamic>, version);
 }
 
 /// The upstream repository's file at [path] and [ref], raw, or null when the
 /// repository keeps no such file — see [upstreamFileFrom], which also throws
 /// [UpstreamUnfetched] when it could not be read.
 Future<String?> _fetchUpstreamFile(String path, {required String ref}) async {
-  final result = await Process.run('curl', [
-    '-s',
-    '-w',
-    r'\n%{http_code}',
-    '-H',
-    'Accept: application/vnd.github.raw',
-    'https://api.github.com/repos/signalapp/libsignal/contents/$path?ref=$ref',
-  ]);
-  if (result.exitCode != 0) throw const UpstreamUnfetched(0);
-  return upstreamFileFrom(result.stdout as String);
+  final ({int status, String body}) response;
+  try {
+    response = await githubApiFetch(
+      Uri.parse(
+        'https://api.github.com/repos/signalapp/libsignal/contents/$path?ref=$ref',
+      ),
+      accept: 'application/vnd.github.raw',
+      userAgent: upstreamUserAgent,
+    );
+  } on Object {
+    throw const UpstreamUnfetched(0);
+  }
+  return upstreamFileFrom(status: response.status, body: response.body);
 }
 
-/// One request for a file of the upstream repository, decided: the file at
-/// 200, null at 404 — the repository keeps no such file — and
-/// [UpstreamUnfetched] for any other answer. [curlOutput] is what
-/// `curl -w '\n%{http_code}'` prints: the body, a newline, the status.
+/// One request for a file of the upstream repository, decided from its
+/// [status] and [body]: the file at 200, null at 404 — the repository keeps no
+/// such file — and [UpstreamUnfetched] for any other answer.
 ///
-/// `curl -s` carries no `-f`, so it exits 0 on 403, 429 and every 5xx, and
-/// GitHub answers each with a JSON error. Read as the file, that error was
-/// "no notes in it", and a rate-limited request — the requests are
-/// unauthenticated, 60 an hour per IP, and GitHub's runners share IPs — was
-/// written up as a release that published none. Pure; exposed for testing.
-String? upstreamFileFrom(String curlOutput) {
-  final cut = curlOutput.lastIndexOf('\n');
-  final status = int.tryParse(curlOutput.substring(cut + 1).trim()) ?? 0;
-  if (status == 200 && cut >= 0) return curlOutput.substring(0, cut);
+/// GitHub answers a 403, a 429 and every 5xx with a JSON error. Read as the
+/// file, that error was "no notes in it", and a rate-limited request was
+/// written up as a release that published none. The requests were
+/// unauthenticated then, 60 an hour per IP that GitHub's runners share; they
+/// carry the job's token now (see [githubApiFetch]), which makes the limit
+/// rarer, not impossible. Pure; exposed for testing.
+String? upstreamFileFrom({required int status, required String body}) {
+  if (status == 200) return body;
   if (status == 404) return null;
   throw UpstreamUnfetched(status);
 }
@@ -734,19 +733,17 @@ String? inRepoReleaseNotesFrom(String content, String version) {
 
 /// Read the release body out of a decoded `releases/tags/<v>` response.
 ///
-/// Split out of the fetch so the decision can be tested without a network: the
-/// fetch above is one `curl` call, and everything that can go wrong afterwards
-/// is decided here.
+/// Split out of the fetch so the decision can be tested without a network.
 ///
-/// `curl -s` carries no `-f`, so it exits 0 on 403, 429 and every 5xx — the
-/// exit code says the transport worked, not that GitHub answered with a
-/// release. The `Not Found` test is not enough on its own either: it matches
-/// one exact string, while a rate-limited reply reads "API rate limit exceeded
-/// for <ip>". Without the `tag_name` test such a reply used to fall through to
-/// `body`, which is absent, and this returned "No release notes were
+/// The fetch throws on any answer but 200 itself now ([githubApiGet] through
+/// [upstreamHttp]); it used to be a bare `curl -s`, which exits 0 on 403, 429
+/// and every 5xx, and handed this whatever GitHub said. The checks stay for a
+/// 200 that is not a release. The `Not Found` test is not enough on its own: it
+/// matches one exact string, while a rate-limited reply reads "API rate limit
+/// exceeded for <ip>". Without the `tag_name` test such a reply used to fall
+/// through to `body`, which is absent, and this returned "No release notes were
 /// published" — an API failure laundered into a fact the changelog was then
-/// written from. The request is unauthenticated, so the ceiling is 60 requests
-/// an hour per IP and GitHub's runners share IPs.
+/// written from.
 ///
 /// `tag_name` is the discriminator rather than `body` because a real release
 /// with an empty body is the ordinary case here and has to keep working,
@@ -788,16 +785,12 @@ _fetchUpstreamCompare(
   String to, {
   required List<UpstreamCrate> crates,
 }) async {
-  final result = await Process.run('curl', [
-    '-s',
-    'https://api.github.com/repos/signalapp/libsignal/compare/$from...$to?per_page=250',
-  ]);
-
-  if (result.exitCode != 0) {
-    throw Exception('Failed to fetch compare from GitHub');
-  }
-
-  final json = jsonDecode(result.stdout as String) as Map<String, dynamic>;
+  final body = await upstreamHttp.getJson(
+    Uri.parse(
+      'https://api.github.com/repos/signalapp/libsignal/compare/$from...$to?per_page=250',
+    ),
+  );
+  final json = jsonDecode(body) as Map<String, dynamic>;
   if (json['commits'] == null) {
     throw Exception(json['message'] ?? 'No commits in compare response');
   }
@@ -2463,7 +2456,9 @@ Return a JSON object with EXACTLY two string fields:
 2. "changed" — the "#### Changed" entry.
 
 ## Rules for "libsignal_highlight"
-1. Format exactly: "**libsignal $shown** — <brief 3-7 word description>".
+1. Format exactly: "**libsignal $shown** — <description>": a few words
+   when there is little to say, and as many as rule 4 needs when it carries
+   earlier updates forward. One sentence either way.
 2. If nothing in this update changes what our exposed surface does (the common
    case: no API moved, and every changed body gives the same results as
    before), and the line yours replaces is absent or is itself this default (at
@@ -2475,8 +2470,12 @@ Return a JSON object with EXACTLY two string fields:
    replaces". It is the section's one line for libsignal, so it has to hold
    for the whole release, every update since the last release included: keep
    what that line says that this update leaves true, add what this update
-   changes, and name $shown. It may need more words than rule 1's few to carry
-   that forward; it stays one line. Do not mention that a line was replaced.
+   changes FOR A CALLER OF THIS PACKAGE, and name $shown. Carry the kept part
+   over in its own words, or in words a reader understands without the rest
+   of this file: a shorthand such as "keeps the X/Y refusals" no longer says
+   what is refused. When this update changes nothing a caller sees, your line
+   is the one it replaces with only the version moved. It stays one line; it
+   is wrapped when it is written. Do not mention that a line was replaced.
 
 ## Rules for "changed" (THIS IS THE IMPORTANT PART — match the house style)
 1. Write ONE bullet in the house format every bullet in the entries above
@@ -2507,6 +2506,13 @@ Return a JSON object with EXACTLY two string fields:
      library call for an operator, another walk over the same data), or a
      different one, and then what it now returns, accepts or refuses. That is
      checkable from the patch, and it is what a reader needs.
+   - A body that changes only what upstream LOGS — the message or the fields of
+     a `log::` or `tracing::` call — changes what a caller sees only if this
+     package installs a logger, and the scope section says whether it does.
+     Where it says none is installed, say that in those terms ("this package
+     installs no logger, so the message is written nowhere") instead of
+     describing the message. Where it says nothing about logging, describe the
+     change as what upstream logs, never as a change in behaviour.
    - Out-of-scope work is excluded BY MECHANISM, never by caption. Do not name
      the areas and append a verdict — "none of which this library exposes", "not
      relevant here", "internal only". A verdict reads the same whatever the
@@ -2544,6 +2550,10 @@ Return a JSON object with EXACTLY two string fields:
    answer: say which files in those crates the range actually changed, because
    that is checkable and a verdict is not. "Between them the range changes
    exactly one file, and it is the version string" is the shape to aim for.
+   Upstream's own tests are among those files and may be named as such ("and
+   two of upstream's tests"), but what a test checks, adds or drops is never
+   part of the entry: it is upstream's evidence for its change, not a change to
+   this package, and the patches it covers are what you describe.
 4. When it is true, state that conclusion ONCE, and in these exact words:
        $noImpactPhrase
    Write that phrase verbatim, as the close of a sentence you are already
@@ -2705,10 +2715,16 @@ code blocks.
 /// for the typographic `’` often enough — and a check that a curly quote walks
 /// straight through is worse than no check, because the contradiction it exists
 /// to catch would then publish while this reads as though it were guarded.
+///
+/// "does not affect" counts too: given a singular subject ("the constant-only
+/// change does not affect…") a model bends rule 4's exact words to the
+/// grammar, as one replay of a no-op range did, and the check must not walk
+/// past the same claim in the singular.
 bool breakingContradictsNoImpact(String changed) {
   final lower = changed.toLowerCase().replaceAll(RegExp('[‘’ʼ]'), "'");
+  final noImpact = noImpactPhrase.toLowerCase().replaceFirst('do not', '');
   return lower.contains('**breaking:**') &&
-      lower.contains(noImpactPhrase.toLowerCase());
+      RegExp('do(?:es)? not${RegExp.escape(noImpact)}').hasMatch(lower);
 }
 
 /// Insert the new changelog entry in the correct location. Pure; exposed for
@@ -2732,12 +2748,19 @@ String insertChangelogEntry({
 }) {
   final lines = currentChangelog.split('\n');
 
+  // What this script writes is wrapped to the house width here, once, whatever
+  // wrote it — see [wrapListItem]. The summary and the no-impact phrase have
+  // been read by then ([withVersionInSummary], [breakingContradictsNoImpact]),
+  // and both of those read them on one line.
+  final highlightItem = wrapListItem('- $nativeHighlight');
+  final changedItem = wrapListItem(changed);
+
   final hasUnreleased = lines.any((l) => l.startsWith('## [Unreleased]'));
 
   if (hasUnreleased) {
-    return _insertIntoUnreleased(lines, nativeHighlight, changed);
+    return _insertIntoUnreleased(lines, highlightItem, changedItem);
   } else {
-    return _createUnreleasedSection(lines, nativeHighlight, changed);
+    return _createUnreleasedSection(lines, highlightItem, changedItem);
   }
 }
 
@@ -2762,7 +2785,7 @@ final _linkReference = RegExp(r'^\[[^\]]+\]:\s');
 /// its block too, so successive bumps read in the order they landed.
 String _insertIntoUnreleased(
   List<String> lines,
-  String nativeHighlight,
+  String highlightItem,
   String changed,
 ) {
   final result = <String>[];
@@ -2820,7 +2843,7 @@ String _insertIntoUnreleased(
 
   void closeHighlights() {
     if (highlightsIdx < 0) return;
-    final line = '- $nativeHighlight';
+    final line = highlightItem;
     final crateLine = result.indexWhere(
       (l) => l.startsWith(_crateHighlightPrefix),
       highlightsIdx + 1,
@@ -2855,7 +2878,7 @@ String _insertIntoUnreleased(
         '',
         '#### ✨ Highlights',
         '',
-        '- $nativeHighlight',
+        highlightItem,
       ]);
       insertedHighlights = true;
     }
@@ -2883,7 +2906,7 @@ String _insertIntoUnreleased(
           '',
           '#### ✨ Highlights',
           '',
-          '- $nativeHighlight',
+          highlightItem,
           '',
           '#### Changed',
           '',
@@ -3009,7 +3032,7 @@ bool precedesChanged(String line) =>
 /// Create a new [Unreleased] section at the top.
 String _createUnreleasedSection(
   List<String> lines,
-  String nativeHighlight,
+  String highlightItem,
   String changed,
 ) {
   final result = <String>[];
@@ -3033,7 +3056,7 @@ String _createUnreleasedSection(
       '',
       '#### ✨ Highlights',
       '',
-      '- $nativeHighlight',
+      highlightItem,
       '',
       '#### Changed',
       '',

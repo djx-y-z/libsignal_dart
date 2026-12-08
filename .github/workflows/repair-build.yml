@@ -1006,7 +1006,34 @@ jobs:
             exit 0
           fi
 
-          gh run view "$RUN_ID" --log-failed > .agent-scratch/build-failure.raw
+          # One log per failed job, in the order the agent can best use them:
+          # the Linux x86_64 leg first, because this runner is one and its
+          # commands reproduce here; then the jobs that name no platform
+          # (audit, dependency policy, MSRV, lint), which run on the same kind
+          # of runner; every other platform last. `--log-failed` for the whole
+          # run lists the jobs in GitHub's order, and a compile error fails
+          # every leg the same way. Measured in a dry run on a generated
+          # project: the first log, cut at the bound below, was a cross-compile
+          # the agent may not run, and it reported a correct fix as `cannot-fix`
+          # because it could not re-run that job's command.
+          gh run view "$RUN_ID" --json jobs --jq '
+            .jobs[] | select(.conclusion == "failure")
+            | [ (if (.name | test("Linux x86_64")) then 0
+                 elif (.name | test("\\((Linux|macOS|Windows|Android|iOS|Web)|Cross-compile|Type-check|Integration")) then 2
+                 else 1 end),
+                .databaseId, .name ] | @tsv' \
+            | sort -s -t "$(printf '\t')" -k1,1n > .agent-scratch/failed-jobs.tsv
+          : > .agent-scratch/build-failure.raw
+          while IFS="$(printf '\t')" read -r _ job name; do
+            gh run view "$RUN_ID" --job "$job" --log-failed \
+              > ".agent-scratch/job-$job.log" 2>/dev/null || true
+            cat ".agent-scratch/job-$job.log" >> .agent-scratch/build-failure.raw
+          done < .agent-scratch/failed-jobs.tsv
+          # A run whose failure no job owns has no failed job to read: the
+          # whole run's log, as before.
+          if [ ! -s .agent-scratch/build-failure.raw ]; then
+            gh run view "$RUN_ID" --log-failed > .agent-scratch/build-failure.raw
+          fi
 
           # Bounded. A pathological log — a dependency looping on a warning —
           # would otherwise fill the context with one repeated line and push the
@@ -1066,6 +1093,21 @@ jobs:
             gh run view "$RUN_ID" --json jobs \
               --jq '.jobs[] | "- \(.conclusion // "?")\t\(.name)"'
             echo
+            echo "## The first error each failed job printed"
+            echo
+            echo "Jobs that failed with the same error are one failure. Each job's"
+            echo "own log is .agent-scratch/job-<id>.log; build-failure.log holds"
+            echo "them in the order listed here, one this runner reproduces first."
+            echo
+            while IFS="$(printf '\t')" read -r _ job name; do
+              # The log's lines are "job<TAB>step<TAB>time text".
+              first=$(cut -f3- ".agent-scratch/job-$job.log" 2>/dev/null \
+                | perl -pe 's/\e\[[0-9;]*m//g' \
+                | grep -m1 -E '(^|[[:space:]])error(\[[A-Za-z0-9_-]+\])?:|##\[error\]' \
+                | sed -E 's/^[0-9T:.-]+Z //' | cut -c1-200)
+              echo "- ${name} (job $job): ${first:-no error line found}"
+            done < .agent-scratch/failed-jobs.tsv
+            echo
             echo "## Recent Tests runs on ${CTX_BRANCH}, newest first"
             echo
             echo "The same symptom striking a different test each time is a flaky"
@@ -1112,17 +1154,6 @@ jobs:
       # request was on `main`.
       - name: Install the binding generator
         run: make setup-frb-codegen
-
-      # The agent's done list ends with re-running the command that failed in
-      # CI, and cargo-deny and cargo-audit are not on the runner. Installed only
-      # when the failing log ran one: a compile failure, the common case, needs
-      # neither, and building them costs minutes.
-      - name: Install the dependency-policy tools when the failure ran them
-        run: |
-          if [ -f .agent-scratch/build-failure.log ] &&
-             grep -qE 'cargo[ -](deny|audit)' .agent-scratch/build-failure.log; then
-            make setup-rust-tools
-          fi
 
       # Everything below is mode=pr only and deterministic. It exists so that
       # the agent — if it is reached at all — starts from the generator's own
