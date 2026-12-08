@@ -24,16 +24,16 @@
   0.5.0 are added for `spqr` 1.7.0, beside the 0.3.7 the ML-KEM crates keep.
   `spqr` moves from 1.6.0 (`06959b4`) to 1.7.0 (`3a69df8`).
 - **libsignal v0.108.8 → v0.109.1** — [compare](https://github.com/signalapp/libsignal/compare/v0.108.8...v0.109.1).
-  In the crates this package builds, the one change outside upstream's tests
-  is the text of a warning: libsignal no longer writes an untrusted identity's
-  public key into the warning it logs before refusing the message or the send
-  with `UntrustedIdentity`. This package installs no logger, so that warning
-  was never written anywhere, and what every call returns or throws stays as
-  it was. The rest of the range is in crates this package does not build —
-  networking (`rust/net`), key transparency, backups, zkgroup and the bridge
-  layer — and in the Java, Node and Swift bindings. The generated Dart
-  bindings did not change, no third-party crate moves, and `spqr` stays at
-  1.7.0 (`3a69df8`).
+  In the crates this package builds, the range changes the version string in
+  `rust/core/src/version.rs` and, outside upstream's tests, the text of a
+  warning: libsignal no longer writes an untrusted identity's public key into
+  the warning it logs before refusing the message or the send with
+  `UntrustedIdentity`. This package installs no logger, so that warning was
+  never written anywhere, and what every call returns or throws stays as it was.
+  The rest of the range is in crates this package does not build — networking
+  (`rust/net`), key transparency, backups, zkgroup and the bridge layer — and in
+  the Java, Node and Swift bindings. The generated Dart bindings did not change,
+  no third-party crate moves, and `spqr` stays at 1.7.0 (`3a69df8`).
 
 #### Security
 
@@ -161,6 +161,11 @@
   for the repair agent. Added tests cover wrapping, wrapped Highlights being
   read and replaced, singular breaking-entry contradictions, and wrapping
   adoption entries.
+- **The update entry is told that this package installs no logger**
+  (`.github/agent-prompts/changelog-scope.md`) — template v4.25.0 has the entry
+  call a change to what upstream logs invisible only where the scope file says
+  no logger is installed. This package installs none, so a reworded `log::warn!`
+  in libsignal, as in v0.109.1, reaches no user.
 - **copier template adopted: v4.23.0 → v4.24.0** — brings the two fixes under
   For Users, with a test for each, and what the four bullets after this one
   describe. Besides those, the update workflow runs `make rust-check` once its

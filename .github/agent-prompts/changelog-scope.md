@@ -44,6 +44,8 @@ Protocol primitives on top of them:
   `DecryptionErrorMessage`, `UnidentifiedSenderMessageContent`);
   `ProtocolAddress`; and the `LibSignalErrorCode` every failed call carries,
   mapped from libsignal's error variants.
+- Logging: this package installs no logger, so what libsignal writes through
+  `log` is written nowhere, and a change to a log message reaches no user.
 
 That list names what a caller calls. The calls run through far more of those
 crates than it names, so a changed body in any of these files can reach this
