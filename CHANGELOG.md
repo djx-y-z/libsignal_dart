@@ -1,5 +1,28 @@
 ## [Unreleased]
 
+### For Users
+
+#### ✨ Highlights
+
+- **libsignal v0.109.3** — internal/dependency update, no public-API impact
+
+#### Changed
+
+- **The v0.109.3 update leaves this package's exposed calls unchanged** —
+  [compare](https://github.com/signalapp/libsignal/compare/v0.109.1...v0.109.3).
+  The service, registration and server-certificate changes are in `rust/net` and
+  `rust/bridge`, crates this package does not build; Java, Node and Swift
+  bindings are not this package's Dart API. The remaining CI, acknowledgment and
+  build/dependency-manifest changes do not alter an exposed call.
+
+  Among the crates this package builds, the range changes only
+  `rust/core/src/version.rs`: the `VERSION` constant moves from `0.109.1` to
+  `0.109.3`. The generated Dart bindings did not change. These changes do not
+  affect this library's public API.
+
+  No third-party crate moves with it. None is added or removed. `spqr` stays at
+  1.7.0 (`3a69df8`).
+
 ### For Contributors
 
 #### Changed
