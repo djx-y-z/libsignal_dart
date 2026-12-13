@@ -4,6 +4,37 @@
 
 #### Changed
 
+- **copier template adopted: v4.26.0 → v4.27.1** — adds configurable web-app
+  targeting and tightens release workflow checks. `.copier-answers.yml` now
+  records `v4.27.1`. `hook/build.dart` reads `web_app_root` from the root
+  project's user-defines, prefers that directory over searching, and refuses a
+  named directory without `pubspec.yaml` and `web/`. It normalizes directory
+  paths and rejects values that URI parsing could change. When no app is found,
+  it declares the root `pubspec.yaml` as a dependency while that file exists, so
+  changing the app's package declaration can rerun the hook; it also reports the
+  issue on stderr. `lib/src/platform/platform_web.dart` now tells callers how to
+  name the app. `test/hook/build_hook_test.dart` adds coverage for define
+  parsing, app selection and validation, and project-root lookup.
+
+  `.github/workflows/build-libsignal.yml` now requires the full
+  `libsignal_frb-<crate version>` tag, rather than accepting a bare version, and
+  makes `create-release` skip non-tag runs. Its release notes also constrain
+  attestation verification to the version tag and build workflow. The comments
+  in `.github/workflows/integration.yml` reflect the tag-only publish behavior.
+  `.github/workflows/publish.yml` now documents pub.dev setup with the
+  `v{{version}}` pattern and required `pub.dev` environment. `CONTRIBUTING.md`
+  updates that setup, including the first manual publish, and clarifies what the
+  approval gate does. `.claude/skills/release-frb-crate/SKILL.md` says to
+  confirm a release exists after a retry, since a green run may publish nothing.
+  `pubspec.yaml` adds `yaml` for parsing workflow files;
+  `test/scripts/repo_protections_test.dart` checks that jobs in release
+  environments require a tag and exercises cases the parser must refuse.
+
+  `.github/rulesets/README.md`, `CLAUDE.md`, `README.md` and `SECURITY.md` are
+  conflicted and require resolution; the template side offers updated guidance
+  on release-gate limits and collaborator risks, native crate versions, web-app
+  targeting, and attestation verification, respectively. The template-side text
+  is not an adopted change.
 - **copier template adopted: v4.25.0 → v4.26.0** — makes fork pull-request runs
   wait for approval from every outside contributor, and limits the default token
   for workflows without `permissions:`. `.copier-answers.yml` now records

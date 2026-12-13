@@ -451,7 +451,11 @@ build hook (`hook/build.dart`) from GitHub Releases at consumer build time.
   default today. Automatic (opt-in) verification via an installed `gh` CLI is
   tracked as a possible future hardening step.
 
+<<<<<<< before updating
 ### Load-time resolution is not re-verified
+=======
+- **Build Provenance (authenticity)**: SHA256 verifies *integrity* but not *authenticity* — the checksums file ships in the same release as the archive. To break that self-trust, every release archive is attested with [GitHub Artifact Attestations](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations) (Sigstore, SLSA Build L2): CI signs a provenance statement proving each archive was built by this repository's tag-triggered `build-libsignal.yml` workflow from a specific commit. Verify a downloaded archive with `gh attestation verify libsignal_frb-<version>-<platform>.tar.gz --repo djx-y-z/libsignal_dart --source-ref refs/tags/libsignal_frb-<version> --signer-workflow djx-y-z/libsignal_dart/.github/workflows/build-libsignal.yml`: `--repo` alone accepts an attestation that any workflow of the repository made, a branch's included, while the other two hold it to the build of that version's tag; for fully offline verification use the attached `libsignal_frb-<version>.sigstore.jsonl` bundle with `--bundle` and a pre-fetched `gh attestation trusted-root` with `--custom-trusted-root`, keeping `--source-ref` and `--signer-workflow`: the bundle comes from the release too.
+>>>>>>> after updating
 
 The checksum and attestation guarantees above cover the **download**. The file
 that is actually `dlopen`ed is a *copy* the Dart SDK or flutter_tools placed
@@ -496,6 +500,7 @@ release's build hook downloads: the `version` in the package's
 
 ### Release & build-trigger protection
 
+<<<<<<< before updating
 The native binaries above are published by `build-libsignal.yml`, triggered by a
 `libsignal_frb-*` tag push or by manual dispatch. Two controls restrict who can
 cause a publish, mirroring the `pub.dev` environment that gates the pub.dev
@@ -527,6 +532,14 @@ that touch the sources) and can be run locally:
 make rust-audit   # cargo audit — fails on known RustSec vulnerabilities
 make rust-deny    # cargo deny — advisories + license + source allow-list policy
 ```
+=======
+The native binaries above are published by `build-libsignal.yml`, triggered by a `libsignal_frb-*` tag push or by manual dispatch. Two controls guard a publish by that workflow, mirroring the `pub.dev` environment that gates `publish.yml`'s publish job:
+
+- **Tag protection** — a repository ruleset reserves creating, moving, and deleting **all tags** to repository Admins, so a `write` collaborator cannot mint a release tag (`libsignal_frb-*` / `v*`) or any other tag. Admins bypass it, its signature rule included; the release scripts sign their tags.
+- **Approval gate** — the publishing job runs in the `native-build` environment, whose required reviewers must approve before that job releases a binary. Unlike the tag ruleset, this also covers the `workflow_dispatch` path.
+
+The approval gate binds only the job that names its environment, and a workflow file comes from the ref its run starts on: against a collaborator with `write` access, the limit is who holds that access. Such a collaborator needs no workflow at all to change what the build hook downloads: `write` can edit a GitHub Release, so unless that release is immutable (a setting that covers only releases published after it is turned on), a published version's archives can be replaced together with the checksums file they are verified against. The attestation check above, with all three of its options, is the one that does not come from the release itself.
+>>>>>>> after updating
 
 `rust/deny.toml` restricts dependency sources to crates.io and the official
 Signal git repositories, constrains licenses to an AGPL-compatible set, and
