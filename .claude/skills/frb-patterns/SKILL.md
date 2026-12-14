@@ -448,7 +448,12 @@ than a workaround, and nothing in the compiler would object.
 
 ### Building WASM
 ```bash
+<<<<<<< before updating
 make build-web  # Builds to rust/target/wasm32/
+=======
+make build-web     # installs over the committed wasm/, which the example loads
+make restore-web   # the committed module again; a local build is never committed
+>>>>>>> after updating
 ```
 
 ### WASM File Structure

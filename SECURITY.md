@@ -451,6 +451,7 @@ build hook (`hook/build.dart`) from GitHub Releases at consumer build time.
   default today. Automatic (opt-in) verification via an installed `gh` CLI is
   tracked as a possible future hardening step.
 
+<<<<<<< before updating
 ### Load-time resolution is not re-verified
 
 The checksum and attestation guarantees above cover the **download**. The file
@@ -527,6 +528,21 @@ that touch the sources) and can be run locally:
 make rust-audit   # cargo audit — fails on known RustSec vulnerabilities
 make rust-deny    # cargo deny — advisories + license + source allow-list policy
 ```
+=======
+- **Build Provenance (authenticity)**: SHA256 verifies *integrity* but not *authenticity* — the checksums file ships in the same release as the archive. To break that self-trust, every release archive is attested with [GitHub Artifact Attestations](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations) (Sigstore, SLSA Build L2): CI signs a provenance statement proving each archive was built by this repository's tag-triggered `build-libsignal.yml` workflow from a specific commit. Verify a downloaded archive with `gh attestation verify libsignal_frb-<version>-<platform>.tar.gz --repo djx-y-z/libsignal_dart --source-ref refs/tags/libsignal_frb-<version> --signer-workflow djx-y-z/libsignal_dart/.github/workflows/build-libsignal.yml`: `--repo` alone accepts an attestation that any workflow of the repository made, a branch's included, while the other two hold it to the build of that version's tag; for fully offline verification use the attached `libsignal_frb-<version>.sigstore.jsonl` bundle with `--bundle` and a pre-fetched `gh attestation trusted-root` with `--custom-trusted-root`, keeping `--source-ref` and `--signer-workflow`: the bundle comes from the release too.
+- **The web's WASM module ships inside the package** (`wasm/`, a Flutter web asset), so a web build downloads nothing: what an app runs is what its `pubspec.lock` pins, by the published archive's SHA256. The module in that archive is the one the release workflow built and attested, checked three times: `make release` installs it only after comparing the release archive with its checksums file **and** verifying its build attestation (bound to the release tag and `build-libsignal.yml`, as above), and commits it with `web_module.json`, which records its SHA256; every CI run checks that `wasm/` holds the files that manifest records and nothing else, and that they are the module released for the crate version the manifest names, attestation included, so a pull request that swaps the module — a binary diff nobody can review — has to change the manifest as well, which is text; and publish.yml checks that the tagged files are the attested release of the crate version being published, before the upload. Unlike a release asset, a published pub.dev version cannot be replaced.
+
+> **Known limitation:** attestation verification of the native libraries is manual (the web module's, above, is not) — the build hook verifies SHA256 only (there is no Sigstore/DSSE implementation for Dart). Automatic (opt-in) verification via an installed `gh` CLI is a possible future hardening step.
+
+### Release & build-trigger protection
+
+The native binaries above are published by `build-libsignal.yml`, triggered by a `libsignal_frb-*` tag push or by manual dispatch. Two controls guard a publish by that workflow, mirroring the `pub.dev` environment that gates `publish.yml`'s publish job:
+
+- **Tag protection** — a repository ruleset reserves creating, moving, and deleting **all tags** to repository Admins, so a `write` collaborator cannot mint a release tag (`libsignal_frb-*` / `v*`) or any other tag. Admins bypass it, its signature rule included; the release scripts sign their tags.
+- **Approval gate** — the publishing job runs in the `native-build` environment, whose required reviewers must approve before that job releases a binary. Unlike the tag ruleset, this also covers the `workflow_dispatch` path.
+
+The approval gate binds only the job that names its environment, and a workflow file comes from the ref its run starts on: against a collaborator with `write` access, the limit is who holds that access. Such a collaborator needs no workflow at all to change what the build hook downloads: `write` can edit a GitHub Release, so unless that release is immutable (a setting that covers only releases published after it is turned on), a published version's archives can be replaced together with the checksums file they are verified against. The attestation check above, with all three of its options, is the one that does not come from the release itself.
+>>>>>>> after updating
 
 `rust/deny.toml` restricts dependency sources to crates.io and the official
 Signal git repositories, constrains licenses to an AGPL-compatible set, and

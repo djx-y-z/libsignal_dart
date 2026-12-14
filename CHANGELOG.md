@@ -4,6 +4,41 @@
 
 #### Changed
 
+- **copier template adopted: v4.26.0 → v4.28.0** — moves the web WASM module
+  into the package and makes releases carry the module for the crate version.
+  `.copier-answers.yml` now records `v4.28.0`. `pubspec.yaml` declares `wasm/`
+  as a web-only Flutter asset; `lib/src/platform/platform_web.dart` loads it
+  through Flutter’s asset manager, so hashed asset names and an `assetBase` can
+  be used, and reports loading failures instead of waiting indefinitely.
+  `lib/src/platform/web_asset_url.dart` and its Flutter and stub implementations
+  provide the asset URL lookup. `flutter_rust_bridge.yaml` sets
+  `wasm_bindgen_name: libsignal_frb_wasm_bindgen` so separate packages can use
+  separate module globals; `rust/Cargo.toml` raises the wasm-bindgen floor to
+  `0.2.93` for the loader’s init options.
+
+  `scripts/web_module.dart` exposes fetch, verify, verify-release and check
+  commands for the committed module and `web_module.json`.
+  `scripts/src/release.dart` installs the released module during package
+  release, checks the package archive includes it, and commits it with the
+  manifest. `.githooks/pre-commit` checks staged module changes against the
+  manifest, preventing an accidental commit of a local build. The release and CI
+  workflows add attestation-read permissions and checks; `publish.yml` checks
+  the tagged module against the crate release before upload. `test-reusable.yml`
+  also restores the committed module after building it. `build-libsignal.yml`
+  restricts `create-release` to tags and requires the full crate tag to match
+  the crate version. The pre-commit hook clears inherited make variables so
+  release commits can run its checks.
+
+  **Unresolved conflicts:** `.claude/skills/frb-patterns/SKILL.md`,
+  `.github/rulesets/README.md`, `CLAUDE.md`, `README.md`, `SECURITY.md` and
+  `hook/build.dart` still contain copier conflict markers. The template side of
+  `hook/build.dart` offers a no-op for web builds, since the module is now a
+  package asset. The template sides of `README.md` and `CLAUDE.md` offer
+  replacement asset-loading and local-build guidance; the `frb-patterns` side
+  offers updated `build-web` and `restore-web` commands. The `SECURITY.md` side
+  offers module provenance and release-risk guidance, and the rulesets side
+  offers revised tag protections and residual-risk notes. These are proposals,
+  not resolved changes.
 - **copier template adopted: v4.25.0 → v4.26.0** — makes fork pull-request runs
   wait for approval from every outside contributor, and limits the default token
   for workflows without `permissions:`. `.copier-answers.yml` now records
