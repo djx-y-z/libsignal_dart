@@ -148,15 +148,11 @@ Native libraries are downloaded automatically during build via Dart build hooks.
 
 ### Web Support
 
-For web builds, WASM files are automatically downloaded to `web/pkg/` during the build process.
-
-**Manual setup** (if automatic download fails):
-```bash
-# In the libsignal package directory
-make build-web
-```
-
-Then copy `rust/target/wasm32/` files to your app's `web/pkg/` directory.
+The WASM module ships inside the package, in `wasm/`, as a Flutter web asset:
+Flutter bundles it into every web build of an app that depends on the package,
+and `LibSignal.init()` loads it from there. Nothing is downloaded or copied at
+build time. See [Web: how the WASM module reaches your
+app](#web-how-the-wasm-module-reaches-your-app) under Known Limitations.
 
 ## Quick Start
 
@@ -522,36 +518,42 @@ This is an upstream limitation in [`flutter_rust_bridge`](https://github.com/fzy
 
 The Rust core of libsignal ships as a `.wasm` module in both modes — `--wasm` only changes what the *Dart* code compiles to. Crypto performance and functionality are equivalent.
 
-### Web: on Flutter 3.38 to 3.41, `flutter run -d chrome` can skip the build hook and leave `web/pkg/` empty
+### Web: how the WASM module reaches your app
 
-The build hook provisions the WASM module into your app's `web/pkg/` directory.
-`flutter build web` always reaches it. On Flutter 3.38 to 3.41, `flutter run -d chrome`
-reaches it only while Flutter's build system considers its `dart_build` target out of
-date — and that target's cache key does **not** include the target platform. A debug
-`flutter run` keys its build directory on the engine revision, the entrypoint, the build
-mode and the output path alone, so a debug run for *another* platform (`flutter run -d
-macos`, say) leaves behind a `dart_build` stamp naming its own dependencies; the next
-`flutter run -d chrome` finds every one of them unchanged, logs `Skipping target:
-dart_build`, and never invokes the hook. From Flutter 3.44 on, `flutter run` runs build
-hooks for each target platform with a cache of their own, outside that stamp, so a run
-for another platform no longer makes the web run skip them.
+Nothing to set up. The package carries its WASM module (`libsignal_frb_bg.wasm`, and the
+`libsignal_frb.js` that loads it) in its own `wasm/` directory, declared as a Flutter web
+asset, so Flutter bundles it into every web build of an app that depends on
+`libsignal` — directly, through another package of yours, or as a member of a pub
+workspace — under `assets/packages/libsignal/wasm/`, and `init()` loads it from there.
+`flutter build web --web-content-hash` (Flutter 3.50 and later) and an `assetBase` work:
+`init()` asks Flutter's asset manager for the module's URLs.
 
-With `web/pkg/` not provisioned, `init()` throws a `StateError` that names the missing
-`pkg/libsignal_frb.js`. It checks for the module before handing it to
-flutter_rust_bridge's loader, which loads `pkg/libsignal_frb.js` through a `<script>` tag and
-waits for its `load` event with no error path or timeout: a missing module — a 404, or,
-under `flutter run`, the app's own HTML page served in its place with a 200 — would leave
-the call pending with nothing reported to Dart.
+- **Served from `assets/`.** A server or a Content Security Policy that lets a page fetch
+  only from some paths has to let it fetch `libsignal_frb.js` and `libsignal_frb_bg.wasm` from there.
+- **Content Security Policy.** `init()` adds `libsignal_frb.js` as a `<script>` element and
+  compiles the module, so `script-src` has to allow that URL and `'wasm-unsafe-eval'` (or
+  `'unsafe-eval'`). Nothing goes through the `Function` constructor, so `'unsafe-eval'` itself
+  is not needed. A page that requires Trusted Types for scripts cannot load it.
+- **Flutter only.** A web app built without Flutter (`dart compile js`) gets no Flutter
+  assets, so `init()` stops with an error naming the URL it could not load.
+- **Next to other packages.** The module declares a global of its own,
+  `libsignal_frb_wasm_bindgen`, so the app can use other flutter_rust_bridge packages on the
+  web as well. Two packages that both keep wasm-bindgen's default name, `wasm_bindgen`, cannot
+  load in one page.
+- **Flutter before 3.41** does not read `platforms: [web]` on an asset, so it bundles the
+  module into Android, iOS and desktop builds too, which never load it. Flutter 3.41 and
+  later leave it out.
+- **From git.** The module is committed with each release, so a `git:` dependency has it
+  as well: depend on a version tag (`vX.Y.Z`), which carries the module its bindings were
+  built for. Between a native crate's release and the next package release, `main` can hold
+  bindings and a module that do not match.
+- **Earlier versions** copied the module into your app's `web/pkg/` with a build hook. That
+  directory, and any `.gitignore` line for it, can go.
 
-The hook cannot defend against this — the skip happens above `hooks_runner`, so nothing
-the hook declares as a dependency is ever read. Any one of these unblocks it, and
-`flutter run -d chrome` serves `web/pkg/` normally afterwards:
-
-```bash
-flutter build web                 # provisions web/pkg/ through the same hook
-rm -f build/*/dart_build.stamp    # drop the stale stamp, then run again
-flutter clean                     # the blunt version of the same thing
-```
+The module is the one the package's release workflow built and attested: `make release`
+commits it only after checking it against the release's checksums and its build
+attestation, and the publish workflow checks it again before the upload (see
+[SECURITY.md](SECURITY.md)).
 
 ## Building from Source
 
@@ -603,7 +605,8 @@ make codegen            # Regenerate Flutter Rust Bridge bindings
 make build              # Build Rust library locally (native)
 make build-android      # Build for Android (requires cargo-ndk + NDK)
 make build-ios          # Build for iOS: device and both simulators (requires Xcode)
-make build-web          # Build WASM for web (requires wasm-pack)
+make build-web          # Build WASM for web (requires wasm-pack), over the committed wasm/
+make restore-web        # Put the committed WASM module back after build-web
 
 # CI / Version Management
 make check-new-libsignal-version  # Check for new upstream libsignal version

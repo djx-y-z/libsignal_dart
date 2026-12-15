@@ -403,7 +403,8 @@ These concerns from the old C FFI architecture are now handled automatically:
 ## Supply Chain Security
 
 Native libraries are built from source in GitHub Actions and downloaded by the
-build hook (`hook/build.dart`) from GitHub Releases at consumer build time.
+build hook (`hook/build.dart`) from GitHub Releases at consumer build time. The
+web's WASM module is not downloaded: it ships inside the package (see below).
 
 - **Integrity (implemented):** every downloaded archive is verified against a
   SHA256 checksum published in the same release. Verification is **fail-closed** —
@@ -429,8 +430,14 @@ build hook (`hook/build.dart`) from GitHub Releases at consumer build time.
 
   ```bash
   gh attestation verify libsignal_frb-<version>-<platform>.tar.gz \
-    --repo djx-y-z/libsignal_dart
+    --repo djx-y-z/libsignal_dart \
+    --source-ref refs/tags/libsignal_frb-<version> \
+    --signer-workflow djx-y-z/libsignal_dart/.github/workflows/build-libsignal.yml
   ```
+
+  `--repo` alone accepts an attestation that any workflow of the repository
+  made, a branch's included; the other two hold it to the build of that
+  version's tag.
 
   For fully offline verification, each release also attaches the Sigstore
   bundle as `libsignal_frb-<version>.sigstore.jsonl`:
@@ -439,17 +446,38 @@ build hook (`hook/build.dart`) from GitHub Releases at consumer build time.
   gh attestation trusted-root > trusted_root.jsonl   # once, from a trusted machine
   gh attestation verify libsignal_frb-<version>-<platform>.tar.gz \
     --repo djx-y-z/libsignal_dart \
+    --source-ref refs/tags/libsignal_frb-<version> \
+    --signer-workflow djx-y-z/libsignal_dart/.github/workflows/build-libsignal.yml \
     --bundle libsignal_frb-<version>.sigstore.jsonl \
     --custom-trusted-root trusted_root.jsonl
   ```
 
-  **Known limitation:** verification is manual — the build hook itself does not
-  verify attestations automatically. There is currently no Sigstore/DSSE
+  The offline check keeps `--source-ref` and `--signer-workflow`: the bundle
+  comes from the release too.
+
+  **Known limitation:** verification of the native libraries is manual (the web
+  module's is not, below) — the build hook itself does not verify attestations
+  automatically. There is currently no Sigstore/DSSE
   implementation for Dart, so an in-hook verifier would mean hand-rolling
   X.509 path validation and transparency-log checks (weeks of security-critical
   code); no package ecosystem verifies Sigstore attestations client-side by
   default today. Automatic (opt-in) verification via an installed `gh` CLI is
   tracked as a possible future hardening step.
+- **The web's WASM module ships inside the package** (`wasm/`, a Flutter web
+  asset), so a web build downloads nothing: what an app runs is what its
+  `pubspec.lock` pins, by the published archive's SHA256. The module in that
+  archive is the one the release workflow built and attested, checked three
+  times. `make release` installs it only after comparing the release archive
+  with its checksums file **and** verifying its build attestation (bound to the
+  release tag and `build-libsignal.yml`, as above), and commits it with
+  `web_module.json`, which records its SHA256. Every CI run checks that `wasm/`
+  holds the files that manifest records and nothing else, and that they are the
+  module released for the crate version the manifest names, attestation
+  included, so a pull request that swaps the module — a binary diff nobody can
+  review — has to change the manifest as well, which is text. And `publish.yml`
+  checks that the tagged files are the attested release of the crate version
+  being published, before the upload. Unlike a release asset, a published
+  pub.dev version cannot be replaced.
 
 ### Load-time resolution is not re-verified
 
@@ -497,17 +525,27 @@ release's build hook downloads: the `version` in the package's
 ### Release & build-trigger protection
 
 The native binaries above are published by `build-libsignal.yml`, triggered by a
-`libsignal_frb-*` tag push or by manual dispatch. Two controls restrict who can
-cause a publish, mirroring the `pub.dev` environment that gates the pub.dev
-publish:
+`libsignal_frb-*` tag push or by manual dispatch. Two controls guard a publish
+by that workflow, mirroring the `pub.dev` environment that gates `publish.yml`'s
+publish job:
 
 - **Tag protection** — a repository ruleset reserves creating, moving, and
   deleting **all tags** to repository Admins, so a `write` collaborator cannot
   mint a release tag (`libsignal_frb-*` / `v*`) or any other tag. Admins bypass
   it, its signature rule included; the release scripts sign their tags.
 - **Approval gate** — the publishing job runs in the `native-build` environment,
-  whose required reviewers must approve before any binary is released. Unlike the
-  tag ruleset, this also covers the `workflow_dispatch` path.
+  whose required reviewers must approve before that job releases a binary.
+  Unlike the tag ruleset, this also covers the `workflow_dispatch` path.
+
+The approval gate binds only the job that names its environment, and a workflow
+file comes from the ref its run starts on: against a collaborator with `write`
+access, the limit is who holds that access. Such a collaborator needs no
+workflow at all to change what the build hook downloads: `write` can edit a
+GitHub Release, so unless that release is immutable (a setting that covers only
+releases published after it is turned on), a published version's archives can
+be replaced together with the checksums file they are verified against. The
+attestation check above, with all three of its options, is the one that does
+not come from the release itself.
 
 Rationale, exact `gh` commands to apply/verify/roll back, the current ruleset
 inventory, and residual risks are in

@@ -4,9 +4,39 @@
 
 #### ✨ Highlights
 
+- **The web's WASM module ships in the package** — Flutter bundles it as a web
+  asset, and the build hook no longer copies anything into `web/pkg/`
 - **libsignal v0.109.3** — internal/dependency update, no public-API impact
 
 #### Changed
+
+- **The web's WASM module ships inside the package, as a Flutter web asset** —
+  the build hook used to copy it into the app's `web/pkg/`. Now the package
+  declares `wasm/` as a web asset, Flutter bundles it under
+  `assets/packages/libsignal/wasm/`, and `LibSignal.init()` loads it from there
+  through Flutter's asset manager, so `flutter build web --web-content-hash` and
+  an `assetBase` work. Nothing is downloaded or copied at build time on the web:
+  the Flutter 3.38–3.41 case where `flutter run -d chrome` after a native run
+  skipped the hook and left `web/pkg/` empty is gone, and `web/pkg/`, with any
+  `.gitignore` line for it, can be deleted. The module is the one the native
+  release built and attested: the package release commits it only after checking
+  it against the release's checksums and build attestation, and the publish
+  workflow checks it again before the upload.
+
+  Its loader declares a global of its own, `libsignal_frb_wasm_bindgen`, so the
+  app can use other flutter_rust_bridge packages on the same page, and nothing
+  goes through the `Function` constructor: a Content Security Policy needs
+  `'wasm-unsafe-eval'` for the module but no longer `'unsafe-eval'`. Flutter
+  before 3.41 ignores `platforms: [web]` on an asset and bundles the module's
+  two files (about 1.3 MB) into Android, iOS and desktop builds as well, which
+  never load it. A `git:` dependency should name a version tag, which carries
+  the module its bindings were built for.
+
+  **Action required** in two cases only. A page whose server or Content Security
+  Policy allows scripts from some paths alone has to allow `libsignal_frb.js`
+  and `libsignal_frb_bg.wasm` under `assets/packages/libsignal/wasm/`. A web app
+  built without Flutter gets no Flutter assets, so `init()` stops with an error
+  naming the URL it could not load: serve the two files there.
 
 - **The libsignal update leaves this package's exposed behavior unchanged at
   v0.109.3** —
@@ -59,6 +89,49 @@
 
 #### Changed
 
+- **copier template adopted: v4.26.0 → v4.29.0** — ships WASM as a package asset
+  (`pubspec.yaml`) instead of provisioning it through the web build hook. The
+  package declares `wasm/` as a web asset; `lib/src/libsignal.dart` routes web
+  initialization to `loadWebModule`, and the new `web_asset_url*.dart` files
+  obtain Flutter's asset URL or provide the non-Flutter fallback. The loader's
+  name is now `libsignal_frb_wasm_bindgen` in `flutter_rust_bridge.yaml`, so
+  packages based on this template can use distinct wasm-bindgen globals; the
+  Rust dependency floor is `wasm-bindgen` 0.2.93.
+
+  New `scripts/web_module.dart` tooling and `Makefile` targets fetch and check
+  the committed module and its `web_module.json` manifest. The release
+  instructions and `publish.yml` check the module against the crate release's
+  checksums and build attestation; CI checks the committed module, and the
+  pre-commit hook checks staged module changes. `make build-web` installs a
+  local module over `wasm/`, with `make restore-web` to restore the committed
+  files. `.gitattributes` marks the module files binary to preserve their bytes
+  across checkouts. The workflow changes also pass `GITHUB_TOKEN` to the
+  changelog update step, add `attestations: read` where module checks need it,
+  and let `rerun-unstarted.yml` handle unstarted published-package checks.
+
+  `build-libsignal.yml` now requires the exact `libsignal_frb-<version>` tag and
+  limits `create-release` to tag runs. `repair-build.yml` checks a repair's
+  paths with renames split and refuses any `deny.toml` or `.deny.toml` and
+  anything under a `.cargo` directory. The Android integration jobs restore
+  Gradle's downloads (`~/.gradle/caches/modules-2`), saved by the leg that also
+  builds in profile mode on a push to `main`, and build again after a Maven
+  Central 429. `test/scripts/workflow_tokens_test.dart` fails on a workflow step
+  that runs a GitHub-reading make target without a token. The adoption writer
+  now applies `withStraightQuotes` from `scripts/src/common.dart`.
+  `.copier-answers.yml` records `v4.29.0`.
+
+  `make codegen` writes the module's global into the bindings (two lines of
+  `lib/src/rust/frb_generated*.dart`), so the next package release needs a new
+  `libsignal_frb` crate first: `make release` refuses the old one, and `wasm/`
+  holds only `.gitkeep` until that release commits the module. Six files
+  conflicted. `CLAUDE.md`, `SECURITY.md`, `README.md` and
+  `.github/rulesets/README.md` keep this project's text with the template's
+  changes in it — the module's lifecycle, the web asset, the provenance of the
+  web module, what the `native-build` gate does not hold against `write` — and
+  the rulesets README now says that a publish by these workflows waits for the
+  release environments' reviewers. `hook/build.dart` takes the template's code,
+  which no longer provisions the web, with this project's doc comments, and the
+  `frb-patterns` skill describes the committed module.
 - **copier template adopted: v4.25.0 → v4.26.0** — makes fork pull-request runs
   wait for approval from every outside contributor, and limits the default token
   for workflows without `permissions:`. `.copier-answers.yml` now records

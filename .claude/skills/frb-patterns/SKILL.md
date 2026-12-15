@@ -448,12 +448,18 @@ than a workaround, and nothing in the compiler would object.
 
 ### Building WASM
 ```bash
-make build-web  # Builds to rust/target/wasm32/
+make build-web     # installs over the committed wasm/, which the example loads
+make restore-web   # the committed module again; a local build is never committed
 ```
 
 ### WASM File Structure
-Web builds require these files in `web/pkg/`:
-- `libsignal_frb.js` - JavaScript glue code
+The web module is two files, committed in `wasm/` and shipped in the package as
+a Flutter web asset; nothing downloads them at build time:
+- `libsignal_frb.js` - JavaScript glue code, declaring the global
+  `libsignal_frb_wasm_bindgen` (`wasm_bindgen_name` in
+  `flutter_rust_bridge.yaml`)
 - `libsignal_frb_bg.wasm` - WebAssembly binary
 
-These are downloaded automatically by `hook/build.dart` during web builds.
+`web_module.json` records the crate version and the SHA256 of each. `make
+release` installs them from the attested native release (`make fetch-web`), and
+`make verify-web` checks `wasm/` against the manifest.
