@@ -7,6 +7,7 @@
 - **The web's WASM module ships in the package** — Flutter bundles it as a web
   asset, and the build hook no longer copies anything into `web/pkg/`
 - **libsignal v0.109.3** — internal/dependency update, no public-API impact
+- **libsignal_frb v9.0.0** — Rust FFI bindings
 
 #### Changed
 
