@@ -59,6 +59,39 @@
 
 #### Changed
 
+- **copier template adopted: v4.26.0 → v4.29.0** — ships WASM as a package asset
+  (`pubspec.yaml`) instead of provisioning it through the web build hook. The
+  package declares `wasm/` as a web asset; `lib/src/libsignal.dart` routes web
+  initialization to `loadWebModule`, and the new `web_asset_url*.dart` files
+  obtain Flutter's asset URL or provide the non-Flutter fallback. The loader's
+  name is now `libsignal_frb_wasm_bindgen` in `flutter_rust_bridge.yaml`, so
+  packages based on this template can use distinct wasm-bindgen globals; the
+  Rust dependency floor is `wasm-bindgen` 0.2.93.
+
+  New `scripts/web_module.dart` tooling and `Makefile` targets fetch and check
+  the committed module and its `web_module.json` manifest. The release
+  instructions and `publish.yml` check the module against the crate release's
+  checksums and build attestation; CI checks the committed module, and the
+  pre-commit hook checks staged module changes. `make build-web` installs a
+  local module over `wasm/`, with `make restore-web` to restore the committed
+  files. `.gitattributes` marks the module files binary to preserve their bytes
+  across checkouts. The workflow changes also pass `GITHUB_TOKEN` to the
+  changelog update step, add `attestations: read` where module checks need it,
+  and let `rerun-unstarted.yml` handle unstarted published-package checks.
+
+  `build-libsignal.yml` now requires the exact `libsignal_frb-<version>` tag and
+  limits `create-release` to tag runs. `repair-build.yml` splits renames when
+  checking changed paths and refuses dependency-policy and `.cargo`
+  configuration changes. The adoption writer now applies `withStraightQuotes`
+  from `scripts/src/common.dart`; the changelog update workflow supplies its job
+  token for GitHub API calls. `.copier-answers.yml` records `v4.29.0`.
+
+  `SKILL.md` under `frb-patterns`, `.github/rulesets/README.md`, `CLAUDE.md`,
+  `README.md`, `SECURITY.md`, and `hook/build.dart` are conflicted and need
+  resolution before merge. The template sides offer updated build and restore
+  instructions, web-asset documentation, release-protection and provenance
+  notes, and removal of the old web-hook provisioning code; neither side is
+  recorded here as adopted.
 - **copier template adopted: v4.25.0 → v4.26.0** — makes fork pull-request runs
   wait for approval from every outside contributor, and limits the default token
   for workflows without `permissions:`. `.copier-answers.yml` now records
