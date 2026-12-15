@@ -100,7 +100,7 @@ block-buffer 0.10.4
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T18], LICENSE-MIT [T69]
 
-block-buffer 0.12.1
+block-buffer 0.12.2
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T18], LICENSE-MIT [T72]
 
@@ -132,7 +132,7 @@ cbc 0.2.1
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T18], LICENSE-MIT [T70]
 
-cc 1.12.0
+cc 1.14.0
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T33]
 
@@ -181,7 +181,7 @@ cpubits 0.1.1
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T18], LICENSE-MIT [T90]
 
-cpufeatures 0.3.1
+cpufeatures 0.3.2
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T18], LICENSE-MIT [T85]
 
@@ -214,7 +214,7 @@ ctr 0.10.1
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T18], LICENSE-MIT [T70]
 
-ctutils 0.4.8
+ctutils 0.4.9
   License: Apache-2.0 OR MIT
   Texts:   LICENSE-APACHE [T6], LICENSE-MIT [T92]
 
@@ -300,7 +300,7 @@ fiat-crypto 0.3.0
   License: MIT OR Apache-2.0 OR BSD-1-Clause
   Texts:   LICENSE-APACHE [T119], LICENSE-BSD-1 [T120], LICENSE-MIT [T125]
 
-find-msvc-tools 0.1.16
+find-msvc-tools 0.1.18
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T33]
 
@@ -451,7 +451,7 @@ hpke-rs 0.7.0
   Notice:  ships no licence file of its own; canonical MPL-2.0 text [C4]
   Source:  https://github.com/celabshq/libcrux
 
-hybrid-array 0.4.15
+hybrid-array 0.4.16
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T18], LICENSE-MIT [T89]
 
@@ -569,7 +569,7 @@ md-5 0.10.6
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T18], LICENSE-MIT [T30]
 
-memchr 2.8.3
+memchr 2.8.4
   License: Unlicense OR MIT
   Texts:   COPYING [T131], LICENSE-MIT [T122], UNLICENSE [T130]
 
@@ -763,7 +763,7 @@ rustc-demangle 0.1.28
   License: MIT/Apache-2.0
   Texts:   LICENSE-APACHE [T16], LICENSE-MIT [T33]
 
-rustc-hash 2.1.3
+rustc-hash 2.1.4
   License: Apache-2.0 OR MIT
   Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T117]
 
@@ -787,15 +787,15 @@ semver 1.0.28
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T117]
 
-serde 1.0.229
+serde 1.0.230
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T117]
 
-serde_core 1.0.229
+serde_core 1.0.230
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T117]
 
-serde_derive 1.0.229
+serde_derive 1.0.230
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T117]
 
@@ -1833,7 +1833,7 @@ Crates:
   allo-isolate@0.1.27
   clang-sys@1.9.1
   cmov@0.5.4
-  ctutils@0.4.8
+  ctutils@0.4.9
   derive-where@1.7.0
   zeroize@1.9.2
   zeroize_derive@1.5.0
@@ -2906,12 +2906,12 @@ Crates:
   prettyplease@0.3.0
   proc-macro2@1.0.107
   quote@1.0.47
-  rustc-hash@2.1.3
+  rustc-hash@2.1.4
   rustversion@1.0.23
   semver@1.0.28
-  serde@1.0.229
-  serde_core@1.0.229
-  serde_derive@1.0.229
+  serde@1.0.230
+  serde_core@1.0.230
+  serde_derive@1.0.230
   serde_json@1.0.157
   syn@2.0.119
   syn@3.0.10
@@ -3953,7 +3953,7 @@ Crates:
   backtrace@0.3.77
   bitflags@2.13.2
   bumpalo@3.20.4
-  cc@1.12.0
+  cc@1.14.0
   cexpr@0.6.0
   cfg-if@1.0.5
   crossbeam-deque@0.8.8
@@ -3965,7 +3965,7 @@ Crates:
   equivalent@1.0.3
   errno@0.3.15
   fastrand@2.5.0
-  find-msvc-tools@0.1.16
+  find-msvc-tools@0.1.18
   fixedbitset@0.5.9
   gimli@0.34.0
   glob@0.3.4
@@ -4440,14 +4440,14 @@ Crates:
   aes-gcm-siv@0.12.1
   aes@0.9.4
   block-buffer@0.10.4
-  block-buffer@0.12.1
+  block-buffer@0.12.2
   block-padding@0.4.2
   cbc@0.2.1
   chacha20@0.10.2
   cipher@0.5.2
   const-oid@0.10.3
   cpubits@0.1.1
-  cpufeatures@0.3.1
+  cpufeatures@0.3.2
   crypto-common@0.1.7
   crypto-common@0.2.2
   ctr@0.10.1
@@ -4456,7 +4456,7 @@ Crates:
   ghash@0.6.0
   hkdf@0.13.0
   hmac@0.13.0
-  hybrid-array@0.4.15
+  hybrid-array@0.4.16
   inout@0.2.6
   md-5@0.10.6
   polyval@0.7.3
@@ -6533,9 +6533,9 @@ SOFTWARE.
 
 Crates:
   backtrace@0.3.77
-  cc@1.12.0
+  cc@1.14.0
   cfg-if@1.0.5
-  find-msvc-tools@0.1.16
+  find-msvc-tools@0.1.18
   js-sys@0.3.106
   pkg-config@0.3.34
   rustc-demangle@0.1.28
@@ -7860,7 +7860,7 @@ DEALINGS IN THE SOFTWARE.
 ------------------------------------------------------------------------------
 
 Crates:
-  block-buffer@0.12.1
+  block-buffer@0.12.2
   block-padding@0.4.2
 
 Copyright (c) 2018-2025 The RustCrypto Project Developers
@@ -8284,7 +8284,7 @@ DEALINGS IN THE SOFTWARE.
 
 Crates:
   const-oid@0.10.3
-  cpufeatures@0.3.1
+  cpufeatures@0.3.2
 
 Copyright (c) 2020-2026 The RustCrypto Project Developers
 
@@ -8418,7 +8418,7 @@ DEALINGS IN THE SOFTWARE.
 
 Crates:
   cmov@0.5.4
-  hybrid-array@0.4.15
+  hybrid-array@0.4.16
 
 Copyright (c) 2022-2026 The RustCrypto Project Developers
 
@@ -8511,7 +8511,7 @@ the following restrictions:
 ------------------------------------------------------------------------------
 
 Crates:
-  ctutils@0.4.8
+  ctutils@0.4.9
 
 Copyright (c) 2025-2026 The RustCrypto Project Developers
 
@@ -9877,13 +9877,13 @@ Crates:
   proc-macro-crate@3.5.0
   proc-macro2@1.0.107
   quote@1.0.47
-  rustc-hash@2.1.3
+  rustc-hash@2.1.4
   rustix@1.1.6
   rustversion@1.0.23
   semver@1.0.28
-  serde@1.0.229
-  serde_core@1.0.229
-  serde_derive@1.0.229
+  serde@1.0.230
+  serde_core@1.0.230
+  serde_derive@1.0.230
   serde_json@1.0.157
   syn@2.0.119
   syn@3.0.10
@@ -10034,7 +10034,7 @@ SOFTWARE.
 Crates:
   aho-corasick@1.1.5
   byteorder@1.5.1
-  memchr@2.8.3
+  memchr@2.8.4
 
 The MIT License (MIT)
 
@@ -10279,7 +10279,7 @@ SOFTWARE.
 Crates:
   aho-corasick@1.1.5
   byteorder@1.5.1
-  memchr@2.8.3
+  memchr@2.8.4
 
 This is free and unencumbered software released into the public domain.
 
@@ -10313,7 +10313,7 @@ For more information, please refer to <http://unlicense.org/>
 Crates:
   aho-corasick@1.1.5
   byteorder@1.5.1
-  memchr@2.8.3
+  memchr@2.8.4
 
 This project is dual-licensed under the Unlicense and MIT licenses.
 
