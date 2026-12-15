@@ -61,7 +61,6 @@ gh api graphql -F owner='{owner}' -F name='{repo}' -f query='
 
 The load-bearing new one is **Protect release tags**. It targets **all tags**
 (`~ALL`), so `creation` restricts creating *any* tag to Admin, the only role on
-<<<<<<< before updating
 its bypass list — which covers the release-triggering `libsignal_frb-*` (native
 build) and `v*` (pub.dev) tags and every other tag, so no `write` collaborator
 can mint a tag that starts a publish. (Only `libsignal_frb-*`/`v*` actually
@@ -79,31 +78,9 @@ included, unsigned. No automation needs the role: the workflows react to tags
 and create GitHub Releases for tags that already exist, and GitHub Apps,
 Dependabot and `GITHUB_TOKEN` were never on the list. A co-maintainer who has
 to cut releases needs the Admin role — a personal repository cannot list
-individual users. Whoever pushes a tag, a publish still waits for the required
-reviewers of the `native-build` and `pub.dev` environments.
-=======
-its bypass list — which covers the release-triggering `libsignal_frb-*`
-(native build) and `v*` (pub.dev) tags and every other tag, so no `write`
-collaborator can mint a tag that starts a publish. (Only
-`libsignal_frb-*`/`v*` actually trigger a workflow; the `~ALL` scope is
-defense-in-depth so the rule never lags behind a new trigger pattern.)
-`update`+`deletion` make tags immutable to everyone but Admin;
-`required_signatures` is belt-and-suspenders (`make release-frb` /
-`make release` already sign tags), and Admin bypasses it. If GitHub ever
-rejects `required_signatures` on a tag target, drop that one rule.
-
-⚠ **Earlier versions of this template also put Write (4) on the list.** They
-mapped 4 to Maintain, but GitHub names it `write` (the query above, run on a
-generated project on 2026-10-07), so anyone with `write` could create, move
-and delete any tag, the release tags included, unsigned. A project that applied
-that version keeps it until it re-applies this file; the single-ruleset `PUT`
-under *Apply* does that and touches nothing else. No automation needs the role:
-the workflows react to tags and create GitHub Releases for tags that already
-exist, and GitHub Apps, Dependabot and `GITHUB_TOKEN` were never on the list.
-A co-maintainer who has to cut releases needs the Admin role. Whoever pushes a
-tag, a publish by these workflows still waits for the required reviewers of the
-`native-build` and `pub.dev` environments.
->>>>>>> after updating
+individual users. Whoever pushes a tag, a publish by these workflows still
+waits for the required reviewers of the `native-build` and `pub.dev`
+environments.
 
 ### Required status checks
 
@@ -501,12 +478,6 @@ reported and left in place.
 
 ## Residual risks (out of scope for rulesets)
 
-<<<<<<< before updating
-- **Build-time code execution.** On a `workflow_dispatch` run off an attacker's
-  branch, their `build.rs` / proc-macros still *execute* in the build runners
-  before the `create-release` approval gate. Those jobs carry **no secrets**, so
-  the blast radius is CPU, not credential theft — keep it that way.
-=======
 - **A collaborator with `write`.** The `native-build` approval gate binds only
   the jobs that name its environment, and a workflow file comes from the ref its
   run starts on, which whoever can push that ref can change. Against someone
@@ -534,7 +505,6 @@ reported and left in place.
   job of theirs can read any repository or organization secret. Only the
   secrets of an environment that will not run their job — a tag-only policy, or
   a reviewer other than them — are out of their reach.
->>>>>>> after updating
 - **Binary authenticity.** Every native release is now attested with SLSA build
   provenance (`actions/attest-build-provenance`), with an offline-verifiable
   Sigstore bundle attached to the release — see `SECURITY.md → Supply Chain

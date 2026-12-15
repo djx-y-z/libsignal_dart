@@ -66,8 +66,8 @@ void appCapabilities() {
         await tester.pumpWidget(const MyApp());
 
         // `init()` failing puts its error on the screen instead of the tabs. On
-        // the web that is also what a missing `web/pkg/` looks like. Either way
-        // the wait ends, and the error is the failure's reason.
+        // the web that is also what a module that did not load looks like.
+        // Either way the wait ends, and the error is the failure's reason.
         final failed = find.textContaining('failed to initialize');
         await _waitFor(
           tester,

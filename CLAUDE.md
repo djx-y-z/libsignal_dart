@@ -858,8 +858,8 @@ API** (independent of the crate version).
 **Between the stages, `Integration Tests` runs on the released binary, and
 `make release` waits for it.** `integration.yml` starts by itself when the native
 build of a `libsignal_frb-*` tag succeeds. It runs the package in a real app on
-<<<<<<< before updating
-every platform, through the hook's download path, checksums included.
+every platform, through the hook's download path, checksums included (on the
+web, the released module, attestation included).
 `make release` refuses to tag until that run has passed. `publish.yml` runs the
 same tests again before it uploads, but only after the tag, and a failure there
 leaves a tag pushed with no version on pub.dev. The two can still disagree, because
@@ -875,35 +875,6 @@ included, builds from source with `make build`, so nothing else does it. Check
 `HEAD` out in a fresh sibling worktree, which has no `rust/target/`, and run the
 suite there without `make build`: the build hook then downloads
 `libsignal_frb-<crate>` from the release and every test runs against it.
-=======
-every platform, through the hook's download path, checksums included (on the
-web, the released module, attestation included).
-`publish.yml` runs the same tests again before it uploads, but only after the tag,
-and a failure there leaves a tag pushed with no version on pub.dev. The two can
-still disagree, because commits after stage 1 can change the Dart side and the
-tests, and only `publish.yml` runs those against the binary. After the upload it
-makes a new app that depends on what went up, on the pinned Flutter and on the
-newest, so a problem a consumer would hit shows up as that run going red. That
-last part cannot stop the release; retracting is a decision.
-
-Repository rulesets restrict who can create the `libsignal_frb-*` / `v*` release
-tags, and a required-reviewer `native-build` environment gates the native build's
-publish job. See `.github/rulesets/README.md`, whose *Residual risks* says what
-that gate does not hold against.
-
-## Native Library Version
-
-Two different versions live here, and neither of them is in `pubspec.yaml`:
-
-- **The upstream libsignal version** is the git tag in
-  `rust/Cargo.toml` — the `tag = "..."` on every upstream dependency line. That
-  is what `make check-new-libsignal-version` reads and updates.
-- **The native crate version** is `[package] version` in `rust/Cargo.toml`.
-  `hook/build.dart` parses it out of that file and downloads
-  `libsignal_frb-<version>` from GitHub Releases, so the copy of
-  `rust/Cargo.toml` inside the published archive is what decides which binary a
-  consumer gets. It is also why stage 1 has to finish before stage 2.
->>>>>>> after updating
 
 ```bash
 git worktree add --detach ../stage2-check HEAD
@@ -913,7 +884,6 @@ cd - && git worktree remove ../stage2-check
 
 ## Supported Platforms
 
-<<<<<<< before updating
 | Platform | Architecture |
 |----------|--------------|
 | Linux | x86_64, arm64 |
@@ -922,23 +892,6 @@ cd - && git worktree remove ../stage2-check
 | iOS | device, simulator |
 | Android | arm64-v8a, armeabi-v7a, x86_64 |
 | Web | wasm32 |
-=======
-| Platform | Rust Target | Library |
-|----------|------------|---------|
-| Linux x86_64 | x86_64-unknown-linux-gnu | liblibsignal_frb.so |
-| Linux arm64 | aarch64-unknown-linux-gnu | liblibsignal_frb.so |
-| macOS arm64 | aarch64-apple-darwin | liblibsignal_frb.dylib |
-| macOS x86_64 | x86_64-apple-darwin | liblibsignal_frb.dylib |
-| Windows x86_64 | x86_64-pc-windows-msvc | libsignal_frb.dll |
-| iOS device | aarch64-apple-ios | liblibsignal_frb.dylib |
-| iOS simulator arm64 | aarch64-apple-ios-sim | liblibsignal_frb.dylib |
-| iOS simulator x86_64 | x86_64-apple-ios | liblibsignal_frb.dylib |
-| Android arm64 | aarch64-linux-android | liblibsignal_frb.so |
-| Android arm32 | armv7-linux-androideabi | liblibsignal_frb.so |
-| Android x86_64 | x86_64-linux-android | liblibsignal_frb.so |
-| Web (WASM) | wasm32-unknown-unknown | libsignal_frb_bg.wasm (+ libsignal_frb.js) |
-
->>>>>>> after updating
 
 ## Security Considerations
 

@@ -148,15 +148,11 @@ Native libraries are downloaded automatically during build via Dart build hooks.
 
 ### Web Support
 
-For web builds, WASM files are automatically downloaded to `web/pkg/` during the build process.
-
-**Manual setup** (if automatic download fails):
-```bash
-# In the libsignal package directory
-make build-web
-```
-
-Then copy `rust/target/wasm32/` files to your app's `web/pkg/` directory.
+The WASM module ships inside the package, in `wasm/`, as a Flutter web asset:
+Flutter bundles it into every web build of an app that depends on the package,
+and `LibSignal.init()` loads it from there. Nothing is downloaded or copied at
+build time. See [Web: how the WASM module reaches your
+app](#web-how-the-wasm-module-reaches-your-app) under Known Limitations.
 
 ## Quick Start
 
@@ -593,7 +589,6 @@ make setup
 make test
 ```
 
-<<<<<<< before updating
 ### Available Commands
 
 ```bash
@@ -610,7 +605,8 @@ make codegen            # Regenerate Flutter Rust Bridge bindings
 make build              # Build Rust library locally (native)
 make build-android      # Build for Android (requires cargo-ndk + NDK)
 make build-ios          # Build for iOS: device and both simulators (requires Xcode)
-make build-web          # Build WASM for web (requires wasm-pack)
+make build-web          # Build WASM for web (requires wasm-pack), over the committed wasm/
+make restore-web        # Put the committed WASM module back after build-web
 
 # CI / Version Management
 make check-new-libsignal-version  # Check for new upstream libsignal version
@@ -632,49 +628,6 @@ make doc                # Generate API documentation
 make get                # Get dependencies
 make clean              # Clean build artifacts
 make help               # Show all commands
-=======
-### Building Native Libraries
-
-Native libraries are pre-built and downloaded automatically via build hooks,
-and the web's WASM module ships in the package, in `wasm/`. If you need to build them
-locally:
-
-```bash
-# Build for current platform
-make build
-
-# Build with specific target
-make build ARGS="--target aarch64-apple-darwin"
-
-# Build for Android
-make build-android
-
-# Build for iOS (device and both simulators)
-make build-ios
-
-# Build for Web (WASM): installed over the committed wasm/
-make build-web
-make restore-web    # back to the committed module
-```
-
-## CI / Version Management
-
-```bash
-# Check for new libsignal versions
-make check-new-libsignal-version
-
-# Check for new copier template versions
-make check-template-updates
-
-# Check deployment target consistency (iOS/macOS/Android)
-make check-targets
-
-# Update Cargo.lock dependencies
-make rust-update
-
-# Generate AI-powered changelog entry (needs AI_MODELS + a provider key)
-make update-changelog ARGS="--version v1.0.0"
->>>>>>> after updating
 ```
 
 The CI automatically checks for new libsignal releases daily and creates PRs with:
