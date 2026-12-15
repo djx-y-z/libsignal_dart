@@ -1,5 +1,31 @@
 ## [Unreleased]
 
+### For Users
+
+#### ✨ Highlights
+
+- **libsignal v0.109.3** — internal/dependency update, no public-API impact
+
+#### Changed
+
+- **The libsignal update leaves this package's exposed behavior unchanged at
+  v0.109.3** —
+  [compare](https://github.com/signalapp/libsignal/compare/v0.109.1...v0.109.3).
+  Networking changes, including `AuthDevicesService.changeDevicePassword()`,
+  land in `rust/net` and the upstream bridge and language bindings; `rust/net`
+  and the bridge crates are not among the crates this package builds, and Java,
+  Node and Swift bindings are not this package's Dart bindings. The remaining
+  changes to CI, acknowledgments and repository metadata are not source changes
+  in the crates this package builds.
+
+  Among the crates this package builds, the range changes exactly
+  `rust/core/src/version.rs`, updating only the `VERSION` string from `0.109.1`
+  to `0.109.3`. The generated Dart bindings are unchanged, so these changes do
+  not affect this library's public API.
+
+  No third-party crate moves with it. None is added or removed. `spqr` stays at
+  1.7.0 (`3a69df8`).
+
 ### For Contributors
 
 #### Changed
