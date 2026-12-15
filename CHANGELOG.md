@@ -4,6 +4,39 @@
 
 #### Changed
 
+- **copier template adopted: v4.26.0 → v4.28.2** — ships the web module as a
+  package asset and ties it to the crate release. `.copier-answers.yml` now
+  records `v4.28.2`. `pubspec.yaml` declares `wasm/` as a web-only Flutter
+  asset, and `lib/src/platform/platform_web.dart` loads it through Flutter’s
+  asset manager. The new `web_asset_url.dart` conditional export uses
+  `dart:ui_web` on Flutter web builds, so the loader can use Flutter’s asset
+  URLs. The package-specific `wasm_bindgen_name` in `flutter_rust_bridge.yaml`
+  gives the script a distinct global; `rust/Cargo.toml` now requires
+  `wasm-bindgen` 0.2.93 for the loader’s initialization call.
+  `scripts/web_module.dart` adds commands for fetching and checking the module.
+  `scripts/src/release.dart` fetches the crate’s released module, checks its
+  checksums and build attestation, records its hashes in `web_module.json`, and
+  includes the module in the package release commit. `.gitattributes` marks the
+  module files binary so checkout line-ending conversion cannot change their
+  bytes. `.githooks/pre-commit` checks staged module changes against the
+  manifest, keeping local builds out of commits. The CI and publish workflows
+  grant attestation-read permission and check the module against its release; CI
+  also restores the committed module after building locally. These checks matter
+  because a binary diff cannot be reviewed, and the module ships to consumers in
+  the package. `.github/workflows/rerun-unstarted.yml` now watches
+  `Publish to pub.dev` and identifies its runs by workflow path. It reruns only
+  when failed jobs are checks of the published package, leaving a release run
+  with another failed job for the person releasing.
+  `.github/workflows/build-libsignal.yml` now checks the complete crate tag
+  against the crate version and limits the publishing job to tag refs.
+  `.githooks/pre-commit` also clears inherited make variables so release commits
+  do not pass release arguments to the hook’s checks. `hook/build.dart`,
+  `.claude/skills/frb-patterns/SKILL.md`, `.github/rulesets/README.md`,
+  `CLAUDE.md`, `README.md`, and `SECURITY.md` remain conflicted. The template
+  side proposes making the web hook do nothing, documenting the package-asset
+  module and its release checks, and revising the release-protection and
+  residual-risk guidance; those proposals are not yet the resolved contents of
+  these files.
 - **copier template adopted: v4.25.0 → v4.26.0** — makes fork pull-request runs
   wait for approval from every outside contributor, and limits the default token
   for workflows without `permissions:`. `.copier-answers.yml` now records

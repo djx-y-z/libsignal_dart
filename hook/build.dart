@@ -19,9 +19,10 @@
 /// 3. Dart runtime bundles and loads the asset automatically
 ///
 /// ### Web platform
-/// 1. Hook detects web build (no code_assets config)
-/// 2. Downloads WASM files to `<app_root>/web/pkg/`
-/// 3. FRB loads WASM at runtime from that location
+/// Nothing: a web build asks for no code assets. The WASM module ships in the
+/// package itself, in `wasm/`, declared as a Flutter web asset in its
+/// pubspec.yaml; Flutter bundles it into every web app that depends on the
+/// package and `init()` loads it from there.
 ///
 /// ## For development
 ///
@@ -35,9 +36,6 @@
 /// # A device, a simulator or an emulator → rust/target/<triple>/release/
 /// make build-android ARGS="--target arm64-v8a"
 /// make build-ios ARGS="--target aarch64-apple-ios-sim"
-///
-/// # Web/WASM → rust/target/wasm32/
-/// make build-web
 /// ```
 ///
 /// `.skip_libsignal_hook` is an INTERNAL escape used by the Makefile while it
@@ -65,21 +63,8 @@ const _githubRepo = 'djx-y-z/libsignal_dart';
 /// Rust crate name (used for library filenames and release tags).
 const _crateName = 'libsignal_frb';
 
-/// WASM files for web platform.
-const _wasmFiles = ['libsignal_frb.js', 'libsignal_frb_bg.wasm'];
-
-/// Marker file recording which package version provisioned `web/pkg/`.
-/// Lets the web build hook detect a version upgrade and refresh the WASM
-/// instead of serving a stale copy left behind by a previous version.
-const _wasmVersionMarkerName = '.wasm-version';
-
-/// Sentinel written to the marker when `web/pkg/` came from a local dev build,
-/// so a later switch back to released binaries always forces a refresh.
-const _localWasmMarker = 'local-dev';
-
 /// Name of the stamp `make build` writes beside the host library in
-/// `rust/target/release/`, `make build-web` beside the module in
-/// `rust/target/wasm32/`, and `make build-android`, `make build-ios` and
+/// `rust/target/release/`, and `make build-android`, `make build-ios` and
 /// `make build ARGS="--target <triple>"` beside a cross build in
 /// `rust/target/<triple>/release/`, recording the crate version each was built
 /// from.
@@ -172,16 +157,10 @@ void main(List<String> args) async {
       return;
     }
 
-    // Handle web builds (buildCodeAssets is false for web platform)
+    // A build that asks for no code assets — a web build — has nothing to
+    // do here. The WASM module ships in the package as a Flutter web
+    // asset (`flutter: assets:` in pubspec.yaml).
     if (!input.config.buildCodeAssets) {
-      // Web builds don't produce CodeAssets - they copy WASM files to web/pkg/.
-
-      // Declare rust/Cargo.toml as a dependency so a crate-version bump forces
-      // the hook to re-run (the version-marker check inside then refreshes
-      // web/pkg/). Without this the build system can reuse a cached hook result
-      // and keep serving the previous version's WASM after an upgrade.
-      output.dependencies.add(packageRoot.resolve('rust/Cargo.toml'));
-      await _handleWebBuild(input, output, packageRoot);
       return;
     }
 
@@ -210,10 +189,10 @@ void main(List<String> args) async {
         : null;
     if (localLib != null) {
       // A local build wins over the released one, so it must be shown to
-      // belong to THIS crate version, exactly as the local WASM build must.
-      // Nothing else would notice: a library left over from an earlier crate
-      // loads, and when the way values cross the bridge has moved since, the
-      // calls fail in ways no check names — every error a `TypeError`, say.
+      // belong to THIS crate version. Nothing else would notice: a library
+      // left over from an earlier crate loads, and when the way values cross
+      // the bridge has moved since, the calls fail in ways no check names —
+      // every error a `TypeError`, say.
       final buildDir = Directory.fromUri(localLib.resolve('.'));
       final stamped = readLocalBuildStamp(buildDir);
       if (!localBuildMatchesCrate(stamped: stamped, version: version)) {
@@ -367,6 +346,7 @@ Future<String> _readVersion(Uri packageRoot) async {
 }
 
 // =============================================================================
+<<<<<<< before updating
 // Web Build Support
 // =============================================================================
 
@@ -776,6 +756,8 @@ Future<void> _copyWasmFilesToAppRoot(
 }
 
 // =============================================================================
+=======
+>>>>>>> after updating
 // Native Build Support
 // =============================================================================
 
