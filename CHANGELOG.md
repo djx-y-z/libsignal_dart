@@ -26,6 +26,35 @@
   No third-party crate moves with it. None is added or removed. `spqr` stays at
   1.7.0 (`3a69df8`).
 
+- **Third-party crates in the libraries move by patch releases**
+  (`rust/Cargo.lock`, `THIRD_PARTY_NOTICES.txt`) — Dependabot's bumps (#193).
+  `serde` and `serde_core` 1.0.230 reach every library through
+  libsignal-protocol, in place of 1.0.229, which was yanked over a
+  `rust-version` mismatch between `serde_core` and `serde_derive` that broke
+  cargo's resolver on older toolchains, not over its code; 1.0.230 changes
+  nothing that runs. `block-buffer` 0.12.2, `ctutils` 0.4.9, `hybrid-array`
+  0.4.16 and `memchr` 2.8.4 reach every library as well; `ctutils` 0.4.9 bounds
+  the index of `CtLookup`, which nothing in them calls. `cpufeatures` 0.3.2
+  reaches every native library but the 32-bit Arm one, and what it changes is
+  under Fixed. `serde_derive` 1.0.230, `cc` 1.13.0 and `find-msvc-tools` 0.1.18
+  only run when the libraries are compiled, and `rustc-hash` 2.1.4 is in the
+  lock file but in no build.
+
+#### Fixed
+
+- **A CPU that reports only part of a crypto extension gets the portable code**
+  (`rust/Cargo.lock`) — `cpufeatures` 0.3.2 (#193) decides at run time whether
+  AES, POLYVAL, SHA-1, SHA-2, Curve25519 and `spqr` use the CPU's own
+  instructions, in every native library but the 32-bit Arm one. On Linux and
+  Android on 64-bit Arm, 0.3.1 took any one bit of a group for the whole group:
+  a CPU reporting only one of AES and PMULL, or only one of SHA3 and SHA-512,
+  was taken to have both — for AES, for the POLYVAL of AES-GCM-SIV and for the
+  SHA-512 that XEdDSA signing and verification hash with — and would have
+  stopped on an instruction it lacks. 0.3.2 requires every bit, and on Android
+  it also keeps SHA-512 and the later extensions off on the Exynos 9810, whose
+  kernels report what some of its cores lack. Where it now says no, the
+  portable code runs, and computes the same values.
+
 ### For Contributors
 
 #### Changed
