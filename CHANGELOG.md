@@ -1,4 +1,4 @@
-## [Unreleased]
+## [9.1.0] - 2026-12-16
 
 ### For Users
 
@@ -2265,7 +2265,8 @@
 7.4.1 and everything before it are in
 [CHANGELOG-ARCHIVE.md](https://github.com/djx-y-z/libsignal_dart/blob/main/CHANGELOG-ARCHIVE.md).
 
-[Unreleased]: https://github.com/djx-y-z/libsignal_dart/compare/v9.0.2...HEAD
+[Unreleased]: https://github.com/djx-y-z/libsignal_dart/compare/v9.1.0...HEAD
+[9.1.0]: https://github.com/djx-y-z/libsignal_dart/compare/v9.0.2...v9.1.0
 [9.0.2]: https://github.com/djx-y-z/libsignal_dart/compare/v9.0.1...v9.0.2
 [9.0.1]: https://github.com/djx-y-z/libsignal_dart/compare/v9.0.0...v9.0.1
 [9.0.0]: https://github.com/djx-y-z/libsignal_dart/compare/v8.0.1...v9.0.0
