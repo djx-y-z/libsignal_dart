@@ -33,11 +33,14 @@
   never load it. A `git:` dependency should name a version tag, which carries
   the module its bindings were built for.
 
-  **Action required** in two cases only. A page whose server or Content Security
-  Policy allows scripts from some paths alone has to allow `libsignal_frb.js`
-  and `libsignal_frb_bg.wasm` under `assets/packages/libsignal/wasm/`. A web app
-  built without Flutter gets no Flutter assets, so `init()` stops with an error
-  naming the URL it could not load: serve the two files there.
+  Two setups have to change something. The module's URL moved from
+  `pkg/libsignal_frb.js` to `assets/packages/libsignal/wasm/libsignal_frb.js`,
+  so a page whose server or Content Security Policy allows scripts from some
+  paths alone has to allow `libsignal_frb.js` and `libsignal_frb_bg.wasm` there
+  (a `script-src 'self'` covers both). A web app built without Flutter gets no
+  Flutter assets: `init()` looks for the two files under
+  `assets/packages/libsignal/wasm/` next to the page, and stops with an error
+  naming the URL it could not load.
 
 - **The libsignal update leaves this package's exposed behavior unchanged at
   v0.109.3** —
@@ -122,10 +125,11 @@
   `.copier-answers.yml` records `v4.29.0`.
 
   `make codegen` writes the module's global into the bindings (two lines of
-  `lib/src/rust/frb_generated*.dart`), so the next package release needs a new
-  `libsignal_frb` crate first: `make release` refuses the old one, and `wasm/`
-  holds only `.gitkeep` until that release commits the module. Six files
-  conflicted. `CLAUDE.md`, `SECURITY.md`, `README.md` and
+  `lib/src/rust/frb_generated*.dart`), which is why this release comes with
+  `libsignal_frb` 9.0.0: `make release` refuses a crate whose module declares
+  another global, and it commits the module of 9.0.0 in `wasm/` with
+  `web_module.json`, checked against the release's checksums and build
+  attestation. Six files conflicted. `CLAUDE.md`, `SECURITY.md`, `README.md` and
   `.github/rulesets/README.md` keep this project's text with the template's
   changes in it — the module's lifecycle, the web asset, the provenance of the
   web module, what the `native-build` gate does not hold against `write` — and
