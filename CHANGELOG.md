@@ -1,3 +1,52 @@
+## [Unreleased]
+
+### For Users
+
+#### ✨ Highlights
+
+- **libsignal v0.110.0** — rejects non-canonical post-quantum ratchet keys and
+  invalid ratchet state
+
+#### Changed
+
+- **libsignal v0.110.0 tightens validation in the exposed post-quantum
+  ratchet** —
+  [compare](https://github.com/signalapp/libsignal/compare/v0.109.3...v0.110.0).
+  In SPQR, serialized ratchet state now rejects non-canonical ML-KEM
+  encapsulation keys and states whose coefficients are outside the required
+  ranges. The second encapsulation step now requires a canonical key and expects
+  encapsulation to succeed. The authenticator now writes its HMAC into a
+  fixed-size buffer and returns that buffer. These changes run inside the
+  exposed Double Ratchet; the patches do not show changes to wire bytes or epoch
+  cadence.
+
+  The new account and key services, provisioning, and backup support land in
+  `rust/net`, `rust/provisioning`, `rust/message-backup`, the upstream bridge,
+  or language bindings, which this package does not build or expose. The
+  call-link credential change lands in `rust/zkgroup`, which is also not built
+  by this package.
+
+  Among the crates this package builds, the range changes exactly
+  `rust/core/Cargo.toml`, `rust/core/src/lib.rs`, `rust/core/src/uri.rs`,
+  `rust/core/src/version.rs`, and `rust/crypto/src/hpke/provider.rs`.
+  `rust/core/src/uri.rs` adds `parse_profile_url`, which rejects non-ASCII input
+  and paths containing decoded parent segments before parsing an HTTP URI;
+  `rust/core/src/lib.rs` exports the module. This new upstream API is not
+  exposed by the Dart bindings. The HPKE provider changes its implementation to
+  the updated HPKE traits, including fallible OS-seeded ChaCha RNG setup. The
+  generated Dart bindings did not change.
+
+  Third-party crates move with it: `bindgen` 0.73.2, `crabgrind` 0.4.0,
+  `hpke-rs` 0.8.3, `hpke-rs-crypto` 0.8.1, `itertools` 0.15.0, `libcrux-hacl-rs`
+  0.0.8, `libcrux-hmac` 0.0.11, `libcrux-intrinsics` 0.0.11, `libcrux-macros`
+  0.0.5, `libcrux-ml-kem` 0.0.13, `libcrux-platform` 0.0.5, `libcrux-secrets`
+  0.0.9, `libcrux-sha2` 0.0.11, `libcrux-sha3` 0.0.13, `libcrux-traits` 0.0.11
+  and `shlex` 2.0.1. A second version joins the graph beside one that stays:
+  `hax-lib` 0.4.2 beside 0.3.7 and 0.5.0, `hax-lib-macros` 0.4.2 beside 0.3.7
+  and 0.5.0 and `hax-lib-macros-types` 0.4.2 beside 0.3.7 and 0.5.0. New to the
+  graph: `http` 1.6.0 and `percent-encoding` 2.3.2. `spqr` moves from 1.7.0
+  (`3a69df8`) to 1.7.1 (`9b848eb`).
+
 ## [9.1.0] - 2026-12-16
 
 ### For Users
