@@ -134,6 +134,7 @@ make codegen
 ### Step 5: Run Tests
 
 ```bash
+make build    # the library the tests load
 make test
 ```
 
@@ -233,7 +234,7 @@ This will:
 Check `rust/Cargo.toml`:
 ```toml
 [dependencies]
-libsignal-protocol = { git = "https://github.com/signalapp/libsignal", tag = "v0.97.3" }
+libsignal-protocol = { git = "https://github.com/signalapp/libsignal", tag = "vX.Y.Z" }
 ```
 
 ### Step 2: Update Version
@@ -257,6 +258,7 @@ make codegen
 ### Step 5: Run Tests
 
 ```bash
+make build    # the library the tests load
 make test
 ```
 
@@ -278,7 +280,7 @@ make check-new-libsignal-version
 make check-new-libsignal-version ARGS="--update"
 
 # Update to specific version
-make check-new-libsignal-version ARGS="--update --version v0.97.3"
+make check-new-libsignal-version ARGS="--update --version vX.Y.Z"
 
 # Force update even if versions match
 make check-new-libsignal-version ARGS="--update --force"
