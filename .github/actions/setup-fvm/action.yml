@@ -17,7 +17,7 @@ runs:
   using: composite
   steps:
     - name: Setup Dart SDK
-      uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
       with:
         sdk: stable
         # setup-dart 1.8.0 registers a `dart analyze` problem matcher with
@@ -28,11 +28,15 @@ runs:
         # and fails the job before anything is built — every leg of the test
         # matrix at once, and publish.yml and build-libsignal.yml with
         # them, since they call this action too.
-        # Upstream: dart-lang/setup-dart#198, open; 1.8.1 does not fix it.
+        # Upstream: dart-lang/setup-dart#198, fixed in 1.8.2.
         # Nothing in this action runs `dart analyze` — that job uses the
         # FVM-pinned SDK — so the matcher buys nothing here even when it works.
         # Quoted: the action compares the input against the literal 'false'.
         problem-matcher: 'false'
+        # Since 1.9.0 the action restores the SDK from the Actions cache unless
+        # told not to. publish.yml runs it in the job that holds the pub.dev
+        # token, and entries of that cache are written by any job on main.
+        cache: 'false'
 
     - name: Install FVM (Unix)
       if: runner.os != 'Windows'

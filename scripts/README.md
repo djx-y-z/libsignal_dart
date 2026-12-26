@@ -29,7 +29,7 @@ make check-new-libsignal-version
 make check-new-libsignal-version ARGS="--update"
 
 # Update to specific version
-make check-new-libsignal-version ARGS="--update --version v0.97.3"
+make check-new-libsignal-version ARGS="--update --version vX.Y.Z"
 
 # Force update even if versions match
 make check-new-libsignal-version ARGS="--update --force"
@@ -68,6 +68,9 @@ When modifying Rust API code in `rust/src/api/`:
 # Regenerate Flutter Rust Bridge bindings
 make codegen
 
+# Build the library the tests load
+make build
+
 # Test
 make test
 ```
@@ -82,6 +85,9 @@ make check-new-libsignal-version ARGS="--update"
 # 1. Edit rust/Cargo.toml - update libsignal-protocol tag to new version
 # 2. Update Cargo.lock (also regenerates THIRD_PARTY_NOTICES.txt)
 make rust-update
+
+# Build the library the tests load
+make build
 
 # Test
 make test
