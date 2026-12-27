@@ -200,26 +200,26 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:libsignal/libsignal.dart';
 
 /// Our identity key pair and registration ID, made once and kept from then on.
+/// One entry holds both: a first start cut short leaves both or neither.
 Future<(IdentityKeyPair, int)> loadOwnIdentity(
   FlutterSecureStorage storage,
 ) async {
-  final pair = await storage.read(key: 'identity_key_pair');
-  final registration = await storage.read(key: 'registration_id');
-  if (pair != null && registration != null) {
+  final saved = await storage.read(key: 'own_identity');
+  if (saved != null) {
+    final [pair, registration] = saved.split(' ');
     return (
       IdentityKeyPair.deserialize(bytes: base64Decode(pair)),
       int.parse(registration),
     );
   }
 
-  final newPair = IdentityKeyPair.generate();
-  final newRegistration = Random.secure().nextInt(16380) + 1; // 14 bits
+  final pair = IdentityKeyPair.generate();
+  final registration = Random.secure().nextInt(16380) + 1; // 14 bits
   await storage.write(
-    key: 'identity_key_pair',
-    value: base64Encode(newPair.serialize()),
+    key: 'own_identity',
+    value: '${base64Encode(pair.serialize())} $registration',
   );
-  await storage.write(key: 'registration_id', value: '$newRegistration');
-  return (newPair, newRegistration);
+  return (pair, registration);
 }
 ```
 
