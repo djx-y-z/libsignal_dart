@@ -499,11 +499,17 @@ build:
 # not: move ARGS before `build` and `make build-android ARGS="--features x"`
 # dies on `error: unexpected argument '--features' found`. This position
 # accepts both kinds; the other accepts only one.
+#
+# With no target in ARGS it builds ANDROID_ABIS, the three the release ships.
+# They are named because cargo-ndk's own default leaves out x86_64: an x86_64
+# library from another day stayed where it was and got this build's stamp.
+ANDROID_ABIS = arm64-v8a armeabi-v7a x86_64
 build-android:
 	@echo "Building Rust library for Android..."
-	@PLATFORM=$$(dart scripts/get_android_min_sdk.dart) && \
-		cd rust && cargo ndk --platform $$PLATFORM build --release $(ARGS)
-	@$(call stamp_build,aarch64-linux-android/release armv7-linux-androideabi/release i686-linux-android/release x86_64-linux-android/release,rust)
+	@TARGETS="$(if $(filter --target --target=% -t%,$(ARGS))$(CARGO_NDK_TARGET),,$(foreach a,$(ANDROID_ABIS),--target $(a)))"; \
+		PLATFORM=$$(dart scripts/get_android_min_sdk.dart) && \
+		cd rust && cargo ndk --platform $$PLATFORM $$TARGETS build --release $(ARGS)
+	@$(call stamp_build,aarch64-linux-android/release armv7-linux-androideabi/release x86_64-linux-android/release,rust)
 	@$(forget_hook_results)
 	@echo ""
 	@echo "Build complete! Library at: rust/target/<arch>/release/"
@@ -654,14 +660,14 @@ export WASM_BINDGEN_TEST_TIMEOUT
 
 # Run the crate's #[wasm_bindgen_test] tests in a real headless browser.
 #
-# THE ONLY TARGET HERE THAT EXECUTES WEB CODE. `make test` is the Dart VM and
-# `make build-web` builds without running, so without this every
-# `cfg(target_arch = "wasm32")` branch in the crate is reachable by no check at
-# all. Those branches are precisely the ones nothing else can cover: a wasm32
-# body is a *different implementation* of the same function rather than the
-# same code running on another host, so a green native suite says nothing about
-# it. `current_time()` in rust/src/utils.rs is the scaffold's example — native
-# reads the system clock, wasm32 calls into JavaScript.
+# NOTHING ELSE RUNS THEM. `make test` is the Dart VM and `make build-web`
+# builds without running. `make test-example-web` runs the module, called from
+# Dart, so it reaches a `cfg(target_arch = "wasm32")` branch only where a
+# bridged function goes through one. A wasm32 body is a *different
+# implementation* of the same function rather than the same code running on
+# another host, so a green native suite says nothing about it. `current_time()`
+# in rust/src/utils.rs is the scaffold's example — native reads the system
+# clock, wasm32 calls into JavaScript.
 #
 # ⚠ Pass a chromedriver. wasm-pack looks for one on $$PATH, honours
 # `--chromedriver`, and otherwise DOWNLOADS THE LATEST — an unpinned network

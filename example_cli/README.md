@@ -4,10 +4,10 @@ A command-line example demonstrating the libsignal library usage without Flutter
 
 ## Features Demonstrated
 
-- **Keys**: Key generation (Curve25519), digital signatures (Ed25519), identity key pairs
+- **Keys**: Key generation (Curve25519), digital signatures (XEdDSA), identity key pairs
 - **Crypto**: AES-256-GCM-SIV symmetric encryption
 - **Groups**: Group messaging using SenderKey protocol
-- **Session**: 1-to-1 messaging (X3DH/PQXDH + Double Ratchet)
+- **Session**: 1-to-1 messaging (PQXDH + Double Ratchet)
 - **Fingerprint**: Safety Number generation for identity verification
 - **Durable stores**: a reference persistent store, and a conversation that
   survives a restart
@@ -35,27 +35,22 @@ protection; read the file header and `SECURITY.md` before adapting it.
 
 ## Prerequisites
 
-The native Rust library must be built before running the CLI example:
-
 ```bash
 # From the project root directory
-cargo build --release --manifest-path rust/Cargo.toml
+make get ARGS="--directory=example_cli"
 ```
+
+No Rust is needed: the package's build hook downloads the released native
+library on the first run. To run the example on a library built from this tree,
+run `make build` in the project root first. A bare `cargo build` is not enough:
+the hook refuses a library that `make build` has not stamped.
 
 ## Running
 
-You can run the example from **any directory**:
-
 ```bash
-# From the project root
-dart run example_cli/bin/main.dart
-
-# Or from example_cli/ directory
 cd example_cli
 dart run bin/main.dart
 ```
-
-The library is automatically located via `package_config.json`.
 
 ## Expected Output
 
@@ -74,6 +69,10 @@ The library is automatically located via `package_config.json`.
    ...
 
 ═══ Groups Demo ═══
+1. Protocol addresses created
+   ...
+
+═══ Session Demo ═══
 1. Protocol addresses created
    ...
 
@@ -100,6 +99,7 @@ The library is automatically located via `package_config.json`.
    `build/native_assets/<os>/` (`flutter test`)
 3. FRB's default loader (flutter_rust_bridge)
 
-For a pure Dart CLI, run `dart pub get` so the package's build hook downloads and
-registers the native library; alternatively build it locally with `make build`
-in the libsignal package and the hook picks up the `rust/target/` build.
+For a pure Dart CLI, `dart run`, `dart test` and `dart build` run the package's
+build hook, which downloads and registers the native library; `dart pub get` does
+not. Alternatively build it locally with `make build` in the libsignal package,
+and the hook picks up the `rust/target/` build.

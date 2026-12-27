@@ -4,6 +4,8 @@
 
 #### ✨ Highlights
 
+- **A shipped program loads only its own library** — a compiled program or a
+  Flutter desktop app could run one planted in the directory it was started in
 - **libsignal v0.110.0** — wipes ML-KEM secrets from memory after use, and
   checks a saved post-quantum ratchet state in full before using it
 
@@ -44,6 +46,22 @@
 
 #### Security
 
+- **A shipped program no longer takes its library from the directory it was
+  started in** — a program built with `dart build cli` and a Flutter desktop
+  app in release mode searched `.dart_tool/lib/`, `build/native_assets/<os>/` and
+  `rust/target/release/` under the working directory, `.dart_tool/lib/` before
+  the copy they ship with. They also asked the system for the library by a bare
+  name, for which macOS looks in the working directory before an app's own bundle,
+  and Windows after the program's own directory. Started in a directory somebody
+  else can write to, such as an unpacked archive or a shared folder, they ran the
+  library planted there. Versions 2.0.0 to 9.1.0 are affected on Linux, Windows and
+  macOS, though the older ones searched fewer of these places. A macOS app in the
+  App Sandbox refuses such a library, and so does one with the hardened runtime,
+  unless it turns library validation off. Such a program now takes the library from
+  its own bundle, and only on Linux then asks the system, which does not look in
+  the working directory. `dart run`, `dart test`, `flutter test` and debug and
+  profile builds search as before. In an older version,
+  `LibSignal.init(libraryPath: …)` with an absolute path skips the search.
 - **ML-KEM secrets are wiped from memory after use** — `libcrux-ml-kem` 0.0.13
   overwrites its own copy of a Kyber or ML-KEM private key when it is done with
   it, and the intermediate values of key generation, encapsulation and
@@ -51,6 +69,12 @@
   and hash states too. Before, those copies stayed in memory until something
   overwrote them. The key that a `KyberSecretKey` or a pre-key record holds is
   libsignal's copy, and is still freed without being wiped.
+- **Every secret key a call is given is wiped in Rust after use** —
+  `SenderKeyDistributionMessage.deserialize` and
+  `GroupCipher.processDistributionMessage` left the message, which carries the
+  sender's chain key, in freed memory, `SignalMessage.verifyMac` its `macKey`, and
+  `createServerCertificate` and `createSenderCertificate`, meant for tests, their
+  private keys. The bytes on the Dart side are the caller's to wipe, as before.
 
 #### Fixed
 
@@ -69,6 +93,17 @@
 
 #### Documentation
 
+- **The store samples tell addresses apart** — `SessionStore` and
+  `SenderKeyStore` built their key from `address.name` and `address.deviceId`
+  without the parentheses, which reads the same for every address, so a store
+  copied from them kept one record for everybody. If yours came from there, check
+  its key.
+- **The README's group example works** — it used a class that no longer exists,
+  `GroupSession`; the class is `GroupCipher`. The class table lists the pre-key
+  records and `PreKeyBundle`.
+- **SECURITY.md is held to the code** — it now says which secrets are wiped in
+  Rust and which are not, where a program looks for its library, that timestamps
+  need no `toUtc()`, and what a store callback that throws does on the web.
 - **The README names the glibc the Linux libraries need** — 2.34. A system with
   an older one refuses to load the library.
 
@@ -88,6 +123,17 @@
 - **The example app builds with Xcode 27** — its targets are iOS 15.0 and macOS
   12.0, the oldest Xcode 27 accepts. The library's own, 13.0 and 10.15, do not
   change.
+- **`make build-android` builds every ABI the release ships** — `arm64-v8a`,
+  `armeabi-v7a` and `x86_64`. Without a target it left out `x86_64`, and stamped
+  whatever library lay there as fresh.
+- **The contributor docs and the Claude skills are held to the code** —
+  `CONTRIBUTING.md`, `CLAUDE.md`, `scripts/README.md`, the rulesets runbook and
+  the skills named classes, commands and steps that had moved. The manual update of
+  libsignal now builds the library before the tests, which otherwise ran the
+  previous one.
+- **Two crates nothing used are no longer declared** — `once_cell` and
+  `parking_lot`. The second leaves the graph and `THIRD_PARTY_NOTICES.txt`; the
+  first stays, for other crates use it.
 
 ## [9.1.0] - 2026-12-16
 

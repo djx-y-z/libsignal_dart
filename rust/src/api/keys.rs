@@ -8,7 +8,7 @@ use libsignal_protocol::{
 use rand::{TryRngCore as _, rngs::OsRng};
 use zeroize::Zeroize;
 
-/// A private key for X25519/Ed25519 operations.
+/// A private key: X25519 for key agreement, XEdDSA for signatures.
 pub struct PrivateKey {
     inner: NativePrivateKey,
 }
@@ -128,7 +128,7 @@ impl PrivateKey {
     }
 }
 
-/// A public key for X25519/Ed25519 operations.
+/// A public key: X25519 for key agreement, XEdDSA for signatures.
 pub struct PublicKey {
     inner: NativePublicKey,
 }
@@ -284,7 +284,7 @@ impl IdentityKeyPair {
     /// Sign a message with this identity key pair's private key.
     ///
     /// This is how a signed pre-key or a Kyber pre-key gets its identity-key
-    /// signature, which is what X3DH requires of a published pre-key bundle.
+    /// signature, which is what PQXDH requires of a published pre-key bundle.
     ///
     /// # Security
     /// Prefer this over reading the `privateKey` getter and rebuilding a

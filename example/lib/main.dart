@@ -164,7 +164,7 @@ class _MyAppState extends State<MyApp> with SingleTickerProviderStateMixin {
       const messageText = 'Hello, Signal Protocol!';
       final message = Uint8List.fromList(utf8.encode(messageText));
       final signature = privateKey.sign(message: message);
-      result.writeln('3. Message signed (Ed25519)');
+      result.writeln('3. Message signed (XEdDSA)');
       result.writeln('   Message: "$messageText"');
       result.writeln('   Signature size: ${signature.length} bytes');
       result.writeln('   Signature: ${_bytesToHex(signature, maxLength: 32)}');
@@ -562,14 +562,14 @@ class _MyAppState extends State<MyApp> with SingleTickerProviderStateMixin {
       result.writeln('5. PreKeyBundle created for Bob');
       result.writeln();
 
-      // 6. Alice processes bundle (X3DH/PQXDH)
+      // 6. Alice processes bundle (PQXDH)
       final aliceBuilder = SessionBuilder(
         localAddress: aliceAddress,
         sessionStore: aliceSessionStore,
         identityKeyStore: aliceIdentityStore,
       );
       await aliceBuilder.processPreKeyBundle(bobAddress, bobBundle);
-      result.writeln('6. Alice processed bundle (X3DH/PQXDH)');
+      result.writeln('6. Alice processed bundle (PQXDH)');
       result.writeln('   Session established with Bob');
       result.writeln();
 
@@ -830,7 +830,7 @@ class _MyAppState extends State<MyApp> with SingleTickerProviderStateMixin {
         id: 'keys',
         title: 'Key Generation & Signatures',
         description:
-            'Generate Curve25519 key pairs, sign messages with Ed25519, '
+            'Generate Curve25519 key pairs, sign messages with XEdDSA, '
             'and verify signatures. Demonstrates PrivateKey, PublicKey, '
             'and IdentityKeyPair classes.',
         onRun: _runKeysDemo,
@@ -878,7 +878,7 @@ class _MyAppState extends State<MyApp> with SingleTickerProviderStateMixin {
         title: '1-to-1 Session (Double Ratchet)',
         description:
             'Full Signal Protocol session establishment and messaging. '
-            'Demonstrates X3DH/PQXDH key agreement, PreKeyBundle processing, '
+            'Demonstrates PQXDH key agreement, PreKeyBundle processing, '
             'and encrypted message exchange with forward secrecy.',
         onRun: _runSessionDemo,
         isLoading: _sessionLoading,

@@ -8,8 +8,7 @@
 
 Use [GitHub Security Advisories](https://github.com/djx-y-z/libsignal_dart/security/advisories/new) to report vulnerabilities privately, so the risk can be assessed and a fix prepared before public disclosure. It opens a draft advisory only the maintainers
 can see, and it is the one channel that needs no contact details published
-anywhere — but it has to be enabled once per repository (Settings → Security →
-Private vulnerability reporting) before that link works for outside reporters.
+anywhere.
 
 Please include:
 
@@ -153,23 +152,23 @@ if (key1.serialize() == key2.serialize()) { ... }
 
 If you must compare secret bytes in Dart, do it without an early exit. `package:crypto`'s `Digest` does exactly that in its `==`, so `Digest(a) == Digest(b)` compares two equal-length lists in constant time.
 
-### C: DateTime UTC Consistency
+### C: Timestamps
 
-Always use UTC for cryptographic timestamps:
+Every timestamp the library takes or returns is a number of milliseconds since
+the Unix epoch, and `millisecondsSinceEpoch` is that number for a local
+`DateTime` and a UTC one alike:
 
 ```dart
-// Correct - UTC is timezone-independent
-final now = DateTime.now().toUtc();
-final expiration = DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
-
-// WRONG - local time varies by timezone, can cause certificate validation issues
-final now = DateTime.now();
+final now = BigInt.from(DateTime.now().millisecondsSinceEpoch);
 ```
 
-This affects:
-- Certificate validation (SenderCertificate, ServerCertificate)
-- Session timestamps
-- Key expiration checks
+A date you write out is different: `DateTime(2027, 1, 1)` is midnight in the
+device's time zone. Write an expiration as `DateTime.utc(2027, 1, 1)`.
+
+The `timestamp` you pass when you validate a sender certificate or decrypt a
+sealed-sender message is the only clock its expiration is checked against, so a
+device whose clock is wrong accepts an expired certificate or refuses a valid
+one.
 
 ### D: Store Security
 
@@ -263,34 +262,11 @@ if (deviceId < 1 || deviceId > 127) {
 
 ### H: Concurrency Safety
 
-Synchronize at the **call site**, not inside the store. A lock inside
-`storeSession` serializes writes but leaves the dangerous window wide open: the
-`load → ratchet → store` cycle spans the whole cipher call, so two concurrent
-`encrypt` calls for one address both load the same session and derive the same
-message key.
-
-```dart
-import 'package:synchronized/synchronized.dart';
-
-// WRONG (necessary, not sufficient) - the lock is inside the store
-class MySessionStore implements SessionStore {
-  final _lock = Lock();
-
-  @override
-  Future<void> storeSession(ProtocolAddress address, SessionRecord record) =>
-      _lock.synchronized(() => _db.upsertSession(address, record));
-}
-
-// CORRECT - the lock spans the whole operation, keyed per address
-final _sessionLocks = <String, Lock>{};
-
-Future<CiphertextMessage> sendTo(ProtocolAddress to, Uint8List body) {
-  final key = '${to.name()}:${to.deviceId()}';
-  return _sessionLocks
-      .putIfAbsent(key, Lock.new)
-      .synchronized(() => cipher.encrypt(to, body));
-}
-```
+Hold a lock per address around the **whole** cipher call, at the call site. A
+lock inside the store is not enough: two concurrent `encrypt` calls for one
+address then still load the same session and derive the same message key.
+[Serialize operations per address](#serialize-operations-per-address) has the
+reasons, the code and the scope of the lock.
 
 **Identity changes take the cipher locks too.** An identity is stored per
 contact — the in-memory store keys it by name, as Signal's clients do — and
@@ -359,8 +335,7 @@ When reviewing code changes, verify:
 
 - [ ] No in-memory stores in production code
 - [ ] No key material in logs or error messages
-- [ ] `DateTime.now().toUtc()` used for timestamps
-- [ ] `DateTime.fromMillisecondsSinceEpoch()` uses `isUtc: true`
+- [ ] Timestamps passed as `millisecondsSinceEpoch`, dates written with `DateTime.utc`
 - [ ] Cryptographic comparisons done via library methods (not raw byte comparison)
 - [ ] Certificates validated before use
 - [ ] Store writes durable before the ciphertext is sent / the plaintext is acted on
@@ -384,12 +359,21 @@ These concerns from the old C FFI architecture are now handled automatically:
 | Memory zeroing (Rust-side only, partial) | this package's `zeroize` calls on the key material it receives — not libsignal's key objects |
 
 > **Memory zeroing covers Rust memory only, and only part of it.** This
-> package zeroizes the serialized key material it receives in Rust — the input
-> to `deserialize`, and every secret a store callback returns (identity key
-> pair, session, pre-key and sender-key records), on every exit including an
-> error and a store callback that throws — but
-> libsignal's own key objects are not wiped on drop (see
-> [Cleanup timing and secret material](#cleanup-timing-and-secret-material)).
+> package zeroizes the serialized key material it works on in Rust: the input to
+> `deserialize`, the raw keys other calls take, and every secret a store callback
+> returns (identity key pair, session, pre-key and sender-key records). It does
+> so on every exit, an error included, and on native platforms a panic too, which
+> is what a store callback that throws causes. Not wiped are:
+>
+> - **libsignal's own key objects**, when they are dropped (see
+>   [Cleanup timing and secret material](#cleanup-timing-and-secret-material));
+> - **the buffer a store callback's answer arrives in.** It belongs to
+>   flutter_rust_bridge, which copies the bytes out and frees it as it is; this
+>   package wipes the copy;
+> - **anything a call held when it panicked on the web.** WebAssembly traps
+>   instead of unwinding, so no destructor runs, and the bytes stay in the
+>   module's memory until the page is reloaded.
+>
 > And whatever is wiped is wiped *inside Rust* only. As soon as a value crosses the
 > FFI boundary into Dart — every `serialize()` / `private_key()` call returns a
 > `Vec<u8>` that becomes a Dart `Uint8List` — those bytes live on the Dart GC
@@ -456,13 +440,11 @@ web's WASM module is not downloaded: it ships inside the package (see below).
   comes from the release too.
 
   **Known limitation:** verification of the native libraries is manual (the web
-  module's is not, below) — the build hook itself does not verify attestations
-  automatically. There is currently no Sigstore/DSSE
-  implementation for Dart, so an in-hook verifier would mean hand-rolling
-  X.509 path validation and transparency-log checks (weeks of security-critical
-  code); no package ecosystem verifies Sigstore attestations client-side by
-  default today. Automatic (opt-in) verification via an installed `gh` CLI is
-  tracked as a possible future hardening step.
+  module's is not, below): the build hook checks the SHA256 and no attestation.
+  Checking one means X.509 path validation and transparency-log proofs. The Dart
+  team's [`sigstore`](https://pub.dev/packages/sigstore) package has them, but in
+  a native library of its own, which the hook would have to download and load
+  before it could check ours.
 - **The web's WASM module ships inside the package** (`wasm/`, a Flutter web
   asset), so a web build downloads nothing: what an app runs is what its
   `pubspec.lock` pins, by the published archive's SHA256. The module in that
@@ -483,22 +465,33 @@ web's WASM module is not downloaded: it ships inside the package (see below).
 
 The checksum and attestation guarantees above cover the **download**. The file
 that is actually `dlopen`ed is a *copy* the Dart SDK or flutter_tools placed
-somewhere for the running toolchain, and `LibSignal.init()` finds it by probing
-a fixed list of paths (`nativeAssetSearchPaths`): `.dart_tool/lib/`, then
-`../lib/` relative to the executable, then `build/native_assets/<os>/`. Those
-copies are **not** hashed or otherwise re-verified at load time, and two of the
-three are relative to the current working directory. `dlopen` also runs a
-library's initializers before any check could inspect it, so a check performed
-after opening would be too late in any case.
+somewhere for the running toolchain, and `LibSignal.init()` searches for it.
+Where it looks, in this order, depends on how the program was built:
+
+| Program | Places |
+|---|---|
+| Run from its project: `dart run`, `dart test`, `flutter test`, a Flutter app in debug or profile mode | `.dart_tool/lib/`, `../lib/` relative to the executable, `build/native_assets/<os>/`, `rust/target/release/`, then the system's search by name |
+| Shipped for a desktop: built with `dart build`, or a Flutter app in release mode | its own bundle: the executable's directory (Windows) or `lib/` in it (Linux), `../lib/` relative to the executable, and the app's `Frameworks/` (macOS). On Linux, the system's search by name comes last |
+| An Android or iOS app in release mode | `../lib/` relative to the executable, then the system's search by name, which finds the copy in the app |
+
+Those copies are **not** hashed or otherwise re-verified at load time. `dlopen`
+also runs a library's initializers before any check could inspect it, so a check
+performed after opening would be too late in any case.
 
 Practical consequences:
 
-- Anyone who can write `.dart_tool/lib/` or `build/native_assets/<os>/` in a
-  directory a Dart/Flutter process is launched from can supply the native code
-  that process runs. In a development checkout this is the same trust boundary
-  as the source tree itself; for a **compiled application shipped to users** it
-  is not, which is why the executable-relative location is probed *before* the
-  working-directory one.
+- In the first row every place but `../lib/` is relative to the current working
+  directory, so anyone who can write to the project can supply the native code it
+  runs. That is the same trust boundary as the source tree itself. A **shipped
+  program** can be started from any directory, a download folder or a shared one
+  included, so it looks at none of them. Nor does it ask macOS or Windows for the
+  library by a bare name, because both look for one in the working directory as
+  well. Up to package 9.1.0 it did all of this, and could run a library planted
+  there: upgrade, or pass `libraryPath` as below.
+- The step that asks the system comes from flutter_rust_bridge's loader, which
+  first tries the directory named by the environment variable
+  `FRB_DART_LOAD_EXTERNAL_LIBRARY_NATIVE_LIB_DIR`, in a shipped program on Linux
+  too.
 - A stale but loadable build in one of those directories is not detected.
   FRB's content-hash check covers only the *names* of the bridged functions —
   not their argument, return or error types, and not the libsignal version —
@@ -552,14 +545,15 @@ inventory, and residual risks are in
 [`.github/rulesets/README.md`](.github/rulesets/README.md).
 
 CI workflows run with a least-privilege `GITHUB_TOKEN` (`contents: read` by
-default; only the release-publishing jobs get the specific writes they need),
+default; the jobs that publish a release get the writes that takes, and three
+that start or re-run other workflows get `actions: write`),
 third-party actions are pinned to commit SHAs, and pub.dev publishing uses
 OIDC — no long-lived publishing tokens exist.
 
 ### Dependency Auditing
 
-Two complementary checks run in CI (on pushes to `main` and on pull requests
-that touch the sources) and can be run locally:
+Two complementary checks run in CI (on every pull request, and on pushes to
+`main` that touch the sources) and can be run locally:
 
 ```bash
 make rust-audit   # cargo audit — fails on known RustSec vulnerabilities
@@ -577,10 +571,11 @@ Both language surfaces are linted in CI (and can be run locally):
 ```bash
 make analyze ARGS="--fatal-infos"   # dart analyze — Dart/Flutter lints (fatal infos)
 make rust-clippy                    # cargo clippy --all-targets -- -D warnings
+make rust-clippy-web                # the same for the code only the web compiles
 ```
 
-`make rust-clippy` treats every Clippy warning as an error, so the hand-written
-Rust wrapper stays lint-clean. The handful of Clippy lints that are inherent to
+Both Clippy targets treat every warning as an error, so the hand-written Rust
+wrapper stays lint-clean. The handful of Clippy lints that are inherent to
 the FRB boundary — the many-argument store-callback signatures and the tuple
 return types the async wrappers hand back — carry a justified site-local
 `#[allow]` rather than a blanket suppression. The FRB-generated bridge is out of
@@ -590,24 +585,22 @@ clippy gate.
 
 ## Fuzzing
 
-Byte-parsing entry points (the network/storage boundary) are covered by
+Most byte-parsing entry points (the network/storage boundary) are covered by
 `cargo-fuzz` targets under `rust/fuzz/`:
 
 | Target | Covers |
 |--------|--------|
 | `keys` | `PublicKey` / `PrivateKey` / `IdentityKeyPair` deserialization |
 | `messages` | `SignalMessage` / `DecryptionErrorMessage` parsing |
-| *(not yet covered)* | `PreKeySignalMessage`, `SenderKeyMessage`, `SenderKeyDistributionMessage`, `PlaintextContent`, `UnidentifiedSenderMessageContent` and `sealedSenderV2ParseSentMessage` are attacker-facing parsers with **no fuzz target yet** — see the note below |
 | `records` | pre-key / signed-pre-key / session / Kyber record deserialization |
 | `certificates` | sealed-sender certificate parsing and validation |
 | `crypto_primitives` | HKDF, AES-256-GCM-SIV, fingerprint comparison |
-| `session_decrypt` | pre-key message decryption (network-controlled ciphertext) |
+| `session_decrypt` | `PreKeySignalMessage` parsing and decryption (network-controlled ciphertext) |
+| *(not yet covered)* | from the network: the sealed-sender envelope, `SenderKeyMessage`, `SenderKeyDistributionMessage`, `PlaintextContent`, `UnidentifiedSenderMessageContent` and `sealedSenderV2ParseSentMessage`; from storage: the sender-key record |
 
-> **Known coverage gap.** The message-inspection types added alongside
-> `SignalMessage` parse untrusted bytes but have no fuzz target yet. They are
-> parse-only — they hold no keys and write to no store — and each rejects
-> malformed input with an ordinary error, but that is asserted by unit tests
-> rather than by fuzzing.
+> **Known coverage gap.** The parsers of the last row take untrusted bytes and
+> have **no fuzz target yet**. Each rejects malformed input with an ordinary
+> error, but that is asserted by unit tests rather than by fuzzing.
 >
 > `sealedSenderV2ParseSentMessage` used to be the sharpest of them: it built one
 > buffer per recipient out of a shared body, so a 570 KB input measured at 1 GB
@@ -620,10 +613,10 @@ Byte-parsing entry points (the network/storage boundary) are covered by
 > `rust/src/ssv2_equivalence_tests.rs` (run by `make rust-test`, and by CI) puts
 > a corpus of crafted messages plus a real multi-recipient message through both
 > our parser and libsignal's, asserts the reassembled bytes are **identical** to
-> `received_message_parts_for_recipient`, and sweeps every truncation and a few
-> thousand byte mutations for panics. That is a fixed sweep, not a fuzzer — it
-> does not replace a `cargo-fuzz` target, and the other message-inspection types
-> still have neither.
+> `received_message_parts_for_recipient`, and tries truncations (every length of a
+> message up to 4,096 bytes, every 97th of a longer one) and a few thousand byte
+> mutations for panics. That is a fixed sweep, not a fuzzer — it does not replace
+> a `cargo-fuzz` target, and the other parsers of that row still have neither.
 
 ```bash
 make setup-fuzz                          # one-time: nightly toolchain + cargo-fuzz
@@ -667,9 +660,8 @@ reused slot means:
   use; restoring them makes the session accept a message it already accepted.
 
 Those are precisely the guarantees the Double Ratchet exists to provide, and
-losing them is deterministic here rather than a probabilistic near-miss: unlike
-MLS, the Double Ratchet has **no per-message random nonce guard**, so the
-collision is certain, not a ~2⁻³² event. Everything below follows from that.
+losing them is certain here, not a ~2⁻³² event. Everything below follows from
+that.
 
 ### The rule: durable before release
 
@@ -690,7 +682,7 @@ before the operation returns its result, on all entry points:
 | `SealedSenderCipher.decrypt` (Whisper) | `saveIdentity`¹, `storeSession` |
 | `SealedSenderCipher.decrypt` (pre-key) | `markKyberPreKeyUsed`³, `saveIdentity`¹, `removePreKey`, `storeSession` |
 | `GroupCipher.createDistributionMessage` / `processDistributionMessage` / `encrypt` / `decrypt` | `storeSenderKey` |
-| `sealedSenderEncryptFromUsmc` / `sealedSenderDecryptToUsmc` / `sealedSenderMultiRecipientEncrypt` | *(none — see below)* |
+| `sealedSenderEncryptFromUsmcWithCallbacks` / `sealedSenderDecryptToUsmcWithCallbacks` / `sealedSenderMultiRecipientEncryptWithCallbacks` | *(none — see below)* |
 
 There is no fire-and-forget write anywhere in the bridge, so the *ordering* half
 of the rule holds by construction.
@@ -708,7 +700,7 @@ of the rule holds by construction.
 > right after checking it against the stored one. While that identity is stored
 > this changes nothing; for an address whose stored identity you deleted, it
 > stores the key again — see
-> [Identity trust](#identity-trust--mitm-detection).
+> [Identity trust](#identity-trust-mitm--safety-number-change-detection).
 >
 > **³ `markKyberPreKeyUsed` answers before anything is written:** `false` — the
 > store has recorded this `(kyberPreKeyId, signedPreKeyId, baseKey)` agreement
@@ -724,12 +716,12 @@ of the rule holds by construction.
 > session last for a reason of their own, below.
 
 > **The three sealed-sender envelope entry points write nothing.** They do no
-> Double Ratchet work: `encryptFromUsmc` seals contents you already encrypted,
-> `decryptToUsmc` stops at the envelope, and the multi-recipient path reads
-> sessions without advancing them. Nothing to persist, nothing to lose.
+> Double Ratchet work: the first seals contents you already encrypted, the second
+> stops at the envelope, and the third, the multi-recipient one, reads sessions
+> without advancing them. Nothing to persist, nothing to lose.
 >
 > One obligation moves to you, though.
-> `sealedSenderMultiRecipientEncrypt` takes each destination's
+> `sealedSenderMultiRecipientEncryptWithCallbacks` takes each destination's
 > **`SessionRecord` as raw bytes you pass in**, not through `SessionStore` — so
 > the "serialize operations per address" rule below applies to code that never
 > touches a store. Snapshot the record under the same per-address lock you use
@@ -948,9 +940,10 @@ sends, and no application-level measure fully prevents that.
 ## Store Confidentiality at Rest (the sealed-store pattern)
 
 The section above is about *losing* store writes. This one is about *reading*
-them. Every record your store persists — `PreKeyRecord`, `SignedPreKeyRecord`,
-`KyberPreKeyRecord`, `SessionRecord`, `IdentityKeyPair` — serializes **with its
-private key material included**. Write those bytes to a file, a plain SQLite
+them. Every record your stores persist — `PreKeyRecord`, `SignedPreKeyRecord`,
+`KyberPreKeyRecord`, `SessionRecord`, the sender-key record — and your
+`IdentityKeyPair` serialize **with their secret key material included**. Write
+those bytes to a file, a plain SQLite
 database or IndexedDB and the private keys are on disk in the clear.
 
 The library does not encrypt them for you, and deliberately holds no key to do it
@@ -1086,7 +1079,7 @@ arrives in a new bundle / pre-key message or disagrees with the identity bound
 to an existing session. First contact (no stored identity) is
 trusted-on-first-use — with one deliberate exception, below.
 
-**Sealed Sender v2 does not trust on first use.**
+**The two sealed-sender envelope encryptions do not trust on first use.**
 `sealedSenderMultiRecipientEncryptWithCallbacks` and
 `sealedSenderEncryptFromUsmcWithCallbacks` need the recipient's identity key
 directly rather than through a session, so a destination your
@@ -1152,7 +1145,7 @@ Two consequences worth stating outright:
      not the same claim as a familiar peer: a sender who re-registers gets a
      perfectly valid certificate carrying a **new** identity key, which is a
      safety-number change. Gate 1 alone would hand that back silently while
-     `SealedSenderCipher.decrypt` refuses it. As everywhere else, no stored
+     `SealedSenderCipher.decrypt` refuses it. As on that path, no stored
      identity means first contact and is accepted.
 
   One difference from the decrypt path is worth knowing, because it is not a
@@ -1165,7 +1158,7 @@ Two consequences worth stating outright:
   session it wraps would still decrypt.
 
   Handle the error the same way as on the decrypt path — see
-  [Identity trust](#identity-trust--mitm-detection) above.
+  [Identity trust](#identity-trust-mitm--safety-number-change-detection) above.
 
 Applications **must handle `LibSignalErrorCode.untrustedIdentity`** (branch on
 the exception's `code`, not on its text). On a pre-key message the new key comes
@@ -1202,7 +1195,7 @@ provided in-memory store does). A store that always returns `null` from
 
 4. **Durability and rollback are delegated:** the library cannot verify that your store writes reached stable storage, cannot serialize your calls for you, and cannot detect that the store it was handed is a restored copy. `fsync` is not a full barrier on Apple platforms and IndexedDB gives no power-loss guarantee on the web. See [Store Durability, Write Ordering and Rollback](#store-durability-write-ordering-and-rollback) for the contract and the achievable mitigations.
 
-5. **Last-resort Kyber replay protection is your store's answer:** `markKyberPreKeyUsed` receives the full `(kyberPreKeyId, signedPreKeyId, baseKey)` triple libsignal's own store trait receives, and its answer is libsignal's replay check: `false` fails the decryption with `invalidMessage` before anything is written. A store that does not record the triples and always answers `true` leaves a *last-resort* key open to replay: a pre-key message that used no one-time EC pre-key builds its session again once that session has left the record — since libsignal v0.106.0 that takes three newer archived sessions, not forty — and whether a bundle carries a one-time pre-key is the server's choice. The record is only as good as its durability: a store restored from a backup has forgotten the agreements made since (see [Store Durability, Write Ordering and Rollback](#store-durability-write-ordering-and-rollback)). Refuse by answering, never by throwing — a store callback that throws panics the Rust worker instead of surfacing a clean error. One-time keys are unaffected: retiring them in `loadKyberPreKey` blocks the replay before decryption, on both entry points.
+5. **Last-resort Kyber replay protection is your store's answer:** `markKyberPreKeyUsed` receives the full `(kyberPreKeyId, signedPreKeyId, baseKey)` triple libsignal's own store trait receives, and its answer is libsignal's replay check: `false` fails the decryption with `invalidMessage` before anything is written. A store that does not record the triples and always answers `true` leaves a *last-resort* key open to replay: a pre-key message that used no one-time EC pre-key builds its session again once that session has left the record — since libsignal v0.106.0 that takes three newer archived sessions, not forty — and whether a bundle carries a one-time pre-key is the server's choice. The record is only as good as its durability: a store restored from a backup has forgotten the agreements made since (see [Store Durability, Write Ordering and Rollback](#store-durability-write-ordering-and-rollback)). Refuse by answering, never by throwing — a store callback that throws panics the Rust worker instead of surfacing a clean error, and on the web the call never completes. One-time keys are unaffected: retiring them in `loadKyberPreKey` blocks the replay before decryption, on both entry points.
 
 ### Plaintext Handling After Decryption
 

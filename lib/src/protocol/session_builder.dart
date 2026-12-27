@@ -13,9 +13,9 @@ import '../stores/session_store.dart';
 
 /// Builds sessions with remote users using their pre-key bundles.
 ///
-/// The SessionBuilder handles the X3DH key agreement protocol to establish
-/// a shared session with a remote user. Once a session is established,
-/// use [SessionCipher] to encrypt and decrypt messages.
+/// The SessionBuilder handles PQXDH, the post-quantum key agreement protocol,
+/// to establish a shared session with a remote user. Once a session is
+/// established, use [SessionCipher] to encrypt and decrypt messages.
 ///
 /// Example usage:
 /// ```dart
@@ -67,9 +67,9 @@ class SessionBuilder {
 
   /// Processes a pre-key bundle to establish a session with a remote user.
   ///
-  /// This performs the X3DH/PQXDH key agreement protocol using the remote
-  /// user's pre-key bundle. After successful completion, a session will be
-  /// stored for the remote address.
+  /// This performs the PQXDH key agreement protocol using the remote user's
+  /// pre-key bundle. After successful completion, a session will be stored for
+  /// the remote address.
   ///
   /// The [remoteAddress] identifies the remote user and device.
   /// The [preKeyBundle] contains the remote user's public keys for session

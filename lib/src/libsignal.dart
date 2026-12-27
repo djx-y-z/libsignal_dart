@@ -37,7 +37,12 @@ const _nativeAssetId = 'package:libsignal/libsignal';
 /// 2. **Build hook locations**, in order: `.dart_tool/lib/`
 ///    (`dart run`/`dart test`), `../lib/` next to the executable (AOT
 ///    bundle), `build/native_assets/<os>/` (`flutter test`)
-/// 3. **FRB default**: flutter_rust_bridge's default loader
+/// 3. **FRB default**: flutter_rust_bridge's default loader, which looks in
+///    `rust/target/release/` and then asks the system for the library by name
+///
+/// A program built with `dart build`, or a Flutter app in release mode, looks
+/// only in its own bundle, and on Linux then where the system keeps its
+/// libraries. It takes none from the directory it was started from.
 ///
 /// ### For Web
 ///
@@ -53,12 +58,9 @@ const _nativeAssetId = 'package:libsignal/libsignal';
 ///
 /// ### For pure Dart CLI apps
 ///
-/// Option 1: Build locally
-/// ```bash
-/// cargo build --release --manifest-path rust/Cargo.toml
-/// ```
-///
-/// Option 2: Run `dart pub get` to trigger the build hook (requires Dart 3.10+)
+/// `dart run`, `dart test` and `dart build` run the same build hook (Dart 3.10
+/// or later), so there is nothing to build by hand. `dart pub get` does not run
+/// it.
 class LibSignal {
   // coverage:ignore-start
   LibSignal._();
@@ -108,7 +110,10 @@ class LibSignal {
   /// Loading order:
   /// 1. Custom path (if provided via [libraryPath] parameter)
   /// 2. Build hook locations (see `nativeAssetSearchPaths`)
-  /// 3. FRB default (flutter_rust_bridge's default loader)
+  /// 3. FRB default (flutter_rust_bridge's default loader), or the place
+  ///    `shippedLibraryPath` names in a shipped program
+  ///
+  /// None of them is under the working directory in a shipped program.
   static Future<ExternalLibrary> _loadLibrary(String? customPath) async {
     // coverage:ignore-start
     // On web, the WASM module this package ships as a Flutter asset; see
@@ -135,9 +140,25 @@ class LibSignal {
     }
 
     // coverage:ignore-start
-    // 3. Fall back to FRB's default loading
+    // 3. A shipped program names the place where the system would look for a
+    // bare name in the working directory too: see shippedLibraryPath.
+    const config = RustLib.kDefaultExternalLibraryLoaderConfig;
+    final shippedLibrary = platform.shippedLibraryPath(config.stem);
+    if (shippedLibrary != null) {
+      return platform.openLibraryFromPath(shippedLibrary);
+    }
+
+    // Everything else falls back to FRB's default loading. Its `ioDirectory`
+    // is a build directory under the working directory, tried before the
+    // library's name, so a shipped program goes without it: see
+    // nativeAssetSearchPaths.
     return await loadExternalLibrary(
-      RustLib.kDefaultExternalLibraryLoaderConfig,
+      ExternalLibraryLoaderConfig(
+        stem: config.stem,
+        ioDirectory: platform.kIsShipped ? null : config.ioDirectory,
+        webPrefix: config.webPrefix,
+        wasmBindgenName: config.wasmBindgenName,
+      ),
     );
     // coverage:ignore-end
   }

@@ -5,12 +5,12 @@
 #   - advisories: fail on known RustSec vulnerabilities
 #   - licenses:   only allow licenses compatible with this AGPL-3.0 package
 #   - bans:       flag duplicate/wildcard dependencies
-#   - sources:    only permit crates.io and the official signalapp/libsignal git
+#   - sources:    only permit crates.io and Signal's own git repositories
 #
 # Schema reference: https://embarkstudios.github.io/cargo-deny/
 
 [graph]
-# Check the host plus the platforms we ship binaries for. Empty = all targets.
+# Empty: check the dependencies of every target, the ones we ship for included.
 targets = []
 all-features = false
 
@@ -40,9 +40,11 @@ yanked = "deny"
 #     Re-check the whole list on every upstream bump — empty it, run
 #     `make rust-deny`, and re-add only what fires again, with a fresh reason.
 #
-#   - This list and `.cargo/audit.toml` are not interchangeable. cargo-deny
-#     also reports *unmaintained* advisories, which `cargo audit` does not fail
-#     on, so an entry here is often one `make rust-audit` never needed.
+#   - `make rust-audit` does not read this list. Its own is `.cargo/audit.toml`,
+#     a file that exists only while something is ignored there. The two are not
+#     interchangeable: cargo-deny also reports *unmaintained* advisories, which
+#     `cargo audit` does not fail on, so an entry here is often one it never
+#     needed.
 ignore = []
 
 [licenses]

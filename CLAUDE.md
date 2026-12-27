@@ -11,7 +11,7 @@ make analyze ARGS="--fatal-infos"
 make check-new-libsignal-version ARGS="--update"
 
 # Wrong - never do this
-fvm dart run scripts/check_updates.dart --update
+fvm dart run scripts/check_new_upstream_version.dart --update
 make test test/keys/  # make interprets test/keys/ as target!
 ```
 
@@ -26,7 +26,7 @@ make setup-frb-codegen            # Install the pinned flutter_rust_bridge_codeg
 make setup-protoc                 # Install protoc (Protocol Buffers compiler)
 make setup-web                    # Install web build tools (wasm-pack)
 make setup-android                # Install Android build tools (cargo-ndk)
-make setup-repo-protections       # Apply the rulesets (.github/rulesets/), the two Actions settings and the two release environments
+make setup-repo-protections       # Apply the rulesets (.github/rulesets/), the repository settings and the two release environments
 ```
 
 ### Code Generation
@@ -117,9 +117,7 @@ while `rust/Cargo.toml` already names the new crate: the stage-1 tag is built
 before any module of its version exists. `make check-web` refuses that state,
 so build the module (`make build-web`) or fetch it (`make fetch-web`, once the
 release exists), and put the committed one back (`make restore-web`) before
-`make release`, which refuses a changed `wasm/`. Before the package's first
-release with a module, `wasm/` holds only `.gitkeep`: a `git:` dependency on
-`main` then gets no module, and a web run of the example needs `make build-web`.
+`make release`, which refuses a changed `wasm/`.
 
 ⚠ **The module's global is `wasm_bindgen_name` in `flutter_rust_bridge.yaml`**
 (`libsignal_frb_wasm_bindgen`), not wasm-bindgen's `wasm_bindgen`, which is every
@@ -138,8 +136,8 @@ build has no threads for it, so keep functions the web calls sync or async.
 
 ⚠ **`make build` stamps the host library the same way, in
 `rust/target/release/.crate-version`, and the hook refuses a local library
-whose stamp is missing or disagrees** — the same `HookException`, for the same
-reason: a library left over from an earlier crate loads silently, and once the
+whose stamp is missing or disagrees**, with a `HookException` that names what to
+do: a library left over from an earlier crate loads silently, and once the
 way values cross the bridge has moved, its calls fail in ways nothing names. A
 library built before the stamp existed, or by a bare `cargo build`, is refused:
 run `make build`, or delete `rust/target/release/` to use the released library.
@@ -182,12 +180,13 @@ make test-web ARGS="--release"    # release profile, when the suite gets slow
 make test-web ARGS="-- --nocapture"                # show console::log output
 ```
 
-`make test-web` is the **only** check here that EXECUTES web code. `make test`
-is the Dart VM and `make build-web` builds without running, so without it every
-`cfg(target_arch = "wasm32")` branch in the crate is covered by nothing — and
-those branches are exactly the ones nothing else can reach, because a wasm32
-body is a *different implementation* of the same function rather than the same
-code on another host.
+`make test-web` runs the crate's own browser tests (`#[wasm_bindgen_test]`), and
+nothing else does. `make test` is the Dart VM, and `make build-web` builds without
+running. `make test-example-web` does run the module, called from Dart in a real
+app, so it reaches a `cfg(target_arch = "wasm32")` branch only where a bridged
+function goes through one. Such a branch is a *different implementation* of the
+same function rather than the same code on another host, so it needs a test here
+that pins what it returns.
 
 ⚠ **Pin chromedriver.** wasm-pack looks for one on `$PATH`, honours
 `--chromedriver`, and otherwise DOWNLOADS THE LATEST — an unpinned network
@@ -424,7 +423,7 @@ Fuzz targets live in `rust/fuzz/fuzz_targets/`; the seed generator is
 ### Dart Quality
 ```bash
 make test                                # Run all tests
-make test ARGS="test/example_test.dart"  # Run specific test file
+make test ARGS="test/libsignal_test.dart"  # Run specific test file
 make coverage                            # Run tests with coverage report
 make analyze                             # Run static analysis
 make analyze ARGS="--fatal-infos"        # Strict analysis
@@ -470,13 +469,12 @@ for an already-published version.
 make get                          # Get dependencies
 make get ARGS="--directory=example_cli"  # Resolve example_cli (its analyze needs it)
 make clean                        # Clean build artifacts (including rust/target)
-make version                      # Show current crate version
+make version                      # Show the package and crate versions
 make rust-update                  # Update Cargo.lock + regenerate notices
 make third-party-notices          # Regenerate THIRD_PARTY_NOTICES.txt
 make verify-third-party-notices   # Check it matches the dependency graph
 make verify-frb-pins              # Check every file names the same FRB version
 make verify-pub-limits            # Check no file is over what pub.dev accepts at upload
-make verify-android-alignment     # Check built Android libraries are 16 KB-aligned
 make verify-release-artifacts ARGS=<dir>  # Check release archives hold what their names say
 make actionlint                   # Lint the GitHub Actions workflows
 make check-new-libsignal-version  # Check for new upstream libsignal version
@@ -499,7 +497,7 @@ make help                         # Show all available commands
 Dart bindings for libsignal using Flutter Rust Bridge (FRB) - Signal Protocol implementation for end-to-end encryption.
 
 ### Key Features
-- Signal Protocol (Double Ratchet, X3DH)
+- Signal Protocol (PQXDH, Double Ratchet with the post-quantum SPQR)
 - Sealed Sender (anonymous messaging)
 - Group Messaging (SenderKey)
 - Native libraries delivered via Dart build hooks (`hook/build.dart` + `code_assets`)
@@ -516,19 +514,31 @@ See [SECURITY.md](SECURITY.md) for security guidelines and code review checklist
 ```
 libsignal/
 ├── lib/                            # Dart library code
+│   ├── libsignal.dart              # Public API: the only file consumers import
 │   └── src/
 │       ├── rust/                   # Auto-generated FRB bindings
-│       ├── stores/                 # Store interfaces and implementations
+│       ├── protocol/               # SessionBuilder, SessionCipher
+│       ├── groups/                 # GroupCipher (sender keys)
+│       ├── sealed_sender/          # SealedSenderCipher
+│       ├── stores/                 # Store interfaces and in-memory implementations
+│       ├── security/               # SecureBytes, zeroize()
+│       ├── platform/               # Finding and loading the library or WASM module
 │       └── libsignal.dart          # Main library initialization
 ├── rust/                           # Rust source code for FRB
 │   ├── Cargo.toml                  # Rust dependencies (libsignal version here)
-│   └── src/
-│       ├── api/                    # Public FRB API (Dart-callable functions)
-│       └── lib.rs                  # Library root
+│   ├── build.rs                    # Linker flag for the Apple libraries
+│   ├── src/
+│   │   ├── api/                    # Public FRB API (Dart-callable functions)
+│   │   └── lib.rs                  # Library root
+│   └── fuzz/                       # cargo-fuzz targets
 ├── hook/                           # Dart build hook (hooks/code_assets)
 │   └── build.dart                  # Downloads precompiled native libraries
+├── wasm/                           # The released WASM module, committed
+├── web_module.json                 # Which release wasm/ holds
 ├── scripts/                        # Development scripts (use via Makefile!)
 ├── test/                           # Tests
+├── example/                        # Example app and the integration tests
+├── example_cli/                    # Command-line example, durable stores included
 ├── Makefile                        # Entry point for all commands
 ├── pubspec.yaml                    # Package config
 ├── flutter_rust_bridge.yaml        # FRB codegen configuration
@@ -573,17 +583,20 @@ Source of truth is `.copier-answers.yml` (`ios_min_version`,
 `macos_min_version`, `android_min_sdk`). `make check-targets` verifies (or with
 `--update`/`--set` fixes) every copy: the CI build env vars
 (`IPHONEOS_DEPLOYMENT_TARGET`, `MACOSX_DEPLOYMENT_TARGET`, cargo-ndk
-`--platform`), the example Xcode projects, and the README platform table.
+`--platform`), the example Xcode projects, which may name a newer target (they do,
+15.0 and 12.0, the oldest Xcode 27 builds), and the README platform table.
 `make build-android` reads the minSdk from it via
 `scripts/get_android_min_sdk.dart`.
 
 ### Build Requirements (for source builds)
 
 - **Rust toolchain** (rustup, cargo)
-- **protoc** (Protocol Buffers compiler, required by libsignal's spqr dependency)
-- **Android NDK** (for Android builds)
+- **protoc** (Protocol Buffers compiler, required by libsignal-protocol and spqr):
+  `make setup-protoc`
+- **Android NDK** and **cargo-ndk** (for Android builds): `make setup-android`
+  installs the second
 - **Xcode** (for iOS/macOS builds)
-- **wasm-pack** (for Web/WASM builds): `cargo install wasm-pack`
+- **wasm-pack** (for Web/WASM builds): `make setup-web` installs the pinned version
 
 ### libsignal Version
 
@@ -600,7 +613,9 @@ make check-new-libsignal-version              # Check for updates
 make check-new-libsignal-version ARGS="--update"  # Update rust/Cargo.toml
 make rust-update                              # Update Cargo.lock
 make codegen                                  # Regenerate FRB bindings
-make update-changelog ARGS="--version vX.Y.Z" # Update CHANGELOG with AI (requires an AI provider key)
+make build                                    # Or the tests run the previous libsignal
+make test
+make update-changelog ARGS="--version vX.Y.Z" # Update CHANGELOG with AI (requires AI_MODELS and a key)
 ```
 
 > This updates the **libsignal dependency** only. It does **not** bump the
@@ -621,7 +636,8 @@ list is a misconfiguration rather than an opt-out, so that case warns loudly
 instead of going quiet.
 
 ```bash
-ANTHROPIC_API_KEY=xxx make update-changelog ARGS="--version v1.0.0"
+AI_MODELS=anthropic/claude-opus-5 ANTHROPIC_API_KEY=xxx \
+  make update-changelog ARGS="--version v1.0.0"
 
 # Pick a different model, or a different order, without touching the code
 AI_MODELS=google/gemini-3.5-flash-lite ANTHROPIC_API_KEY=… GEMINI_API_KEY=… \
@@ -773,8 +789,8 @@ libsignal dep-update PRs  ──►  merge to main  ──►  (accumulate, no b
                                                         │
    Stage 2: Dart package ── make release ARGS="--version X.Y.Z"
      verifies the stage-1 binary exists and passed the integration tests,
-     dry-runs, bumps pubspec, finalizes CHANGELOG, signs commit + tag
-     `vX.Y.Z`, pushes  ──►  publish.yml → pub.dev
+     dry-runs, bumps pubspec, finalizes CHANGELOG, installs that crate's web
+     module, signs commit + tag `vX.Y.Z`, pushes  ──►  publish.yml → pub.dev
      (the build hook downloads the stage-1 binary, which already exists)
 ```
 
@@ -815,6 +831,7 @@ wire signature moved (≥ minor; major if breaking).
 # After the stage-1 native build has finished. Same interactive signing flow.
 make release ARGS="--version X.Y.Z"                # verify frb binary + dry-run +
                                                    # bump + finalize CHANGELOG +
+                                                   # fetch the web module +
                                                    # pub.dev size limits +
                                                    # signed commit/tag/push
 make release ARGS="--version X.Y.Z --no-push"      # local only
@@ -847,7 +864,8 @@ accepts two kinds of run:
   (`gh workflow run integration.yml -f library=release`). This is the way through
   for a crate built before the workflow existed.
 
-A newer run decides over an older one, and a run still going makes it wait. A run
+A newer run decides over an older one, and while a run is still going it refuses:
+start it again once the run has finished. A run
 that tested nothing does not count. `--skip-integration-check` skips this check
 (`scripts/src/release_integration.dart`).
 
@@ -855,14 +873,15 @@ After the checks it runs `make publish-dry-run` (on the clean, pre-bump tree),
 bumps `pubspec.yaml`, then
 finalizes the CHANGELOG (renames `[Unreleased]` → `[X.Y.Z] - <today>` in place —
 no empty `[Unreleased]` is left behind — and rewrites the bottom `[Unreleased]:`
-compare link to `vX.Y.Z...HEAD`), then measures the result against pub.dev's
+compare link to `vX.Y.Z...HEAD`), installs the web module of the stage-1 release
+(`make fetch-web`), then measures the result against pub.dev's
 upload limits (`make verify-pub-limits` — the dry-run does not check them, and
 pub.dev refuses an oversized file only at upload, after the tag), then signs a
 commit + tag `vX.Y.Z` and pushes — `publish.yml` publishes to pub.dev. Choose `X.Y.Z` by SemVer of the **public Dart
 API** (independent of the crate version).
 
 **Between the stages, `Integration Tests` runs on the released binary, and
-`make release` waits for it.** `integration.yml` starts by itself when the native
+`make release` refuses until it has passed.** `integration.yml` starts by itself when the native
 build of a `libsignal_frb-*` tag succeeds. It runs the package in a real app on
 every platform, through the hook's download path, checksums included (on the
 web, the released module, attestation included).
@@ -941,7 +960,7 @@ cd - && git worktree remove ../stage2-check
 
 This project uses FVM for consistent Flutter/Dart versions.
 
-**Version:** Flutter 3.38.4 (Dart SDK 3.10.0)
+**Version:** Flutter 3.38.4, which `.fvmrc` pins and which brings its own Dart
 
 FVM is automatically installed by `make setup`.
 
@@ -957,8 +976,11 @@ On Windows, install `make` first:
 This project uses **Flutter Rust Bridge (FRB)** for Rust-Dart interoperability:
 
 - **Rust layer** (`rust/src/api/`) wraps `libsignal-protocol` crate (pure Rust, not C FFI)
-- **FRB codegen** generates Dart bindings in `lib/src/rust/`
-- **FRB-generated Dart** is the final API (no additional Dart wrappers)
+- **FRB codegen** generates Dart bindings in `lib/src/rust/`: the keys, records,
+  messages and functions Dart calls directly
+- **Hand-written Dart** on top of them is what works with stores: `SessionBuilder`,
+  `SessionCipher`, `GroupCipher` and `SealedSenderCipher` pass the store
+  interfaces of `lib/src/stores/` to the bindings as callbacks
 
 ### Regenerating FRB Bindings
 
@@ -979,10 +1001,6 @@ Some libsignal features are not yet implemented in this library:
 - Server-side verification
 - Not needed for basic Signal Protocol messaging
 
-### Session Establishment
-Session establishment via `SessionBuilder.processPreKeyBundle()` is fully implemented using FRB.
-The in-memory store pattern avoids FFI callback complexity.
-
 ### SVR (Secure Value Recovery)
 - Server-side functionality for PIN-based backups
 - Not typically needed in client applications
@@ -996,13 +1014,18 @@ Stores are **required** for Signal Protocol operations due to Double Ratchet:
 
 ### Minimum Required Stores
 
-| Operation | SessionStore | IdentityKeyStore | PreKeyStore | SignedPreKeyStore | KyberPreKeyStore |
-|-----------|:---:|:---:|:---:|:---:|:---:|
-| Encrypt/Decrypt (existing session) | ✓ | ✓ | - | - | - |
-| Process PreKey message (new session) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Group messaging | - | - | - | - | - |
+What each operation reads or writes:
 
-**Note:** Group messaging uses `SenderKeyStore`.
+| Operation | SessionStore | IdentityKeyStore | PreKeyStore | SignedPreKeyStore | KyberPreKeyStore | SenderKeyStore |
+|-----------|:---:|:---:|:---:|:---:|:---:|:---:|
+| Build a session from a bundle | ✓ | ✓ | - | - | - | - |
+| Encrypt; decrypt on an existing session | ✓ | ✓ | - | - | - | - |
+| Decrypt a pre-key message (new session) | ✓ | ✓ | ✓ | ✓ | ✓ | - |
+| Group messaging | - | own key pair | - | - | - | ✓ |
+
+**Note:** `SessionCipher` and `SealedSenderCipher` take the first five in their
+constructor whatever is called on them, because a message to decrypt can be a
+pre-key message.
 
 ### What Works WITHOUT Stores
 
@@ -1021,9 +1044,9 @@ Stores are **required** for Signal Protocol operations due to Double Ratchet:
 
 | Operation | Needs |
 |-----------|-------|
-| `sealedSenderEncryptFromUsmc` | identity key pair + `getIdentity` for the recipient |
-| `sealedSenderDecryptToUsmc` | identity key pair + trust root (validates the sender certificate) |
-| `sealedSenderMultiRecipientEncrypt` | identity key pair + `getIdentity` per destination + caller-supplied `SessionRecord` bytes |
+| `sealedSenderEncryptFromUsmcWithCallbacks` | identity key pair + `getIdentity` for the recipient |
+| `sealedSenderDecryptToUsmcWithCallbacks` | identity key pair + `getIdentity` for the sender + trust root (validates the sender certificate) |
+| `sealedSenderMultiRecipientEncryptWithCallbacks` | identity key pair + `getIdentity` per destination + caller-supplied `SessionRecord` bytes |
 
 None of these write to a store — they do no Double Ratchet work.
 
@@ -1101,9 +1124,10 @@ Rules:
 - Every bullet starts with a **bold summary** + em-dash, then the detail.
 - Omit any section/subsection with no entries. Order subsections as shown
   (Highlights → Added → Changed (Breaking) → Changed → Security → Fixed →
-  Documentation). The order is the list, not a subset of it: `update_changelog`
-  anchors on the first `#### ` under `### For Users`, so a subsection filed out
-  of order moves where later entries land.
+  Documentation). The order is the list, not a subset of it: where
+  `update_changelog` has to create `#### Changed`, it puts it before the first
+  heading that the list does not place above it, so a subsection filed out of
+  order moves where the entry lands.
 - Released sections are immutable; edit the top pending version until release.
 
 ## Publishing Checklist
@@ -1123,6 +1147,7 @@ these, not all of them:
 ```bash
 make analyze ARGS="--fatal-infos"
 make format-check
+make build                      # or the tests run the released library
 make test
 make rust-test                  # incl. the release-profile panic guard
 make rust-check-ios             # the iOS targets; CI runs it too, not as a required check
@@ -1137,6 +1162,7 @@ make rust-deny
 make verify-frb-pins
 make verify-third-party-notices
 make actionlint                 # workflows: static + shellcheck (CI runs it too)
+make restore-web                # build-web changed wasm/, and the next one refuses that
 make publish-dry-run            # size limits first; then exits 65 on ANY warning, a dirty tree included
 ```
 
@@ -1153,9 +1179,7 @@ formality; it was not always so, and that is how crates 6.1.0 and 6.1.2 burned.
 make release-frb ARGS="--version X.Y.Z"
 # …wait for build-libsignal.yml to publish the native binaries…
 
-# Stage 2 — Dart package (verifies the stage-1 binary and its integration tests,
-# dry-runs, bumps pubspec, finalizes CHANGELOG, tags vX.Y.Z → publish.yml
-# publishes to pub.dev):
+# Stage 2 — Dart package (what it checks and does: Release Flow, above):
 make release ARGS="--version X.Y.Z"
 ```
 
@@ -1169,5 +1193,7 @@ Claude Code skills available in this project (invoke with `/<skill>` or used aut
 | `frb-patterns` | Flutter Rust Bridge patterns and conventions for this project |
 | `release-frb-crate` | Release a new `libsignal_frb` native crate (stage 1) |
 | `release-package` | Prepare a new version for publication to pub.dev (stage 2) |
+| `security-review` | Review Dart code that uses this package for security mistakes |
+| `stores-implementation` | Implement the store interfaces on durable storage |
 | `update-libsignal` | Update the upstream libsignal version |
 | `update-template` | Update copier template to latest version |

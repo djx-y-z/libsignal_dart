@@ -56,7 +56,7 @@ final class SenderKeyName {
 ///   final _senderKeys = <String, Uint8List>{};
 ///
 ///   String _key(SenderKeyName name) =>
-///     '${name.sender.name}:${name.sender.deviceId}:${name.distributionId}';
+///     '${name.sender.name()}:${name.sender.deviceId()}:${name.distributionId}';
 ///
 ///   @override
 ///   Future<Uint8List?> loadSenderKey(SenderKeyName senderKeyName) async {

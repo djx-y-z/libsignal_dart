@@ -9,6 +9,7 @@ use libsignal_protocol::{
     SenderKeyDistributionMessage as NativeSenderKeyDistributionMessage,
     SenderKeyMessage as NativeSenderKeyMessage, SignalMessage as NativeSignalMessage, Timestamp,
 };
+use zeroize::Zeroizing;
 
 /// An encrypted Signal Protocol message (whisper message).
 pub struct SignalMessage {
@@ -94,6 +95,8 @@ impl SignalMessage {
         receiver_identity_key: Vec<u8>,
         mac_key: Vec<u8>,
     ) -> Result<bool, LibSignalException> {
+        // SECURITY: `Zeroizing`, so the key is cleared on every exit.
+        let mac_key = Zeroizing::new(mac_key);
         let sender_pub =
             NativePublicKey::deserialize(&sender_identity_key).map_err(LibSignalException::from)?;
         let receiver_pub =
@@ -335,6 +338,9 @@ impl SenderKeyDistributionMessage {
     /// Deserialize a SenderKeyDistributionMessage from bytes.
     #[flutter_rust_bridge::frb(sync)]
     pub fn deserialize(data: Vec<u8>) -> Result<SenderKeyDistributionMessage, LibSignalException> {
+        // SECURITY: the bytes carry the sender's chain key. `Zeroizing`, so they
+        // are cleared on every exit.
+        let data = Zeroizing::new(data);
         let native =
             NativeSenderKeyDistributionMessage::try_from(&data[..]).map_err(LibSignalException::from)?;
         Ok(SenderKeyDistributionMessage { inner: native })

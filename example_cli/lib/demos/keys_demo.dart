@@ -31,7 +31,7 @@ Future<void> runKeysDemo() async {
   const messageText = 'Hello, Signal Protocol!';
   final message = Uint8List.fromList(utf8.encode(messageText));
   final signature = privateKey.sign(message: message);
-  printStep(3, 'Message signed (Ed25519)', [
+  printStep(3, 'Message signed (XEdDSA)', [
     'Message: "$messageText"',
     'Signature size: ${signature.length} bytes',
     'Signature: ${bytesToHex(signature, maxLength: 32)}',

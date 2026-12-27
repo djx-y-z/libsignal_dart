@@ -6,7 +6,7 @@ import 'package:libsignal/libsignal.dart';
 import '../utils.dart';
 
 /// Demonstrates 1-to-1 session establishment and message encryption
-/// using the Signal Protocol (Double Ratchet + X3DH/PQXDH).
+/// using the Signal Protocol (Double Ratchet + PQXDH).
 Future<void> runSessionDemo() async {
   printHeader('Session Demo');
 
@@ -127,14 +127,14 @@ Future<void> runSessionDemo() async {
   ]);
   print('');
 
-  // 6. Alice processes Bob's bundle (X3DH/PQXDH key agreement)
+  // 6. Alice processes Bob's bundle (PQXDH key agreement)
   final aliceBuilder = SessionBuilder(
     localAddress: aliceAddress,
     sessionStore: aliceSessionStore,
     identityKeyStore: aliceIdentityStore,
   );
   await aliceBuilder.processPreKeyBundle(bobAddress, bobBundle);
-  printStep(6, 'Alice processed PreKeyBundle (X3DH/PQXDH)', [
+  printStep(6, 'Alice processed PreKeyBundle (PQXDH)', [
     'Session established with Bob',
     'Shared secret derived from key agreement',
   ]);

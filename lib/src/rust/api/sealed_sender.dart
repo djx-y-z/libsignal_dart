@@ -444,8 +444,9 @@ class MultiRecipientDestination {
   /// libsignal exposes no way to build one from a registration id. Passing the
   /// record as an FRB opaque handle instead was tried and rejected — it makes
   /// this whole struct opaque, leaving Dart no way to construct a destination.
-  /// The bytes are zeroized on every exit from the call — return, error and
-  /// panic alike; zero them on the Dart side too (`SecureBytes.wrap`).
+  /// The bytes are zeroized on every exit from the call: a return, an error
+  /// and a panic, except on the web, where a panic unwinds nothing. Zero them
+  /// on the Dart side too (`SecureBytes.wrap`).
   final Uint8List sessionRecord;
 
   const MultiRecipientDestination({

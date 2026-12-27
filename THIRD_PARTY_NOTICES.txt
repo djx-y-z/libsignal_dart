@@ -20,7 +20,7 @@ into LICENCE TEXTS. Where a crate ships no licence file, the canonical text of
 the licence it declares is supplied instead, referenced into CANONICAL LICENCE
 TEXTS. Identical texts are pooled rather than repeated.
 
-Crates listed: 233
+Crates listed: 232
 Distinct licence texts: 136
 Canonical licence texts supplied: 4
 
@@ -636,10 +636,6 @@ once_cell 1.21.4
 oslog 0.2.0
   License: MIT
   Texts:   LICENSE [T111]
-
-parking_lot 0.12.5
-  License: MIT OR Apache-2.0
-  Texts:   LICENSE-APACHE [T17], LICENSE-MIT [T50]
 
 parking_lot_core 0.9.12
   License: MIT OR Apache-2.0
@@ -4166,7 +4162,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ------------------------------------------------------------------------------
-[T17] referenced by 73 crate(s)
+[T17] referenced by 72 crate(s)
 ------------------------------------------------------------------------------
 
 Crates:
@@ -4212,7 +4208,6 @@ Crates:
   num_cpus@1.17.0
   object@0.40.0
   once_cell@1.21.4
-  parking_lot@0.12.5
   parking_lot_core@0.9.12
   percent-encoding@2.3.2
   petgraph@0.8.3
@@ -7306,13 +7301,12 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[T50] referenced by 5 crate(s)
+[T50] referenced by 4 crate(s)
 ------------------------------------------------------------------------------
 
 Crates:
   atomic@0.5.3
   lock_api@0.4.14
-  parking_lot@0.12.5
   parking_lot_core@0.9.12
   rustc_version@0.4.1
 

@@ -162,8 +162,11 @@ pub async fn process_sender_key_distribution_message_with_callbacks(
     load_sender_key: impl Fn(String, u32, String) -> DartFnFuture<Option<Vec<u8>>> + Send + Sync + 'static,
     store_sender_key: impl Fn(String, u32, String, Vec<u8>) -> DartFnFuture<()> + Send + Sync + 'static,
 ) -> Result<Vec<u8>, LibSignalException> {
+    // SECURITY: `Zeroizing`, so both are cleared on every exit, unwind included.
+    // The message carries the sender's chain key.
+    let distribution_message = Zeroizing::new(distribution_message);
+
     // Step 1: Load existing key if any
-    // SECURITY: `Zeroizing`, so the key is cleared on every exit, unwind included.
     let existing_key_bytes = Zeroizing::new(load_sender_key(sender_name.clone(), sender_device_id, distribution_id.clone()).await);
 
     // Step 2: Process
@@ -177,6 +180,7 @@ pub async fn process_sender_key_distribution_message_with_callbacks(
 
     // Clear now rather than across the write-back awaits below.
     drop(existing_key_bytes);
+    drop(distribution_message);
 
     let sender_key_record = result?;
 

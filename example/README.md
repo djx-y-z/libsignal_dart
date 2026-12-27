@@ -10,7 +10,7 @@ The app provides five demo tabs:
 ### Keys
 Demonstrates key generation and digital signatures:
 - Generate Curve25519 private/public key pairs
-- Create Ed25519 signatures
+- Create XEdDSA signatures
 - Verify signatures
 - Generate IdentityKeyPair for Signal Protocol
 
@@ -66,7 +66,7 @@ make build-web && make test-example-web CHROMEDRIVER=/path/to/chromedriver
 
 ## Requirements
 
-- Flutter 3.38.4 or later
+- Flutter 3.38.0 or later
 - Native library (downloaded and registered automatically by the package's Dart build hook, `hook/build.dart`)
 
 ## Platform Support

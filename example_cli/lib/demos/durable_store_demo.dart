@@ -134,7 +134,7 @@ Future<void> runDurableStoreDemo() async {
         identityKeyStore: alice.identity,
       ).processPreKeyBundle(bobAddress, bobBundle),
     );
-    printStep(3, 'Alice established a session (X3DH/PQXDH)', [
+    printStep(3, 'Alice established a session (PQXDH)', [
       'Session + remote identity written to disk before returning',
       'Has session with Bob: ${await alice.session.containsSession(bobAddress)}',
     ]);

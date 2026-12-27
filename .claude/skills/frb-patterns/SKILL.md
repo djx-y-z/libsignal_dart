@@ -30,15 +30,15 @@ Use `impl` blocks for constructors so FRB generates idiomatic Dart:
 impl PrivateKey {
     #[flutter_rust_bridge::frb(sync)]
     pub fn generate() -> Result<PrivateKey, LibSignalException> {
-        let key = libsignal_protocol::PrivateKey::generate(&mut OsRng);
-        Ok(PrivateKey { native: key })
+        let key_pair = KeyPair::generate(&mut OsRng.unwrap_err());
+        Ok(PrivateKey { inner: key_pair.private_key })
     }
 
     #[flutter_rust_bridge::frb(sync)]
-    pub fn deserialize(bytes: Vec<u8>) -> Result<PrivateKey, LibSignalException> {
-        let key = libsignal_protocol::PrivateKey::deserialize(&bytes)
-            .map_err(LibSignalException::from)?;
-        Ok(PrivateKey { native: key })
+    pub fn deserialize(mut bytes: Vec<u8>) -> Result<PrivateKey, LibSignalException> {
+        let result = NativePrivateKey::deserialize(&bytes).map_err(LibSignalException::from);
+        bytes.zeroize(); // the input is a secret: wipe it on both paths
+        Ok(PrivateKey { inner: result? })
     }
 }
 
@@ -58,20 +58,23 @@ final restored = PrivateKey.deserialize(bytes: bytes);
 Wrap libsignal types in opaque structs:
 
 ```rust
-#[frb(opaque)]
+use libsignal_protocol::PrivateKey as NativePrivateKey;
+
 pub struct PrivateKey {
-    pub(crate) native: libsignal_protocol::PrivateKey,
+    inner: NativePrivateKey,
 }
 
 impl PrivateKey {
-    // Access native type internally
-    pub(crate) fn native(&self) -> &libsignal_protocol::PrivateKey {
-        &self.native
+    // For the other modules of `rust/src/api/`
+    pub(crate) fn native(&self) -> &NativePrivateKey {
+        &self.inner
     }
 }
 ```
 
-FRB manages the lifecycle automatically - no `dispose()` needed in Dart.
+No attribute is needed: codegen makes such a struct opaque by itself
+(`RustAutoOpaqueInner` in the generated Dart). FRB drops the value when Dart
+collects the handle; see Memory Management below for secrets.
 
 ## Transparent Struct Pattern
 
@@ -100,22 +103,29 @@ For operations requiring Dart store callbacks:
 pub async fn process_prekey_bundle_with_callbacks(
     remote_name: String,
     remote_device_id: u32,
-    bundle_bytes: Vec<u8>,
+    local_name: String,
+    local_device_id: u32,
+    bundle: &PreKeyBundle,
     // Store callbacks
-    load_session: impl Fn(String, u32) -> DartFnFuture<Option<Vec<u8>>> + 'static,
-    store_session: impl Fn(String, u32, Vec<u8>) -> DartFnFuture<()> + 'static,
-    get_identity_key_pair: impl Fn() -> DartFnFuture<Vec<u8>> + 'static,
-    get_local_registration_id: impl Fn() -> DartFnFuture<u32> + 'static,
-    save_identity: impl Fn(String, u32, Vec<u8>) -> DartFnFuture<bool> + 'static,
-    is_trusted_identity: impl Fn(String, u32, Vec<u8>, u8) -> DartFnFuture<bool> + 'static,
+    load_session: impl Fn(String, u32) -> DartFnFuture<Option<Vec<u8>>> + Send + Sync + 'static,
+    store_session: impl Fn(String, u32, Vec<u8>) -> DartFnFuture<()> + Send + Sync + 'static,
+    get_identity_key_pair: impl Fn() -> DartFnFuture<Vec<u8>> + Send + Sync + 'static,
+    get_local_registration_id: impl Fn() -> DartFnFuture<u32> + Send + Sync + 'static,
+    save_identity: impl Fn(String, u32, Vec<u8>) -> DartFnFuture<()> + Send + Sync + 'static,
+    get_identity: impl Fn(String, u32) -> DartFnFuture<Option<Vec<u8>>> + Send + Sync + 'static,
 ) -> Result<(), LibSignalException> {
-    // Implementation uses callbacks to access Dart stores
+    // Load, run, write back: see below
 }
 ```
 
+There is no `is_trusted_identity` callback. Trust is enforced with what
+`get_identity` returns: the key goes into libsignal's own store before the call
+(`preseed_identity` in `rust/src/api/mod.rs`), and libsignal refuses a different
+one.
+
 ### Write Ordering and Durability (requirement, not style)
 
-The `.await` on `storage_write` above is load-bearing. When a wrapper delegates
+The `.await` on every write callback is load-bearing. When a wrapper delegates
 state persistence to Dart callbacks, two rules apply:
 
 1. **Await every write callback before returning the operation's result.** A
@@ -173,57 +183,30 @@ result is returned: `markKyberPreKeyUsed` answers `bool` and comes first, so a
 `false` leaves nothing written and no plaintext released — the point at which
 libsignal makes the same check inside its own call.
 
-### Bridging Sync Traits to Async Callbacks
+### Load, Run, Write Back
 
-If the upstream crate has sync trait methods but DartFn is async, use `futures::executor::block_on()`:
+libsignal's operations take stores that implement its own traits. Every entry
+point here runs one in three steps (`message_encrypt_with_callbacks` in
+`rust/src/api/session_cipher.rs` is the one to copy):
 
-```rust
-// In Cargo.toml: futures = "0.3"
+1. **Await the read callbacks**, and hold what is secret in `Zeroizing`. A Dart
+   callback that throws panics the worker thread, and only a `Drop` runs then.
+2. **Run libsignal in a plain function**, on libsignal's in-memory stores filled
+   with what was read, driving its future with `futures::executor::block_on`.
+   Those stores never wait for anything, so it returns at once.
+3. **Await the write callbacks**, in libsignal's own order, and return the result
+   after the last one.
 
-fn sync_trait_method(&self) -> Result<(), Error> {
-    futures::executor::block_on((self.callback)(data));
-    Ok(())
-}
-```
+What to write is what libsignal wrote, not what the message says: the stores in
+`rust/src/recording_stores.rs` record its calls. A redelivered pre-key message,
+for one, consumes no keys.
 
-This works because FRB runs Rust functions on separate threads, not the Dart isolate.
+Do not hand libsignal a store that calls Dart:
 
-### Adapter Pattern for libsignal Traits
-
-Create adapter structs that implement libsignal traits using DartFn callbacks:
-
-```rust
-struct SessionStoreAdapter<L, S>
-where
-    L: Fn(String, u32) -> DartFnFuture<Option<Vec<u8>>> + 'static,
-    S: Fn(String, u32, Vec<u8>) -> DartFnFuture<()> + 'static,
-{
-    load_session: L,
-    store_session: S,
-}
-
-#[async_trait(?Send)]
-impl<L, S> SessionStore for SessionStoreAdapter<L, S>
-where
-    L: Fn(String, u32) -> DartFnFuture<Option<Vec<u8>>> + 'static,
-    S: Fn(String, u32, Vec<u8>) -> DartFnFuture<()> + 'static,
-{
-    async fn load_session(&self, addr: &ProtocolAddress) -> Result<Option<SessionRecord>, SignalProtocolError> {
-        let result = (self.load_session)(addr.name().to_string(), addr.device_id().into()).await;
-        match result {
-            Some(bytes) => Ok(Some(SessionRecord::deserialize(&bytes)?)),
-            None => Ok(None),
-        }
-    }
-
-    async fn store_session(&mut self, addr: &ProtocolAddress, record: &SessionRecord) -> Result<(), SignalProtocolError> {
-        (self.store_session)(addr.name().to_string(), addr.device_id().into(), record.serialize()?).await;
-        Ok(())
-    }
-}
-```
-
-This lets Dart-side store implementations satisfy Rust trait requirements via callbacks.
+- Its traits are `#[async_trait(?Send)]`, so a future that awaits through such a
+  store is not `Send`, and FRB takes only `Send` futures on native targets.
+- `block_on` inside such a store runs inside the `block_on` of step 2, and nested
+  calls panic with `EnterError`.
 
 ## Sync vs Async Functions
 
@@ -232,8 +215,8 @@ This lets Dart-side store implementations satisfy Rust trait requirements via ca
 ```rust
 impl PrivateKey {
     #[flutter_rust_bridge::frb(sync)]  // Mark as sync
-    pub fn serialize(&self) -> Vec<u8> {
-        self.native.serialize().to_vec()
+    pub fn serialize(&self) -> Result<Vec<u8>, LibSignalException> {
+        Ok(self.inner.serialize())
     }
 }
 ```
@@ -242,11 +225,11 @@ impl PrivateKey {
 
 ```rust
 // No #[frb(sync)] - FRB generates Future<T> in Dart
-pub async fn encrypt_with_callbacks(
+pub async fn message_encrypt_with_callbacks(
     plaintext: Vec<u8>,
-    load_session: impl Fn(String, u32) -> DartFnFuture<Option<Vec<u8>>> + 'static,
+    load_session: impl Fn(String, u32) -> DartFnFuture<Option<Vec<u8>>> + Send + Sync + 'static,
     // ...
-) -> Result<Vec<u8>, LibSignalException> {
+) -> Result<EncryptResult, LibSignalException> {
     // async implementation
 }
 ```
@@ -258,10 +241,9 @@ Every fallible bridged function returns `Result<T, LibSignalException>`
 `code` a caller can branch on — never a `String` it would have to match:
 
 ```rust
-pub fn deserialize(bytes: Vec<u8>) -> Result<Self, LibSignalException> {
-    libsignal_protocol::PrivateKey::deserialize(&bytes)
-        .map(|native| PrivateKey { native })
-        .map_err(LibSignalException::from)
+pub fn deserialize(bytes: Vec<u8>) -> Result<PublicKey, LibSignalException> {
+    let key = NativePublicKey::deserialize(&bytes).map_err(LibSignalException::from)?;
+    Ok(PublicKey { inner: key })
 }
 ```
 
@@ -290,50 +272,48 @@ Are Not Failable" above before designing a callback that needs to reject.
 
 **FRB handles cleanup automatically via Rust's ownership system.**
 
-- No manual `dispose()` needed in Dart
-- No finalizers to register
-- No double-free concerns
-- Opaque types are dropped when Dart GC collects them
+- Opaque types are dropped when Dart's GC collects them
+- No finalizers to register, no double-free concerns
+- `dispose()` is never needed for correctness
+
+When the GC runs is not predictable, so dispose of what holds a secret
+(`PrivateKey`, `KyberSecretKey`, key pairs, records) as soon as it is not needed:
 
 ```dart
-// Dart - no cleanup needed!
 final key = PrivateKey.generate();
-final signature = key.sign(message: data);
-// key is automatically cleaned up when no longer referenced
+try {
+  final signature = key.sign(message: data);
+  // ...
+} finally {
+  key.dispose(); // dropped now, not at some later collection
+}
 ```
+
+`SECURITY.md` → *A: Memory Safety* says what this does and does not guarantee.
 
 ## Vec<u8> for Serialization
 
 Use `Vec<u8>` for all serialized data crossing FFI boundary:
 
 ```rust
-// Serialize returns Vec<u8>
-pub fn serialize(&self) -> Vec<u8> {
-    self.native.serialize().to_vec()
+// Serialize returns Vec<u8> (Uint8List in Dart)
+pub fn serialize(&self) -> Result<Vec<u8>, LibSignalException> {
+    // ...
 }
 
-// Deserialize takes Vec<u8> (or List<int> in Dart)
-pub fn deserialize(bytes: Vec<u8>) -> Result<Self, LibSignalException> {
+// Deserialize takes Vec<u8> (List<int> in Dart)
+pub fn deserialize(bytes: Vec<u8>) -> Result<PublicKey, LibSignalException> {
     // ...
 }
 ```
 
 ## UUID Handling
 
-Convert UUIDs to/from strings for Dart compatibility:
+A UUID crosses as a `String`, and Rust parses it:
 
 ```rust
-pub fn uuid_from_string(uuid_str: String) -> Result<Vec<u8>, LibSignalException> {
-    let uuid = uuid::Uuid::parse_str(&uuid_str)
-        .map_err(|e| LibSignalException::invalid_argument(format!("Invalid UUID: {e}")))?;
-    Ok(uuid.as_bytes().to_vec())
-}
-
-pub fn uuid_to_string(uuid_bytes: Vec<u8>) -> Result<String, LibSignalException> {
-    let bytes: [u8; 16] = uuid_bytes.try_into()
-        .map_err(|_| LibSignalException::invalid_argument("UUID must be 16 bytes"))?;
-    Ok(uuid::Uuid::from_bytes(bytes).to_string())
-}
+let distribution_uuid = Uuid::parse_str(&distribution_id)
+    .map_err(|e| LibSignalException::invalid_argument(format!("Invalid UUID: {e}")))?;
 ```
 
 ## Regenerating Bindings
@@ -372,15 +352,16 @@ generates bindings for it, `lib/src/rust/` grows an API nobody designed, and
 bump to every version check downstream. Whether it then compiles depends on the
 helper's types, which means the mistake can ship as an accidental public API
 rather than as a build error.
+
 ## Files to Reference
 
 | Pattern | Reference File |
 |---------|----------------|
 | Opaque types | `rust/src/api/keys.rs` |
-| DartFn callbacks | `rust/src/api/session_builder.rs` |
-| Adapter pattern | `rust/src/api/session_cipher.rs` |
-| UUID handling | `rust/src/api/group_session.rs` |
-| Store callbacks | `rust/src/api/group_session.rs` |
+| Load, run, write back | `rust/src/api/session_cipher.rs` |
+| Recording what libsignal wrote | `rust/src/recording_stores.rs` |
+| UUID handling, group stores | `rust/src/api/group_session.rs` |
+| Errors and their codes | `rust/src/api/error.rs` |
 
 ## Common Issues
 
@@ -392,10 +373,10 @@ rather than as a build error.
 
 ### Callback lifetime issues
 
-Ensure callbacks have `'static` lifetime:
+Ensure callbacks have `Send + Sync + 'static`:
 
 ```rust
-load_session: impl Fn(String, u32) -> DartFnFuture<Option<Vec<u8>>> + 'static,
+load_session: impl Fn(String, u32) -> DartFnFuture<Option<Vec<u8>>> + Send + Sync + 'static,
 ```
 
 ### Type not transferable
@@ -404,7 +385,10 @@ Use `Vec<u8>` for complex types instead of trying to pass libsignal types direct
 
 ### `block_on` panics
 
-`futures::executor::block_on()` requires a non-async context. This works because FRB runs Rust functions on separate threads. Do NOT call storage callbacks from an async Rust context without `block_on`.
+`futures::executor::block_on()` cannot run inside another `block_on` on the same
+thread: the inner call panics with `EnterError`. Await Dart's callbacks in the
+`async fn` itself, and keep `block_on` for libsignal over its in-memory stores
+(see *Load, Run, Write Back*).
 
 ## Web/WASM Considerations
 
