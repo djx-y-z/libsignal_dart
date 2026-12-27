@@ -76,7 +76,9 @@ Optional, per platform: `make setup-android` (cargo-ndk),
 # Every command this project has, with a one-line description each
 make help
 
-# The end-to-end check: this builds the native library if it is missing
+# The end-to-end check. Without the build, the tests load the released library
+# and not the one from your Rust code
+make build
 make test
 ```
 
@@ -106,7 +108,7 @@ Install it first:
 
 - Chocolatey: `choco install make`
 - Scoop: `scoop install make`
-- Or work in Git Bash or WSL, where it is already present
+- Or work in WSL, with `make` installed there (`sudo apt install make`)
 
 Then `make setup` as above.
 
@@ -411,6 +413,7 @@ When modifying Rust API code in `rust/src/api/`:
 ```bash
 # Regenerate Flutter Rust Bridge bindings
 make codegen
+make build   # or the tests refuse the old library, or load the released one
 
 # Test the new bindings
 make test
@@ -527,7 +530,7 @@ The CI automatically measures test coverage and can update a badge in your READM
    - Required permission: **Gists → Read and write**
 4. Add as repository secret: Settings → Secrets and variables → Actions → New repository secret → `GIST_TOKEN`
 5. Add as repository variable: Settings → Secrets and variables → Actions → Variables → New repository variable → `COVERAGE_GIST_ID` (value: the Gist ID from step 2)
-6. Update `README.md`: uncomment the coverage badge line and replace `COVERAGE_GIST_ID` with your actual Gist ID
+6. Update `README.md`: put your Gist ID into the coverage badge line at the top
 
 ### Setting up the GitHub App
 
@@ -727,12 +730,14 @@ are versioned and released separately.
    The commit/tag/push inherit your terminal, so you enter your signing passphrase
    interactively during the command.
 
-2. **Dart package (stage 2)** — after the native build succeeds:
+2. **Dart package (stage 2)** — after the native build and the `Integration Tests`
+   run it starts have succeeded:
    ```bash
    make release ARGS="--version X.Y.Z"
    ```
-   Verifies the stage-1 `libsignal_frb-<crate>` release exists, validates with
-   a publish dry-run (on the clean, pre-bump tree), bumps `pubspec.yaml`,
+   Verifies the stage-1 `libsignal_frb-<crate>` release exists and that the
+   integration tests passed on it, validates with a publish dry-run (on the
+   clean, pre-bump tree), bumps `pubspec.yaml`,
    finalizes the CHANGELOG (`[Unreleased]` → `[X.Y.Z]` + compare links; no empty
    `[Unreleased]` is left behind — the next unreleased change recreates it),
    installs the web module the native build released for the crate version

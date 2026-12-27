@@ -216,9 +216,12 @@ updates:
       # moves off it.
       #
       # A range rather than a blanket ignore, so 0.3.x patches still arrive.
-      # NOT measured: whether an ignore keyed on the dependency name also
-      # withholds 0.4.x patches for `getrandom_04`. Assume it does — bump that
-      # one by hand if it lags; `cargo audit` still covers the security case.
+      # It is keyed on the crate's name, so it withholds 0.4.x patches from
+      # `getrandom_04` too: on 2026-12-21, with 0.4.4 out for two weeks,
+      # Dependabot's run said "All updates for getrandom were ignored". Bump that
+      # one by hand: `cargo update --manifest-path rust/Cargo.toml -p
+      # getrandom@<old 0.4> --precise <new>`, then `make third-party-notices`.
+      # `cargo audit` still covers the security case.
       - dependency-name: "getrandom"
         versions: [">= 0.4.0"]
 

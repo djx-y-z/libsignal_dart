@@ -4,48 +4,90 @@
 
 #### ✨ Highlights
 
-- **libsignal v0.110.0** — rejects non-canonical post-quantum ratchet keys and
-  invalid ratchet state
+- **libsignal v0.110.0** — wipes ML-KEM secrets from memory after use, and
+  checks a saved post-quantum ratchet state in full before using it
 
 #### Changed
 
-- **libsignal v0.110.0 tightens validation in the exposed post-quantum
-  ratchet** —
-  [compare](https://github.com/signalapp/libsignal/compare/v0.109.3...v0.110.0).
-  In SPQR, serialized ratchet state now rejects non-canonical ML-KEM
-  encapsulation keys and states whose coefficients are outside the required
-  ranges. The second encapsulation step now requires a canonical key and expects
-  encapsulation to succeed. The authenticator now writes its HMAC into a
-  fixed-size buffer and returns that buffer. These changes run inside the
-  exposed Double Ratchet; the patches do not show changes to wire bytes or epoch
-  cadence.
+- **libsignal v0.109.3 → v0.110.0** — [compare](https://github.com/signalapp/libsignal/compare/v0.109.3...v0.110.0).
+  What reaches this package is in the crates underneath: `spqr` 1.7.1, the
+  post-quantum ratchet inside the Double Ratchet, and `libcrux`, its ML-KEM; see
+  Security and Fixed below. Messages, keys and saved sessions keep the same
+  bytes, and an intact session saved by any earlier release loads as before.
 
-  The new account and key services, provisioning, and backup support land in
-  `rust/net`, `rust/provisioning`, `rust/message-backup`, the upstream bridge,
-  or language bindings, which this package does not build or expose. The
-  call-link credential change lands in `rust/zkgroup`, which is also not built
-  by this package.
-
-  Among the crates this package builds, the range changes exactly
-  `rust/core/Cargo.toml`, `rust/core/src/lib.rs`, `rust/core/src/uri.rs`,
-  `rust/core/src/version.rs`, and `rust/crypto/src/hpke/provider.rs`.
-  `rust/core/src/uri.rs` adds `parse_profile_url`, which rejects non-ASCII input
-  and paths containing decoded parent segments before parsing an HTTP URI;
-  `rust/core/src/lib.rs` exports the module. This new upstream API is not
-  exposed by the Dart bindings. The HPKE provider changes its implementation to
-  the updated HPKE traits, including fallible OS-seeded ChaCha RNG setup. The
-  generated Dart bindings did not change.
+  Most of the range is in crates this package does not build — networking and
+  typed service APIs (`rust/net`), provisioning, backups and zkgroup — and in
+  the Java, Node and Swift bindings. In the crates it does build, `rust/core`
+  gains `parse_profile_url`, which the Dart API does not expose, and the HPKE
+  provider in `rust/crypto`, which this package does not use, follows its
+  dependency's new traits. The generated Dart bindings did not change.
 
   Third-party crates move with it: `bindgen` 0.73.2, `crabgrind` 0.4.0,
   `hpke-rs` 0.8.3, `hpke-rs-crypto` 0.8.1, `itertools` 0.15.0, `libcrux-hacl-rs`
   0.0.8, `libcrux-hmac` 0.0.11, `libcrux-intrinsics` 0.0.11, `libcrux-macros`
   0.0.5, `libcrux-ml-kem` 0.0.13, `libcrux-platform` 0.0.5, `libcrux-secrets`
   0.0.9, `libcrux-sha2` 0.0.11, `libcrux-sha3` 0.0.13, `libcrux-traits` 0.0.11
-  and `shlex` 2.0.1. A second version joins the graph beside one that stays:
-  `hax-lib` 0.4.2 beside 0.3.7 and 0.5.0, `hax-lib-macros` 0.4.2 beside 0.3.7
-  and 0.5.0 and `hax-lib-macros-types` 0.4.2 beside 0.3.7 and 0.5.0. New to the
-  graph: `http` 1.6.0 and `percent-encoding` 2.3.2. `spqr` moves from 1.7.0
-  (`3a69df8`) to 1.7.1 (`9b848eb`).
+  and `shlex` 2.0.1. `hax-lib` and its two macro crates join at 0.4.2, beside
+  the versions that stay. New to the graph, for `parse_profile_url`: `http`
+  1.6.0 and `percent-encoding` 2.3.2. `spqr` moves from 1.7.0 (`3a69df8`) to
+  1.7.1 (`9b848eb`).
+- **Other third-party crates move by minor and patch releases**
+  (`rust/Cargo.lock`, `THIRD_PARTY_NOTICES.txt`) — Dependabot's bumps (#199) and
+  `getrandom` 0.4.4. `tokio` 1.55.0, the runtime behind flutter_rust_bridge's
+  asynchronous calls, and `indexmap` 2.15.0 reach every library, and `gimli`
+  0.34.1, which reads symbols for backtraces, every native one but Windows.
+  `getrandom` 0.4.4 asks macOS for random bytes through
+  `CCRandomGenerateBytes`, as it did on iOS; the keys this package generates
+  come from `getrandom` 0.3.4, which does not move. `hax-lib` 0.5.1 carries
+  annotations for a verifier, `autocfg` 1.5.2 and `toml_edit` 0.25.22 run at
+  compile time only, and `rustc-hash` 2.1.5 is in no build.
+
+#### Security
+
+- **ML-KEM secrets are wiped from memory after use** — `libcrux-ml-kem` 0.0.13
+  overwrites its own copy of a Kyber or ML-KEM private key when it is done with
+  it, and the intermediate values of key generation, encapsulation and
+  decapsulation. The `libcrux` HMAC, SHA-2 and SHA-3 code wipes its padded keys
+  and hash states too. Before, those copies stayed in memory until something
+  overwrote them. The key that a `KyberSecretKey` or a pre-key record holds is
+  libsignal's copy, and is still freed without being wiped.
+
+#### Fixed
+
+- **A saved post-quantum ratchet state with out-of-range values is refused** — a
+  session saved in the middle of an ML-KEM exchange holds the half-finished
+  encapsulation and the peer's key. `spqr` 1.7.1 checks the range of every
+  coefficient of both when it loads them; 1.7.0 checked a quarter of the first
+  and none of the second, and computed a wrong ciphertext from such a value. On
+  such a session `encrypt` now throws `LibSignalException` with `invalidState`,
+  and `decrypt` with `invalidMessage`. Only damaged storage can hold one:
+  libsignal never writes such values, and a malformed key arriving from a peer
+  was refused before.
+- **On x86_64, ML-KEM uses AVX2 only where the operating system enables it** —
+  `libcrux` asked only the processor, so where a system leaves the AVX registers
+  off, the first ML-KEM operation ended the app with an illegal instruction.
+
+#### Documentation
+
+- **The README names the glibc the Linux libraries need** — 2.34. A system with
+  an older one refuses to load the library.
+
+### For Contributors
+
+#### Changed
+
+- **copier template adopted: v4.29.0 → v4.30.1** — `make release-frb` lists the
+  direct dependencies and the C code that moved since the last crate release,
+  and warns when the newest Rust has not been through `Tests`. The native build
+  refuses a Linux library that needs a newer glibc than the README names
+  (`linux_min_glibc`, 2.34). That build and the upload to pub.dev no longer
+  touch the Actions cache. Jobs of a release that never got a runner run again,
+  five times at most. `make setup-repo-protections` turns on Dependabot alerts.
+  The integration job on API 24 installs the app with `--no-streaming`: adb's
+  streamed install hung in one such job of six.
+- **The example app builds with Xcode 27** — its targets are iOS 15.0 and macOS
+  12.0, the oldest Xcode 27 accepts. The library's own, 13.0 and 10.15, do not
+  change.
 
 ## [9.1.0] - 2026-12-16
 

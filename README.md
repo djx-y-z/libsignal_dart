@@ -17,6 +17,9 @@ Dart bindings for [libsignal](https://github.com/signalapp/libsignal), providing
 | **Support** | SDK 24+ | 13.0+ | 10.15+ | arm64, x64 | x64     | WASM |
 | **Arch**    | arm64, armv7, x64 | arm64, x64 (sim) | arm64, x64 | arm64, x64 | x64 | wasm32 |
 
+Linux needs glibc 2.34 or later: Ubuntu 22.04, Debian 12 and RHEL 9 have it, Ubuntu 20.04 and
+Debian 11 do not.
+
 ## Features
 
 - **Flutter & CLI Support**: Works with Flutter apps and standalone Dart CLI applications
