@@ -44,10 +44,6 @@ async-trait = "0.1"
 # Async runtime for sync wrappers
 futures = "0.3"
 
-# Sync primitives (not used on WASM)
-once_cell = "1.19"
-parking_lot = "0.12"
-
 # WASM support - getrandom needs explicit features for browser randomness
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 # Two live at once, and each needs its browser backend turned on by name or
