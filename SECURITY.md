@@ -483,22 +483,29 @@ web's WASM module is not downloaded: it ships inside the package (see below).
 
 The checksum and attestation guarantees above cover the **download**. The file
 that is actually `dlopen`ed is a *copy* the Dart SDK or flutter_tools placed
-somewhere for the running toolchain, and `LibSignal.init()` finds it by probing
-a fixed list of paths (`nativeAssetSearchPaths`): `.dart_tool/lib/`, then
-`../lib/` relative to the executable, then `build/native_assets/<os>/`. Those
-copies are **not** hashed or otherwise re-verified at load time, and two of the
-three are relative to the current working directory. `dlopen` also runs a
-library's initializers before any check could inspect it, so a check performed
-after opening would be too late in any case.
+somewhere for the running toolchain, and `LibSignal.init()` searches for it.
+Where it looks, in this order, depends on how the program was built:
+
+| Program | Places |
+|---|---|
+| Run from its project: `dart run`, `dart test`, `flutter test`, a Flutter app in debug or profile mode | `.dart_tool/lib/`, `../lib/` relative to the executable, `build/native_assets/<os>/`, `rust/target/release/`, then the system's search by name |
+| Shipped: built with `dart build`, or a Flutter app in release mode | `../lib/` relative to the executable, then the system's search by name, which finds the copy in a Flutter app's bundle |
+
+Those copies are **not** hashed or otherwise re-verified at load time. `dlopen`
+also runs a library's initializers before any check could inspect it, so a check
+performed after opening would be too late in any case.
 
 Practical consequences:
 
-- Anyone who can write `.dart_tool/lib/` or `build/native_assets/<os>/` in a
-  directory a Dart/Flutter process is launched from can supply the native code
-  that process runs. In a development checkout this is the same trust boundary
-  as the source tree itself; for a **compiled application shipped to users** it
-  is not, which is why the executable-relative location is probed *before* the
-  working-directory one.
+- In the first row every place but `../lib/` is relative to the current working
+  directory, so anyone who can write to the project can supply the native code it
+  runs. That is the same trust boundary as the source tree itself. A **shipped
+  program** can be started from any directory, a download folder or a shared one
+  included, so it looks at none of them. Up to package 9.1.0 it did, and ran
+  whatever library it found there first: upgrade, or pass `libraryPath` as below.
+- The step that asks the system comes from flutter_rust_bridge's loader, which
+  first tries the directory named by the environment variable
+  `FRB_DART_LOAD_EXTERNAL_LIBRARY_NATIVE_LIB_DIR`, in a shipped program too.
 - A stale but loadable build in one of those directories is not detected.
   FRB's content-hash check covers only the *names* of the bridged functions —
   not their argument, return or error types, and not the libsignal version —

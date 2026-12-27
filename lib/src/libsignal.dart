@@ -37,7 +37,12 @@ const _nativeAssetId = 'package:libsignal/libsignal';
 /// 2. **Build hook locations**, in order: `.dart_tool/lib/`
 ///    (`dart run`/`dart test`), `../lib/` next to the executable (AOT
 ///    bundle), `build/native_assets/<os>/` (`flutter test`)
-/// 3. **FRB default**: flutter_rust_bridge's default loader
+/// 3. **FRB default**: flutter_rust_bridge's default loader, which looks in
+///    `rust/target/release/` and then asks the system for the library by name
+///
+/// A program built with `dart build`, or a Flutter app in release mode, looks
+/// only where its own library can be: next to the executable, then by name. It
+/// skips every location under the directory it was started from.
 ///
 /// ### For Web
 ///
@@ -109,6 +114,8 @@ class LibSignal {
   /// 1. Custom path (if provided via [libraryPath] parameter)
   /// 2. Build hook locations (see `nativeAssetSearchPaths`)
   /// 3. FRB default (flutter_rust_bridge's default loader)
+  ///
+  /// None of them is under the working directory in a shipped program.
   static Future<ExternalLibrary> _loadLibrary(String? customPath) async {
     // coverage:ignore-start
     // On web, the WASM module this package ships as a Flutter asset; see
@@ -135,9 +142,17 @@ class LibSignal {
     }
 
     // coverage:ignore-start
-    // 3. Fall back to FRB's default loading
+    // 3. Fall back to FRB's default loading. Its `ioDirectory` is a build
+    // directory under the working directory, tried before the library's name,
+    // so a shipped program goes without it: see nativeAssetSearchPaths.
+    const config = RustLib.kDefaultExternalLibraryLoaderConfig;
     return await loadExternalLibrary(
-      RustLib.kDefaultExternalLibraryLoaderConfig,
+      ExternalLibraryLoaderConfig(
+        stem: config.stem,
+        ioDirectory: platform.kIsShipped ? null : config.ioDirectory,
+        webPrefix: config.webPrefix,
+        wasmBindgenName: config.wasmBindgenName,
+      ),
     );
     // coverage:ignore-end
   }

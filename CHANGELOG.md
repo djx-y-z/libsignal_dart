@@ -4,6 +4,8 @@
 
 #### ✨ Highlights
 
+- **A shipped program loads only its own library** — started in a directory with a
+  planted copy, a compiled program or a Flutter desktop app ran that one
 - **libsignal v0.110.0** — wipes ML-KEM secrets from memory after use, and
   checks a saved post-quantum ratchet state in full before using it
 
@@ -44,6 +46,18 @@
 
 #### Security
 
+- **A shipped program no longer looks for its library in the directory it was
+  started from** — a program built with `dart build cli` and a Flutter desktop
+  app in release mode searched `.dart_tool/lib/`, `build/native_assets/<os>/` and
+  `rust/target/release/` under the working directory, `.dart_tool/lib/` before
+  the copy they ship with. Started in a directory somebody else can write to,
+  such as an unpacked archive or a shared folder, they ran the library planted
+  there. Versions 2.0.0 to 9.1.0 are affected on Linux, Windows and macOS, though
+  the older ones searched fewer of these places; a sandboxed macOS app cannot read
+  them. Such a program now looks beside its executable and then asks the system
+  for the library by name. `dart run`, `dart test`, `flutter test` and debug and
+  profile builds search as before. In an older version,
+  `LibSignal.init(libraryPath: …)` with an absolute path skips the search.
 - **ML-KEM secrets are wiped from memory after use** — `libcrux-ml-kem` 0.0.13
   overwrites its own copy of a Kyber or ML-KEM private key when it is done with
   it, and the intermediate values of key generation, encapsulation and

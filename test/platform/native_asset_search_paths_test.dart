@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:libsignal/src/platform/platform_io.dart';
@@ -56,10 +57,49 @@ void main() {
         'build/native_assets/${hostAssetDir()}/libx.so',
         reason:
             'This entry is relative to the working directory, so it must stay '
-            'behind the AOT bundle: a compiled application launched from an '
-            'arbitrary directory has to load the library it shipped with, not '
-            'one that happens to sit in that directory.',
+            'behind the AOT bundle.',
       );
+    });
+
+    test('a shipped program looks only next to its executable', () async {
+      final paths = nativeAssetSearchPaths(_library, shipped: true);
+
+      expect(
+        paths.single,
+        endsWith('/../lib/$_library'),
+        reason:
+            'A compiled application can be started from any directory. One '
+            'that looked there would run the code of whoever can write to it, '
+            'instead of the library it shipped with.',
+      );
+      expect(
+        File(paths.single).isAbsolute,
+        isTrue,
+        reason: 'A relative path is one under the working directory.',
+      );
+
+      // And a shipped program is recognized as one: the flag is a constant of
+      // the compiler, so it takes a program compiled with it to see that the
+      // search follows it. The bare VM (`--disable-dart-dev`) runs no hooks.
+      final script = File.fromUri(
+        Directory.current.uri.resolve(
+          'test/platform/shipped_search_paths.dart',
+        ),
+      );
+      for (final shipped in [true, false]) {
+        final run = await Process.run(Platform.resolvedExecutable, [
+          '--disable-dart-dev',
+          if (shipped) '-Ddart.vm.product=true',
+          script.path,
+          _library,
+        ]);
+        expect(run.exitCode, 0, reason: '${run.stderr}');
+        expect(
+          const LineSplitter().convert(run.stdout as String),
+          hasLength(shipped ? 1 : 3),
+          reason: 'with dart.vm.product ${shipped ? 'set' : 'unset'}',
+        );
+      }
     });
   });
 }
