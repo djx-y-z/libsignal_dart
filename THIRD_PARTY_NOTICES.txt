@@ -100,7 +100,7 @@ block-buffer 0.10.4
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T19], LICENSE-MIT [T72]
 
-block-buffer 0.12.2
+block-buffer 0.12.3
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T19], LICENSE-MIT [T75]
 
@@ -132,7 +132,7 @@ cbc 0.2.1
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T19], LICENSE-MIT [T73]
 
-cc 1.14.0
+cc 1.16.0
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T17], LICENSE-MIT [T35]
 
@@ -148,7 +148,7 @@ chacha20 0.10.2
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T19], LICENSE-MIT [T85]
 
-cipher 0.5.2
+cipher 0.5.3
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T19], LICENSE-MIT [T60]
 
@@ -495,7 +495,7 @@ lazy_static 1.5.1
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T17], LICENSE-MIT [T120]
 
-libc 0.2.191
+libc 0.2.192
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T97]
 
@@ -677,10 +677,6 @@ ppv-lite86 0.2.21
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T15], LICENSE-MIT [T83]
 
-prettyplease 0.2.37
-  License: MIT OR Apache-2.0
-  Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T120]
-
 prettyplease 0.3.0
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T120]
@@ -787,7 +783,7 @@ rustc_version 0.4.1
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T17], LICENSE-MIT [T50]
 
-rustix 1.1.6
+rustix 1.1.7
   License: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
   Texts:   LICENSE-APACHE [T17], LICENSE-Apache-2.0_WITH_LLVM-exception [T7], LICENSE-MIT [T120]
 
@@ -839,7 +835,7 @@ slab 0.4.12
   License: MIT
   Texts:   LICENSE [T80]
 
-smallvec 1.16.6
+smallvec 1.16.7
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T17], LICENSE-MIT [T70]
 
@@ -867,11 +863,11 @@ tempfile 3.27.0
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T17], LICENSE-MIT [T41]
 
-thiserror-impl 2.0.21
+thiserror-impl 2.0.24
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T120]
 
-thiserror 2.0.21
+thiserror 2.0.24
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T11], LICENSE-MIT [T120]
 
@@ -907,7 +903,12 @@ universal-hash 0.6.1
   License: MIT OR Apache-2.0
   Texts:   LICENSE-APACHE [T19], LICENSE-MIT [T84]
 
-uuid 1.29.3
+uuid-rng-internal 1.30.0
+  License: Apache-2.0 OR MIT
+  Notice:  ships no licence file of its own; canonical Apache-2.0 text [C1]
+  Source:  https://github.com/uuid-rs/uuid
+
+uuid 1.30.0
   License: Apache-2.0 OR MIT
   Texts:   LICENSE-APACHE [T17], LICENSE-MIT [T38]
 
@@ -2058,7 +2059,7 @@ Apache License
 
 Crates:
   linux-raw-sys@0.12.1
-  rustix@1.1.6
+  rustix@1.1.7
   wasip2@1.0.4+wasi-0.2.12
   wit-bindgen@0.57.1
 
@@ -2906,18 +2907,17 @@ Apache License
    limitations under the License.
 
 ------------------------------------------------------------------------------
-[T11] referenced by 23 crate(s)
+[T11] referenced by 22 crate(s)
 ------------------------------------------------------------------------------
 
 Crates:
   anyhow@1.0.105
   async-trait@0.1.92
   itoa@1.0.19
-  libc@0.2.191
+  libc@0.2.192
   num_enum@0.7.6
   num_enum_derive@0.7.6
   pastey@0.2.3
-  prettyplease@0.2.37
   prettyplease@0.3.0
   proc-macro2@1.0.107
   quote@1.0.47
@@ -2930,8 +2930,8 @@ Crates:
   serde_json@1.0.157
   syn@2.0.119
   syn@3.0.10
-  thiserror-impl@2.0.21
-  thiserror@2.0.21
+  thiserror-impl@2.0.24
+  thiserror@2.0.24
   unicode-ident@1.0.27
 
 Apache License
@@ -4177,7 +4177,7 @@ Crates:
   backtrace@0.3.77
   bitflags@2.13.2
   bumpalo@3.20.4
-  cc@1.14.0
+  cc@1.16.0
   cexpr@0.6.0
   cfg-if@1.0.5
   crossbeam-deque@0.8.8
@@ -4228,12 +4228,12 @@ Crates:
   regex@1.13.2
   rustc-demangle@0.1.28
   rustc_version@0.4.1
-  rustix@1.1.6
+  rustix@1.1.7
   scopeguard@1.2.0
-  smallvec@1.16.6
+  smallvec@1.16.7
   tempfile@3.27.0
   threadpool@1.8.1
-  uuid@1.29.3
+  uuid@1.30.0
   version_check@0.9.5
   wasip2@1.0.4+wasi-0.2.12
   wasm-bindgen-futures@0.4.79
@@ -4664,11 +4664,11 @@ Crates:
   aes-gcm-siv@0.12.1
   aes@0.9.4
   block-buffer@0.10.4
-  block-buffer@0.12.2
+  block-buffer@0.12.3
   block-padding@0.4.2
   cbc@0.2.1
   chacha20@0.10.2
-  cipher@0.5.2
+  cipher@0.5.3
   const-oid@0.10.3
   cpubits@0.1.1
   cpufeatures@0.3.2
@@ -6790,7 +6790,7 @@ DEALINGS IN THE SOFTWARE.
 
 Crates:
   backtrace@0.3.77
-  cc@1.14.0
+  cc@1.16.0
   cfg-if@1.0.5
   find-msvc-tools@0.1.18
   js-sys@0.3.106
@@ -6909,7 +6909,7 @@ DEALINGS IN THE SOFTWARE.
 ------------------------------------------------------------------------------
 
 Crates:
-  uuid@1.29.3
+  uuid@1.30.0
 
 Copyright (c) 2014 The Rust Project Developers
 Copyright (c) 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon
@@ -7641,7 +7641,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ------------------------------------------------------------------------------
 
 Crates:
-  cipher@0.5.2
+  cipher@0.5.3
 
 Copyright (c) 2016-2025 RustCrypto Developers
 
@@ -7978,7 +7978,7 @@ DEALINGS IN THE SOFTWARE.
 ------------------------------------------------------------------------------
 
 Crates:
-  smallvec@1.16.6
+  smallvec@1.16.7
 
 Copyright (c) 2018 The Servo Project Developers
 
@@ -8149,7 +8149,7 @@ DEALINGS IN THE SOFTWARE.
 ------------------------------------------------------------------------------
 
 Crates:
-  block-buffer@0.12.2
+  block-buffer@0.12.3
   block-padding@0.4.2
 
 Copyright (c) 2018-2025 The RustCrypto Project Developers
@@ -8863,7 +8863,7 @@ SOFTWARE.
 ------------------------------------------------------------------------------
 
 Crates:
-  libc@0.2.191
+  libc@0.2.192
 
 Copyright (c) The Rust Project Developers
 
@@ -10139,7 +10139,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[T120] referenced by 38 crate(s)
+[T120] referenced by 37 crate(s)
 ------------------------------------------------------------------------------
 
 Crates:
@@ -10160,13 +10160,12 @@ Crates:
   pastey@0.2.3
   pin-project-lite@0.2.19
   portable-atomic@1.15.0
-  prettyplease@0.2.37
   prettyplease@0.3.0
   proc-macro-crate@3.5.0
   proc-macro2@1.0.107
   quote@1.0.47
   rustc-hash@2.1.5
-  rustix@1.1.6
+  rustix@1.1.7
   rustversion@1.0.23
   semver@1.0.28
   serde@1.0.230
@@ -10175,8 +10174,8 @@ Crates:
   serde_json@1.0.157
   syn@2.0.119
   syn@3.0.10
-  thiserror-impl@2.0.21
-  thiserror@2.0.21
+  thiserror-impl@2.0.24
+  thiserror@2.0.24
   unicode-ident@1.0.27
   wasip2@1.0.4+wasi-0.2.12
   wit-bindgen@0.57.1
@@ -10727,7 +10726,7 @@ each one declares is supplied here, so the inventory delivers the licence and no
 merely its name.
 
 ------------------------------------------------------------------------------
-[C1] supplied for 17 crate(s) — Apache-2.0
+[C1] supplied for 18 crate(s) — Apache-2.0
 ------------------------------------------------------------------------------
 
 Crates:
@@ -10748,6 +10747,7 @@ Crates:
   libcrux-traits@0.0.11
   r-efi@5.3.0
   r-efi@7.2.0
+  uuid-rng-internal@1.30.0
 
 Apache License
                         Version 2.0, January 2004
