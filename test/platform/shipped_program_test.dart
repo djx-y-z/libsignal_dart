@@ -132,18 +132,20 @@ dependencies:
     expect(await start(executable), 'LOADED');
   });
 
-  test(
-    'finds the library beside or below it, as in a Flutter app',
-    () async {
-      final name = executable.uri.pathSegments.last;
-      final program = Platform.isWindows
-          ? layOut('flutter_app', name, library)
-          : layOut('flutter_app', name, 'lib/$library');
+  test('finds the library where a Flutter app bundles it', () async {
+    final name = executable.uri.pathSegments.last;
+    final program = switch (Platform.operatingSystem) {
+      'windows' => layOut('flutter_app', name, library),
+      'linux' => layOut('flutter_app', name, 'lib/$library'),
+      _ => layOut(
+        'app.app/Contents',
+        'MacOS/$name',
+        'Frameworks/$_stem.framework/$_stem',
+      ),
+    };
 
-      expect(await start(program), 'LOADED');
-    },
-    testOn: 'linux || windows',
-  );
+    expect(await start(program), 'LOADED');
+  });
 
   test('without its library, runs none from the working directory', () async {
     final program = layOut(

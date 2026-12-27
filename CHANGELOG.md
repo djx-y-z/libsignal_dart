@@ -55,12 +55,13 @@
   and Windows after the program's own directory. Started in a directory somebody
   else can write to, such as an unpacked archive or a shared folder, they ran the
   library planted there. Versions 2.0.0 to 9.1.0 are affected on Linux, Windows and
-  macOS, though the older ones searched fewer of these places; a macOS app in the
-  App Sandbox or with the hardened runtime refuses such a library. Such a program
-  now takes the library from its own bundle, and only on Linux then asks the
-  system, which does not look in the working directory. `dart run`, `dart test`,
-  `flutter test` and debug and profile builds search as before. In an older
-  version, `LibSignal.init(libraryPath: …)` with an absolute path skips the search.
+  macOS, though the older ones searched fewer of these places. A macOS app in the
+  App Sandbox refuses such a library, and so does one with the hardened runtime,
+  unless it turns library validation off. Such a program now takes the library from
+  its own bundle, and only on Linux then asks the system, which does not look in
+  the working directory. `dart run`, `dart test`, `flutter test` and debug and
+  profile builds search as before. In an older version,
+  `LibSignal.init(libraryPath: …)` with an absolute path skips the search.
 - **ML-KEM secrets are wiped from memory after use** — `libcrux-ml-kem` 0.0.13
   overwrites its own copy of a Kyber or ML-KEM private key when it is done with
   it, and the intermediate values of key generation, encapsulation and

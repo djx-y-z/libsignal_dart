@@ -84,12 +84,13 @@ void main() {
         reason: 'A relative path is one under the working directory.',
       );
 
-      // What it opens after those: a place, wherever the system would look for
-      // a bare name in the working directory too.
+      // What it opens after those: a place in its bundle, wherever the system
+      // would look for a bare name in the working directory too.
       expect(shippedLibraryPath('x'), isNull);
       final then = shippedLibraryPath('x', shipped: true);
       if (Platform.isMacOS) {
-        expect(then, '@rpath/x.framework/x');
+        final contents = File(executableDir).parent.path;
+        expect(then, '$contents/Frameworks/x.framework/x');
       } else if (Platform.isWindows) {
         expect(then, '$executableDir/x.dll');
       } else {

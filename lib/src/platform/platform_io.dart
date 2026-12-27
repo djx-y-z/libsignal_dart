@@ -109,8 +109,9 @@ List<String> nativeAssetSearchPaths(
 /// macOS before the app's own bundle, unless the program has the hardened
 /// runtime, and Windows after it. So there a shipped program names a place:
 ///
-/// - macOS: the framework a Flutter app bundles, through the run paths the app
-///   was linked with. The system looks for an `@rpath` nowhere else.
+/// - macOS: the framework in the bundle of a Flutter app. By its path and not
+///   by an `@rpath`, because the run paths of Flutter's engine name
+///   `/usr/local/lib` before the bundle.
 /// - Windows: the executable's directory. It has been searched by now, and the
 ///   error says where the library belongs.
 ///
@@ -120,11 +121,12 @@ List<String> nativeAssetSearchPaths(
 /// [stem] is the crate's name, without a platform's prefix or extension.
 String? shippedLibraryPath(String stem, {bool shipped = kIsShipped}) {
   if (!shipped) return null;
-  if (Platform.isMacOS) return '@rpath/$stem.framework/$stem';
-  // coverage:ignore-start
-  if (Platform.isWindows) {
-    return '${File(Platform.resolvedExecutable).parent.path}/$stem.dll';
+  final executableDir = File(Platform.resolvedExecutable).parent;
+  if (Platform.isMacOS) {
+    return '${executableDir.parent.path}/Frameworks/$stem.framework/$stem';
   }
+  // coverage:ignore-start
+  if (Platform.isWindows) return '${executableDir.path}/$stem.dll';
   return null;
   // coverage:ignore-end
 }
