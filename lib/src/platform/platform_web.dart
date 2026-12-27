@@ -38,6 +38,9 @@ int getIsolateId() => 0;
 /// Native assets are not available on web.
 ExternalLibrary? tryLoadNativeAsset(String assetId) => null;
 
+/// No library to name on web.
+String? shippedLibraryPath(String stem) => null;
+
 /// Loading from path is not supported on web.
 /// Throws [UnsupportedError].
 ExternalLibrary openLibraryFromPath(String path) {

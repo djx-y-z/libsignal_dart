@@ -66,11 +66,17 @@ List<String> nativeAssetSearchPaths(
     if (!shipped) '.dart_tool/lib/$libraryName',
   ];
 
-  // 2. `dart build cli` (AOT): the library is bundled in lib/ next to the
-  //    executable. A Flutter app keeps it elsewhere in its bundle, where the
-  //    system's loader finds it by name: that is the FRB loader's part.
+  // 2. The program's own bundle. `dart build cli` (AOT) puts the executable in
+  //    bin/ and the library in lib/ next to it. A Flutter app keeps it beside
+  //    the executable on Windows and in lib/ there on Linux; those go first,
+  //    because `../lib/` is outside such an app's directory. On macOS it is a
+  //    framework: see [shippedLibraryPath].
   try {
     final executableDir = File(Platform.resolvedExecutable).parent.path;
+    if (shipped && Platform.isWindows) paths.add('$executableDir/$libraryName');
+    if (shipped && Platform.isLinux) {
+      paths.add('$executableDir/lib/$libraryName');
+    }
     paths.add('$executableDir/../lib/$libraryName');
   } catch (_) {
     // An embedder without a resolvable executable path must not take the
@@ -93,6 +99,34 @@ List<String> nativeAssetSearchPaths(
   }
 
   return paths;
+}
+
+/// What a [shipped] program opens once none of [nativeAssetSearchPaths] has
+/// held the library, or null where flutter_rust_bridge's loader is to ask the
+/// system for it by name.
+///
+/// macOS and Windows look for a bare name in the working directory as well:
+/// macOS before the app's own bundle, unless the program has the hardened
+/// runtime, and Windows after it. So there a shipped program names a place:
+///
+/// - macOS: the framework a Flutter app bundles, through the run paths the app
+///   was linked with. The system looks for an `@rpath` nowhere else.
+/// - Windows: the executable's directory. It has been searched by now, and the
+///   error says where the library belongs.
+///
+/// Linux and Android do not look for a name in the working directory, and iOS
+/// runs no code that the app was not signed with.
+///
+/// [stem] is the crate's name, without a platform's prefix or extension.
+String? shippedLibraryPath(String stem, {bool shipped = kIsShipped}) {
+  if (!shipped) return null;
+  if (Platform.isMacOS) return '@rpath/$stem.framework/$stem';
+  // coverage:ignore-start
+  if (Platform.isWindows) {
+    return '${File(Platform.resolvedExecutable).parent.path}/$stem.dll';
+  }
+  return null;
+  // coverage:ignore-end
 }
 
 /// Load library from a file path.

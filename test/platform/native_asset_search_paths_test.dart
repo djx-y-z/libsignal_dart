@@ -61,22 +61,40 @@ void main() {
       );
     });
 
-    test('a shipped program looks only next to its executable', () async {
+    test('a shipped program looks only in its own bundle', () async {
       final paths = nativeAssetSearchPaths(_library, shipped: true);
+      final executableDir = File(Platform.resolvedExecutable).parent.path;
 
       expect(
-        paths.single,
-        endsWith('/../lib/$_library'),
+        paths,
+        [
+          if (Platform.isWindows) '$executableDir/$_library',
+          if (Platform.isLinux) '$executableDir/lib/$_library',
+          '$executableDir/../lib/$_library',
+        ],
         reason:
             'A compiled application can be started from any directory. One '
             'that looked there would run the code of whoever can write to it, '
-            'instead of the library it shipped with.',
+            'instead of the library it shipped with. `../lib/` is outside the '
+            'directory of a Flutter app, so the places of one go first.',
       );
       expect(
-        File(paths.single).isAbsolute,
+        paths.every((path) => File(path).isAbsolute),
         isTrue,
         reason: 'A relative path is one under the working directory.',
       );
+
+      // What it opens after those: a place, wherever the system would look for
+      // a bare name in the working directory too.
+      expect(shippedLibraryPath('x'), isNull);
+      final then = shippedLibraryPath('x', shipped: true);
+      if (Platform.isMacOS) {
+        expect(then, '@rpath/x.framework/x');
+      } else if (Platform.isWindows) {
+        expect(then, '$executableDir/x.dll');
+      } else {
+        expect(then, isNull);
+      }
 
       // And a shipped program is recognized as one: the flag is a constant of
       // the compiler, so it takes a program compiled with it to see that the
@@ -94,9 +112,13 @@ void main() {
           _library,
         ]);
         expect(run.exitCode, 0, reason: '${run.stderr}');
+        final last = shippedLibraryPath('x', shipped: shipped);
         expect(
           const LineSplitter().convert(run.stdout as String),
-          hasLength(shipped ? 1 : 3),
+          [
+            ...nativeAssetSearchPaths(_library, shipped: shipped),
+            'then ${last ?? 'the default loader'}',
+          ],
           reason: 'with dart.vm.product ${shipped ? 'set' : 'unset'}',
         );
       }

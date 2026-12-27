@@ -471,7 +471,8 @@ Where it looks, in this order, depends on how the program was built:
 | Program | Places |
 |---|---|
 | Run from its project: `dart run`, `dart test`, `flutter test`, a Flutter app in debug or profile mode | `.dart_tool/lib/`, `../lib/` relative to the executable, `build/native_assets/<os>/`, `rust/target/release/`, then the system's search by name |
-| Shipped: built with `dart build`, or a Flutter app in release mode | `../lib/` relative to the executable, then the system's search by name, which finds the copy in a Flutter app's bundle |
+| Shipped for a desktop: built with `dart build`, or a Flutter app in release mode | its own bundle: the executable's directory (Windows) or `lib/` in it (Linux), `../lib/` relative to the executable, and the app's `Frameworks/` (macOS). On Linux, the system's search by name comes last |
+| An Android or iOS app in release mode | `../lib/` relative to the executable, then the system's search by name, which finds the copy in the app |
 
 Those copies are **not** hashed or otherwise re-verified at load time. `dlopen`
 also runs a library's initializers before any check could inspect it, so a check
@@ -483,11 +484,14 @@ Practical consequences:
   directory, so anyone who can write to the project can supply the native code it
   runs. That is the same trust boundary as the source tree itself. A **shipped
   program** can be started from any directory, a download folder or a shared one
-  included, so it looks at none of them. Up to package 9.1.0 it did, and ran
-  whatever library it found there first: upgrade, or pass `libraryPath` as below.
+  included, so it looks at none of them. Nor does it ask macOS or Windows for the
+  library by a bare name, because both look for one in the working directory as
+  well. Up to package 9.1.0 it did all of this, and could run a library planted
+  there: upgrade, or pass `libraryPath` as below.
 - The step that asks the system comes from flutter_rust_bridge's loader, which
   first tries the directory named by the environment variable
-  `FRB_DART_LOAD_EXTERNAL_LIBRARY_NATIVE_LIB_DIR`, in a shipped program too.
+  `FRB_DART_LOAD_EXTERNAL_LIBRARY_NATIVE_LIB_DIR`, in a shipped program on Linux
+  too.
 - A stale but loadable build in one of those directories is not detected.
   FRB's content-hash check covers only the *names* of the bridged functions —
   not their argument, return or error types, and not the libsignal version —
