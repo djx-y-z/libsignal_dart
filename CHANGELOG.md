@@ -8,6 +8,7 @@
   Flutter desktop app could run one planted in the directory it was started in
 - **libsignal v0.110.0** — wipes ML-KEM secrets from memory after use, and
   checks a saved post-quantum ratchet state in full before using it
+- **libsignal_frb v9.0.1** — Rust FFI bindings
 
 #### Changed
 
