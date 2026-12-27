@@ -2,6 +2,47 @@
 
 ### For Users
 
+#### ✨ Highlights
+
+- **libsignal v0.110.0** — Double Ratchet rejects non-canonical post-quantum
+  keys and invalid encapsulation state
+
+#### Changed
+
+- **The Double Ratchet rejects invalid post-quantum inputs in v0.110.0** —
+  [compare](https://github.com/signalapp/libsignal/compare/v0.109.3...v0.110.0).
+  In the post-quantum ratchet used inside Double Ratchet, key decoding now
+  rejects non-canonical ML-KEM encapsulation keys, and encapsulation-state
+  checks cover both coefficient ranges; corrupt state fails decoding instead of
+  reaching encapsulation. The authenticator now writes its HMAC into a
+  fixed-size buffer and returns it as a vector. The other service, provisioning,
+  backup and zkgroup changes land in `rust/net`, `rust/provisioning`,
+  `rust/message-backup` and `rust/zkgroup`, which this package does not build;
+  Java, Node and Swift changes are in other language bindings, not this
+  package's Dart bindings.
+
+  Among the crates this package builds, the complete range changes
+  `rust/core/Cargo.toml`, `rust/core/src/lib.rs`, `rust/core/src/uri.rs`,
+  `rust/core/src/version.rs` and `rust/crypto/src/hpke/provider.rs`.
+  `rust/core/src/uri.rs` adds `parse_profile_url`, which rejects non-ASCII URLs,
+  decoded parent-path segments and unparseable URLs; `rust/core/src/lib.rs`
+  makes the `uri` module public. `rust/crypto/src/hpke/provider.rs` adapts the
+  HPKE provider to the updated KDF and randomness traits, with single-stage KDF
+  and deterministic encapsulation marked unimplemented. The version file updates
+  the version string. `make codegen` produced no change to the generated Dart
+  bindings.
+
+  Third-party crates move with it: `bindgen` 0.73.2, `crabgrind` 0.4.0,
+  `hpke-rs` 0.8.3, `hpke-rs-crypto` 0.8.1, `itertools` 0.15.0, `libcrux-hacl-rs`
+  0.0.8, `libcrux-hmac` 0.0.11, `libcrux-intrinsics` 0.0.11, `libcrux-macros`
+  0.0.5, `libcrux-ml-kem` 0.0.13, `libcrux-platform` 0.0.5, `libcrux-secrets`
+  0.0.9, `libcrux-sha2` 0.0.11, `libcrux-sha3` 0.0.13, `libcrux-traits` 0.0.11
+  and `shlex` 2.0.1. A second version joins the graph beside one that stays:
+  `hax-lib` 0.4.2 beside 0.3.7 and 0.5.1, `hax-lib-macros` 0.4.2 beside 0.3.7
+  and 0.5.1 and `hax-lib-macros-types` 0.4.2 beside 0.3.7 and 0.5.1. New to the
+  graph: `http` 1.6.0 and `percent-encoding` 2.3.2. `spqr` moves from 1.7.0
+  (`3a69df8`) to 1.7.1 (`9b848eb`).
+
 #### Documentation
 
 - **The README names the glibc the Linux libraries need** — 2.34. A system with
