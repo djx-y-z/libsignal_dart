@@ -65,6 +65,12 @@
   and hash states too. Before, those copies stayed in memory until something
   overwrote them. The key that a `KyberSecretKey` or a pre-key record holds is
   libsignal's copy, and is still freed without being wiped.
+- **Every secret key a call is given is wiped in Rust after use** —
+  `SenderKeyDistributionMessage.deserialize` and
+  `GroupCipher.processDistributionMessage` left the message, which carries the
+  sender's chain key, in freed memory, `SignalMessage.verifyMac` its `macKey`, and
+  `createServerCertificate` and `createSenderCertificate`, meant for tests, their
+  private keys. The bytes on the Dart side are the caller's to wipe, as before.
 
 #### Fixed
 

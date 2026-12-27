@@ -106,6 +106,8 @@ pub fn create_server_certificate(
     server_public_key: Vec<u8>,
     trust_root_private_key: Vec<u8>,
 ) -> Result<Vec<u8>, LibSignalException> {
+    // SECURITY: `Zeroizing`, so the key is cleared on every exit.
+    let trust_root_private_key = Zeroizing::new(trust_root_private_key);
     let server_key = PublicKey::deserialize(&server_public_key).map_err(LibSignalException::from)?;
     let trust_root = libsignal_protocol::PrivateKey::deserialize(&trust_root_private_key)
         .map_err(LibSignalException::from)?;
@@ -141,6 +143,8 @@ pub fn create_sender_certificate(
     server_certificate: Vec<u8>,
     server_private_key: Vec<u8>,
 ) -> Result<Vec<u8>, LibSignalException> {
+    // SECURITY: `Zeroizing`, so the key is cleared on every exit.
+    let server_private_key = Zeroizing::new(server_private_key);
     let identity_key = PublicKey::deserialize(&sender_identity_key).map_err(LibSignalException::from)?;
     let server_cert = libsignal_protocol::ServerCertificate::deserialize(&server_certificate)
         .map_err(LibSignalException::from)?;
@@ -1138,8 +1142,9 @@ pub struct MultiRecipientDestination {
     /// libsignal exposes no way to build one from a registration id. Passing the
     /// record as an FRB opaque handle instead was tried and rejected — it makes
     /// this whole struct opaque, leaving Dart no way to construct a destination.
-    /// The bytes are zeroized on every exit from the call — return, error and
-    /// panic alike; zero them on the Dart side too (`SecureBytes.wrap`).
+    /// The bytes are zeroized on every exit from the call: a return, an error
+    /// and a panic, except on the web, where a panic unwinds nothing. Zero them
+    /// on the Dart side too (`SecureBytes.wrap`).
     pub session_record: Vec<u8>,
 }
 
