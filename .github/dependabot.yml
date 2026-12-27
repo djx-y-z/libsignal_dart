@@ -36,10 +36,10 @@ updates:
   # request to review either. The constraint is exact now, which stops the
   # silent half; this is the half that says a new version exists.
   #
-  # Only the package root. example/, example_cli/ and rust/fuzz/ are not
-  # published and their drift cannot reach a consumer, while each extra
-  # directory multiplies the weekly pull requests against a repository whose
-  # four-platform matrix is the scarce resource.
+  # Only the package root. What example/, example_cli/ and rust/fuzz/ depend on
+  # never reaches a consumer's resolver, while each extra directory multiplies
+  # the weekly pull requests against a repository whose four-platform matrix is
+  # the scarce resource.
   - package-ecosystem: "pub"
     directory: "/"
     # Without this, pub's default strategy is `widen` — "extend only the upper
@@ -211,9 +211,9 @@ updates:
       # problem: 0.3.4 stays in the lockfile via libsignal-core either way, and
       # would have been left with no `wasm_js` backend, because the retargeted
       # declaration was the only thing enabling it. That is a `compile_error!`
-      # in `make build-web`, not a silent weakening — see the comment at
-      # rust/Cargo.toml:50-56. The 0.3 line stays on 0.3 until libsignal-core
-      # moves off it.
+      # in `make build-web`, not a silent weakening — see the comment on the
+      # wasm32 dependencies in rust/Cargo.toml. The 0.3 line stays on 0.3 until
+      # libsignal-core moves off it.
       #
       # A range rather than a blanket ignore, so 0.3.x patches still arrive.
       # It is keyed on the crate's name, so it withholds 0.4.x patches from
@@ -226,8 +226,8 @@ updates:
         versions: [">= 0.4.0"]
 
       # `rand` tracks libsignal's, not the newest. An `OsRng` is handed by
-      # `&mut` straight into libsignal's own `Rng + CryptoRng` bounds at 19
-      # call sites across rust/src/api/{keys,kyber,group_session,
+      # `&mut` straight into libsignal's own `Rng + CryptoRng` bounds all
+      # across rust/src/api/{keys,kyber,group_session,
       # session_builder,session_cipher,sealed_sender}.rs, and those bounds are
       # rand 0.9's traits — libsignal-protocol and libsignal-core both resolve
       # rand 0.9.5, as does spqr. A 0.10 `UnwrapErr<OsRng>` implements rand
@@ -236,7 +236,7 @@ updates:
       # says 0.10; bumping ahead of it would mean carrying rand twice under an
       # alias purely to keep a type that libsignal already provides.
       #
-      # rand 0.10.2 being *in* Cargo.lock is not an argument for the bump: it
+      # rand 0.10 being *in* Cargo.lock is not an argument for the bump: it
       # arrives on a disjoint path (libcrux-traits, hpke-rs-crypto and
       # core-models), where it never meets these call sites. Two majors of a
       # crate coexisting in the graph is normal; unifying them is the breakage.

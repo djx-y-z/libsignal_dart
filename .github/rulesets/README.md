@@ -9,10 +9,10 @@ make setup-repo-protections
 ```
 
 which reads every `*.json` here, creates it on GitHub (idempotent by ruleset
-name — existing ones are skipped unless `--update`), turns on Dependabot alerts
-(*Dependabot alerts* below), sets two Actions settings (*Actions settings*
-below) and configures the two release environments, `native-build` and `pub.dev`
-(*The release environments* below).
+name — existing ones are skipped unless `--update`), makes a merged pull request
+delete its branch, turns on Dependabot alerts (*Dependabot alerts* below), sets
+two Actions settings (*Actions settings* below) and configures the two release
+environments, `native-build` and `pub.dev` (*The release environments* below).
 
 Rulesets and environments live **on GitHub**, not in a repo file — GitHub does
 not apply this directory automatically. `make setup-repo-protections` (or the
@@ -27,7 +27,7 @@ releasing, so review before applying. All commands assume the
 The native binaries that every consumer downloads at build time
 (`hook/build.dart` → GitHub Release `libsignal_frb-<crate>`) are produced by
 `.github/workflows/build-libsignal.yml`, which publishes a release when **either**
-a `libsignal_frb-*` tag is pushed **or** it is started manually
+a `libsignal_frb-*` tag is pushed **or** it is started manually on a tag
 (`workflow_dispatch`). Without protection, any collaborator with `write` could
 push a `libsignal_frb-*` / `v*` tag or dispatch the workflow and ship a native
 binary to consumers with no review — a supply-chain risk for a crypto library.
@@ -78,10 +78,10 @@ with `write` could create, move and delete any tag here, the release tags
 included, unsigned. No automation needs the role: the workflows react to tags
 and create GitHub Releases for tags that already exist, and GitHub Apps,
 Dependabot and `GITHUB_TOKEN` were never on the list. A co-maintainer who has
-to cut releases needs the Admin role — a personal repository cannot list
-individual users. Whoever pushes a tag, a publish by these workflows still
-waits for the required reviewers of the `native-build` and `pub.dev`
-environments.
+to cut releases needs a place on it: the Admin role, or an entry of the type
+`User`, which GitHub's REST description now has and nothing here has tried.
+Whoever pushes a tag, a publish by these workflows still waits for the required
+reviewers of the `native-build` and `pub.dev` environments.
 
 ### Required status checks
 
@@ -165,8 +165,8 @@ Linux, while Windows had no other leg, so Windows stayed required. The cause was
 found on 2026-09-30, in flutter_rust_bridge rather than in any leg: when one
 test file's isolate shut down while another was starting, the function that
 carries Rust's replies to Dart was swapped for one that drops them, and the new
-file's first asynchronous call waited until the timeout. Since 8.0.0
-`LibSignal.init` installs that function again. Of the 31 `Tests` runs from
+file's first asynchronous call waited until the timeout. `LibSignal.init` has
+kept that from happening since 8.0.0. Of the 31 `Tests` runs from
 2026-10-01 to 2026-10-21, `Linux ARM64` failed three, each time with every
 other test leg and at the same step: `Analyze` on a dependency bump twice,
 `Get dependencies` on a template update copier had left conflicted once. The
@@ -174,9 +174,9 @@ one leg that did fail alone in that window was `Linux x86_64`, in its web-tools
 setup step rather than in a test.
 
 `test / Type-check (iOS)` type-checks the three iOS targets
-(`make rust-check-ios`), the only check before a release tag that compiles iOS,
-and a failure there still stops a package release: `publish.yml` runs its tests
-through the same reusable workflow.
+(`make rust-check-ios`), the only check before a release tag that compiles all
+of them, and a failure there still stops a package release: `publish.yml` runs
+its tests through the same reusable workflow.
 
 `test / Update Coverage Badge` belongs in neither list — it is skipped on pull
 requests, so it would be satisfied without asserting anything.
@@ -209,7 +209,7 @@ one that can still report on a pull request whose other jobs never start because
 the file that defines them does not parse.
 
 The three `Cross-compile (Android …)` contexts are the easiest to forget, because
-nothing else here cross-compiles Android: leaving them out is how the gap they
+nothing else here compiles every Android ABI: leaving them out is how the gap they
 were added to close comes back with the ruleset saying CI is required. They also
 run under `publish.yml`, which calls the same reusable workflow — so they sit
 between "start publishing" and "published", not only on pull requests.
@@ -256,12 +256,12 @@ UI edits.
 ### Why Dependabot branches are excluded
 
 **Signing commit** and **Delete branches** target `~ALL` branches, and the former
-has *no* bypass actors — so nothing, not even an admin, may force-push or delete
-a branch. That silently breaks Dependabot: it refreshes an open PR by
-force-pushing a rewritten commit, so `non_fast_forward` makes it impossible for a
-grouped action-bump PR to ever be rebased onto a moved `main` (it comments
-"because the branch … is protected it was unable to do so" and gives up), and
-`deletion` blocks `@dependabot recreate` and post-merge branch cleanup.
+has *no* bypass actors — so nobody, an Admin included, may force-push a branch,
+and only an Admin may delete one. That silently breaks Dependabot: it refreshes
+an open PR by force-pushing a rewritten commit, so `non_fast_forward` makes it
+impossible for a grouped action-bump PR to ever be rebased onto a moved `main`
+(it comments "because the branch … is protected it was unable to do so" and gives
+up), and `deletion` blocks `@dependabot recreate` and post-merge branch cleanup.
 
 Excluding `refs/heads/dependabot/**/*` costs nothing in practice: Dependabot's
 commits carry a valid GitHub signature regardless of the rule, and the branches
@@ -340,7 +340,7 @@ gh api repos/djx-y-z/libsignal_dart/rules/branches/update-template-v1.0.0 \
 ```bash
 make setup-repo-protections                   # apply all (skips existing rulesets)
 make setup-repo-protections ARGS="--update"   # overwrite existing rulesets (PUT)
-make setup-repo-protections ARGS="--no-environment"   # rulesets only
+make setup-repo-protections ARGS="--no-environment"   # all but the release environments
 make setup-repo-protections ARGS="--dry-run"   # show what would change; change nothing
 ```
 
@@ -360,14 +360,12 @@ gh api --method PUT repos/djx-y-z/libsignal_dart/rulesets/<ID> \
 ```
 
 `--update` sends every file, so compare before overwriting: anything changed in
-the UI and not written back here is lost. `protect-main.json` names one
-parameter that GitHub documents nowhere, neither in its REST description nor in
-its GraphQL schema: `require_extra_approval_for_unattributed_changes`. A payload
-that leaves it out gets `true` — a generated project's live `Protect main branch`
-read `true` after an `--update` from a file without it — so the file says `true`
-and means what GitHub enforces. Others report, and nothing here has measured,
-that with `true` a pull request carrying commits not linked to a GitHub account
-waits for one human approval even when no approval is required.
+the UI and not written back here is lost. A payload that leaves
+`require_extra_approval_for_unattributed_changes` out gets `true` — a generated
+project's live `Protect main branch` read `true` after an `--update` from a file
+without it — so `protect-main.json` says `true` and means what GitHub enforces.
+GitHub describes it as one more approving review for a pull request that Copilot
+opened without a human collaborator, "if a non-zero approval count is required".
 
 **Verify / roll back:**
 
@@ -376,8 +374,9 @@ gh api repos/djx-y-z/libsignal_dart/rulesets --jq '.[] | "\(.id)\t\(.name)"'
 gh api --method DELETE repos/djx-y-z/libsignal_dart/rulesets/<ID>   # roll back one
 ```
 
-Prefer a dry run? Set `"enforcement": "evaluate"` in a JSON file, apply, watch the
-ruleset "insights", then flip back to `"active"` and re-run with `--update`.
+Prefer a dry run? `make setup-repo-protections ARGS="--dry-run"` prints what it
+would send. GitHub's own trial mode, `"enforcement": "evaluate"`, is only
+available with GitHub Enterprise.
 
 ## Actions settings
 
@@ -470,10 +469,10 @@ reported and left in place.
 
 - **`signing-commit.json` bypass.** A GitHub App that pushes commits (e.g. the
   `check-libsignal-updates.yml` update bot) needs a bypass entry only if it
-  pushes *unsigned* refs. Find its Integration id and edit the file's
-  `bypass_actors`:
+  pushes *unsigned* refs. Find its Integration id by the name in the App's URL,
+  `github.com/apps/<slug>`, and edit the file's `bypass_actors`:
   ```bash
-  gh api repos/djx-y-z/libsignal_dart/installations --jq '.installations[].app_id'
+  gh api apps/<slug> --jq .id
   ```
   If the bot commits via the API with `sign-commits: true` (already signed), it
   needs no bypass — leave the array empty. And if what the bot actually needs is

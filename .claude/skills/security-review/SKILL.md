@@ -61,19 +61,23 @@ final keysMatch = key1.compare(other: key2) == 0;
 if (key1.serialize() == key2.serialize()) { ... }
 ```
 
-### D: DateTime UTC Consistency
+### D: Timestamps
 
-- [ ] Use `DateTime.now().toUtc()` (not `DateTime.now()`)
-- [ ] Use `DateTime.fromMillisecondsSinceEpoch(value, isUtc: true)`
-- [ ] Certificate validation uses UTC timestamps
+Every timestamp the library takes or returns is milliseconds since the Unix
+epoch. `DateTime.now().millisecondsSinceEpoch` is right as it is: the number is
+the same for a local `DateTime` and a UTC one.
+
+- [ ] Timestamps passed as `millisecondsSinceEpoch`, not seconds or microseconds
+- [ ] A date written in the code uses `DateTime.utc`, not `DateTime`
+- [ ] Certificate validation gets the current time, not a stored or fixed one
 
 ```dart
 // ✅ CORRECT
-final now = DateTime.now().toUtc();
-final expiration = DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+final now = BigInt.from(DateTime.now().millisecondsSinceEpoch);
+final expiration = DateTime.utc(2027, 1, 1);
 
-// ❌ WRONG - local time can cause certificate validation issues
-final now = DateTime.now();
+// ❌ WRONG - midnight in the device's time zone
+final expiration = DateTime(2027, 1, 1);
 ```
 
 ### E: Key Material Handling
@@ -126,10 +130,10 @@ try {
 ```dart
 // ✅ CORRECT
 try {
-  final plaintext = await cipher.decrypt(ciphertext);
-} catch (e) {
-  // Log operation failure, not the ciphertext
-  log.warning('Decryption failed for message from ${sender.name}');
+  final plaintext = await cipher.decrypt(senderAddress, message);
+} on LibSignalException catch (e) {
+  // The code says what failed. No message, no key, and not who sent it
+  log.warning('Decryption failed: ${e.code.name}');
   rethrow;
 }
 ```
@@ -195,7 +199,7 @@ void main() async {
 ```
 [ ] No in-memory stores in production code
 [ ] No key material in logs/errors
-[ ] UTC timestamps for certificates
+[ ] Timestamps in milliseconds since the epoch, written dates in UTC
 [ ] Cryptographic comparisons via library methods (not raw bytes)
 [ ] Proper async/await for store operations
 [ ] LibSignal.init() called at startup
@@ -207,7 +211,7 @@ void main() async {
 
 - `InMemorySessionStore` in production code
 - `print()` or logging with key bytes
-- `DateTime.now()` without `.toUtc()`
+- A fixed or stored time passed as a certificate check's `timestamp`
 - Comparing serialized cryptographic data with `==` in Dart
 - Missing `await` on store operations
 - A store write that returns before it is flushed (in-memory buffer, write-behind
@@ -228,10 +232,10 @@ void main() async {
    - Severity: HIGH
    - Fix: Implement persistent secure storage
 
-2. **Line 78**: DateTime.now() without UTC
+2. **Line 78**: Certificate expiration written as `DateTime(2027, 1, 1)`
    - Category: D
-   - Severity: MEDIUM
-   - Fix: Change to `DateTime.now().toUtc()`
+   - Severity: LOW
+   - Fix: Change to `DateTime.utc(2027, 1, 1)`
 
 3. **Line 102**: Key bytes logged
    - Category: E
@@ -240,7 +244,7 @@ void main() async {
 
 ### Recommendations
 
-- Add lock synchronization to store operations
+- Hold a lock per address around each cipher call, not inside the store
 - Validate device IDs before creating addresses
 ```
 

@@ -58,12 +58,9 @@ const _nativeAssetId = 'package:libsignal/libsignal';
 ///
 /// ### For pure Dart CLI apps
 ///
-/// Option 1: Build locally
-/// ```bash
-/// cargo build --release --manifest-path rust/Cargo.toml
-/// ```
-///
-/// Option 2: Run `dart pub get` to trigger the build hook (requires Dart 3.10+)
+/// `dart run`, `dart test` and `dart build` run the same build hook (Dart 3.10
+/// or later), so there is nothing to build by hand. `dart pub get` does not run
+/// it.
 class LibSignal {
   // coverage:ignore-start
   LibSignal._();

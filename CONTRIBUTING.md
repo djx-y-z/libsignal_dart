@@ -120,14 +120,23 @@ libsignal_dart/
 │   ├── libsignal.dart       # public API — the only file consumers import
 │   └── src/
 │       ├── rust/            # FRB-generated bindings (do NOT hand-edit)
-│       └── stores/          # Store interfaces and implementations
+│       ├── protocol/        # SessionBuilder, SessionCipher
+│       ├── groups/          # GroupCipher (sender keys)
+│       ├── sealed_sender/   # SealedSenderCipher
+│       ├── stores/          # Store interfaces and in-memory implementations
+│       ├── security/        # SecureBytes, zeroize()
+│       └── platform/        # Finding and loading the library or WASM module
 ├── rust/                    # The native crate
 │   ├── Cargo.toml           # Dependencies, features, profiles, MSRV
-│   └── src/api/             # What FRB exposes; everything else is internal
+│   ├── src/api/             # What FRB exposes; everything else is internal
+│   └── fuzz/                # cargo-fuzz targets
+├── wasm/                    # The released WASM module, committed
+├── web_module.json          # Which release that is, with both files' SHA256
 ├── test/                    # Dart tests
 ├── hook/build.dart          # Build hook: downloads or finds the native library
 ├── scripts/                 # Automation — invoke through the Makefile
-├── example/                 # Example app
+├── example/                 # Example app, with the integration tests
+├── example_cli/             # Command-line example
 └── Makefile                 # The single entry point for every task
 ```
 
@@ -219,6 +228,8 @@ import 'package:test/test.dart';
 import 'package:libsignal/libsignal.dart';
 
 void main() {
+  setUpAll(() => LibSignal.init()); // loads the native library
+
   group('Keys', () {
     test('IdentityKeyPair generation works', () {
       final keyPair = IdentityKeyPair.generate();
@@ -286,8 +297,8 @@ Before submitting:
 - [ ] Code is formatted (`make format-check`)
 - [ ] Both documentation gates pass (`make doc`, `make rust-doc`) — they BLOCK in CI
 - [ ] If a `cfg(target_arch = "wasm32")` branch changed, `make test-web` passes
-      (it is the only check that executes web code, and it needs a chromedriver:
-      `make test-web CHROMEDRIVER=/path/to/chromedriver`)
+      (nothing else runs the crate's own browser tests, and it needs a
+      chromedriver: `make test-web CHROMEDRIVER=/path/to/chromedriver`)
 - [ ] A new function in `rust/src/api/` has a test in
       `example/integration_test/capabilities/` (`make coverage-example`)
 - [ ] Generated bindings are regenerated and committed, never hand-edited
@@ -336,7 +347,9 @@ This library uses Flutter Rust Bridge (FRB) with libsignal-protocol (pure Rust):
 
 When adding new Rust API functions:
 
-- Use opaque types with `#[frb(opaque)]` for complex libsignal types
+- Wrap a libsignal type in a struct with a private `inner` field:
+  flutter_rust_bridge makes such a struct opaque by itself, so Dart gets a handle
+  and not the contents
 - Return `Result<T, LibSignalException>` from every fallible function, so that
   Dart throws a `LibSignalException` with a `code` (see `rust/src/api/error.rs`;
   the Rust test `generated_bindings_use_no_other_error_type` fails on any other
@@ -346,16 +359,18 @@ When adding new Rust API functions:
 Example Rust API:
 
 ```rust
-#[frb(opaque)]
 pub struct PrivateKey {
-    native: libsignal_protocol::PrivateKey,
+    inner: NativePrivateKey,
 }
 
 impl PrivateKey {
+    /// Generate a new random private key.
     #[flutter_rust_bridge::frb(sync)]
     pub fn generate() -> Result<PrivateKey, LibSignalException> {
-        let key = libsignal_protocol::PrivateKey::generate(&mut OsRng);
-        Ok(PrivateKey { native: key })
+        let key_pair = KeyPair::generate(&mut OsRng.unwrap_err());
+        Ok(PrivateKey {
+            inner: key_pair.private_key,
+        })
     }
 }
 ```
@@ -364,17 +379,19 @@ impl PrivateKey {
 
 ### Makefile Commands Reference
 
-All development tasks should be done via Makefile:
+All development tasks should be done via Makefile. These are the ones a change
+needs most often; `make help` lists them all:
 
 | Command | Description |
 |---------|-------------|
-| `make setup` | Install all required tools (Rust check, FVM, protoc, cargo-audit) |
+| `make setup` | Install all required tools (FVM, protoc, cargo-audit, cargo-deny, the FRB code generator) |
 | `make setup-fvm` | Install FVM and project Flutter version only |
 | `make setup-protoc` | Install protoc (Protocol Buffers compiler) |
-| `make setup-rust-tools` | Install Rust tools (cargo-audit, flutter_rust_bridge_codegen) |
+| `make setup-rust-tools` | Install Rust tools (cargo-audit, cargo-deny, flutter_rust_bridge_codegen) |
 | `make setup-web` | Install wasm-pack for web builds (optional) |
 | `make setup-android` | Install cargo-ndk for Android builds (optional) |
-| `make help` | Show all available commands |
+| `make build` | Build the native library for this machine |
+| `make build-web` | Build the WASM module into `wasm/` (`make restore-web` puts the committed one back) |
 | `make test` | Run all tests |
 | `make analyze` | Run static analysis |
 | `make doc` | Dartdoc gate — fails on an unresolved doc reference |
@@ -387,6 +404,7 @@ All development tasks should be done via Makefile:
 | `make create-consumer` | Make a new app that depends on a published version |
 | `make package-example-android` / `-ios` / `-macos` | Build the release app for what CI cannot run, and check the library is in it |
 | `make rust-audit` | Check Rust dependencies for vulnerabilities |
+| `make rust-deny` | Check their advisories, licenses and sources (cargo-deny) |
 | `make rust-check` | Quick Rust type check (updates Cargo.lock) |
 | `make rust-test` | Run the crate's own Rust unit tests |
 | `make rust-clippy` | Lint the Rust crate — warnings are errors. Host target only |
@@ -401,6 +419,8 @@ All development tasks should be done via Makefile:
 | `make verify-third-party-notices` | Verify THIRD_PARTY_NOTICES.txt matches the dependency graph |
 | `make update-changelog` | Update CHANGELOG.md with AI (requires `AI_MODELS` + a key) |
 | `make verify-frb-pins` | Verify every file names the same flutter_rust_bridge version |
+| `make actionlint` | Lint the GitHub Actions workflows |
+| `make publish-dry-run` | Check what pub.dev would get, its size limits included |
 | `make release-frb` | Release the `libsignal_frb` native crate (stage 1) — see [Releasing](#releasing-two-stages) |
 | `make release` | Release the Dart package to pub.dev (stage 2) — see [Releasing](#releasing-two-stages) |
 | `make get` | Get dependencies |
@@ -427,24 +447,8 @@ asserts that its own flutter_rust_bridge version equals the one recorded in them
 Never hand-edit a generated file to fix a build. The next `make codegen` reverts
 it, which turns a red build into a red build nobody can reproduce.
 
-When updating the libsignal version:
-
-```bash
-# Option 1: Automatic update (recommended)
-make check-new-libsignal-version ARGS="--update"
-
-# Option 2: Manual update
-# Edit rust/Cargo.toml - update libsignal-protocol tag to new version
-# Then update Cargo.lock (also regenerates THIRD_PARTY_NOTICES.txt)
-make rust-update
-
-# Test
-make test
-```
-
-**When to regenerate:**
-- After modifying Rust API code in `rust/src/api/`
-- After updating libsignal version (if API changed)
+Regenerate after an update of libsignal too: see
+[Upstream Changes](#upstream-changes) for its steps.
 
 ### Building Native Libraries
 
@@ -479,7 +483,7 @@ make build-web
 ### Third-party notices
 
 `THIRD_PARTY_NOTICES.txt` is generated from the resolved Rust dependency graph
-and verified byte-for-byte in CI, in `build-<package>.yml` and in both release
+and verified byte-for-byte in CI, in `build-libsignal.yml` and in both release
 preflights. Regenerate it with `make third-party-notices` after any dependency
 change — `make rust-update` already does. `make verify-third-party-notices`
 prints the first differing line and the entries unique to each side, so a CI
@@ -598,12 +602,12 @@ never appears on the default branch and nothing watching `main` would ever see
 it. The workflow therefore also looks at open, bot-authored pull requests and
 repairs them **by committing to their own branch**.
 
-Most of those never reach a model. The commonest reason such a pull request is
-red is that the update workflow could not RUN the binding generator and left the
-branch labelled `codegen-failed`; the repair simply runs it, commits whatever it
-writes, and removes the label. A model is asked only when the generator itself
-fails against the new pin, which is what an upstream change of shape looks like
-from the inside.
+Not every repair needs a model. When the update workflow could not RUN the
+binding generator, it leaves the branch labelled `codegen-failed`; the repair
+then simply runs it, commits whatever it writes, and removes the label. A model
+is asked about such a branch only when the generator itself fails against the new
+pin, which is what an upstream change of shape looks like from the inside. A
+branch without the label, red for any other reason, goes to the model at once.
 
 The repair does not wait for its schedule when an update breaks the build: the
 update workflow's `repair-on-red` job waits for the new pull request's Tests
@@ -668,16 +672,11 @@ publish the first version by hand: `make publish-dry-run`, then
 
 See [dart.dev/tools/pub/automated-publishing](https://dart.dev/tools/pub/automated-publishing) for details.
 
-**On GitHub (create environment):**
-
-1. Go to your repository → **Settings → Environments**
-2. Click **New environment** → name it exactly `pub.dev`
-3. Under **Deployment protection rules**:
-   - Check **Required reviewers** → add yourself (and/or your team) as reviewer
-   - Uncheck **Allow administrators to bypass configured protection rules**
-4. Click **Save protection rules**
-
-> The `pub.dev` environment is required by the publish workflow. Its protection rules make the publish job wait for manual approval, preventing accidental releases.
+**On GitHub:** `make setup-repo-protections` creates the `pub.dev` environment
+the publish workflow names, with you as its required reviewer, no bypass for
+administrators, and entry only from `v*` tags. The publish job then waits for
+your approval. [`.github/rulesets/README.md`](.github/rulesets/README.md) says
+what else the command sets.
 
 ## The flutter_rust_bridge pin
 
@@ -707,12 +706,16 @@ source that agrees.
 
 `make verify-frb-pins` checks that every one of them that has something to say
 agrees, and that the constraint is written in that form. It runs in CI on the
-Linux leg and costs six file reads at most — no build, no network. Moving the version means moving `frb_version` in
-`.copier-answers.yml` and the `=` pin in both cargo manifests, then
-`make setup-frb-codegen` and `make codegen` so the installed generator and the
-committed bindings match; a pull request that edits one of the six is wrong by
-construction, which is why Dependabot is told to leave `flutter_rust_bridge`
-alone.
+Linux leg and costs six file reads at most — no build, no network.
+
+Moving the version means moving the five that are written by hand — the range in
+`pubspec.yaml`, `FRB_CODEGEN_VERSION` in the `Makefile`, the `=` pin in both cargo
+manifests and `frb_version` in `.copier-answers.yml` — then `make
+setup-frb-codegen` and `make codegen`, which writes the sixth, the bindings. A
+pull request that edits one of the six is wrong by construction, which is why
+Dependabot is told to leave `flutter_rust_bridge` alone. Read `loadWebModule` in
+`lib/src/platform/platform_web.dart` against the new version's own loader too, as
+its comment asks.
 
 ## Releasing (two stages)
 
@@ -735,14 +738,16 @@ are versioned and released separately.
    ```bash
    make release ARGS="--version X.Y.Z"
    ```
-   Verifies the stage-1 `libsignal_frb-<crate>` release exists and that the
-   integration tests passed on it, validates with a publish dry-run (on the
-   clean, pre-bump tree), bumps `pubspec.yaml`,
+   Verifies that the stage-1 `libsignal_frb-<crate>` release exists, was built
+   from this tree, and passed the integration tests, validates with a publish
+   dry-run (on the clean, pre-bump tree), bumps `pubspec.yaml`,
    finalizes the CHANGELOG (`[Unreleased]` → `[X.Y.Z]` + compare links; no empty
    `[Unreleased]` is left behind — the next unreleased change recreates it),
    installs the web module the native build released for the crate version
    (`make fetch-web`: checksum and build attestation verified) with its
-   `web_module.json`, then creates a **signed** commit + tag `vX.Y.Z` and pushes.
+   `web_module.json`, checks the result against pub.dev's upload limits, which the
+   dry run does not check, then creates a **signed** commit + tag `vX.Y.Z` and
+   pushes.
    `publish.yml` publishes to pub.dev, after checking the tagged module
    against the release again.
 
@@ -793,9 +798,9 @@ This is a **cryptographic library**. Security is paramount.
 
 **Do not open public issues for security vulnerabilities.**
 
-Instead, report security issues privately:
-- Email: [create a security advisory on GitHub]
-- Use GitHub's private vulnerability reporting
+Report them privately, through
+[a GitHub security advisory](https://github.com/djx-y-z/libsignal_dart/security/advisories/new).
+[SECURITY.md](SECURITY.md) says what to include and when to expect an answer.
 
 ### Security Review Checklist
 
@@ -804,7 +809,7 @@ For cryptographic code changes:
 - [ ] No hardcoded keys or secrets
 - [ ] No key material in logs or error messages
 - [ ] Cryptographic comparisons done via library methods (avoid raw byte comparison in Dart)
-- [ ] `DateTime.now().toUtc()` used for timestamps
+- [ ] Timestamps passed as `millisecondsSinceEpoch`, dates written with `DateTime.utc`
 - [ ] Store writes durable before the ciphertext is sent / the plaintext is acted on
 - [ ] Cipher operations serialized per address at the call site (a store-internal lock does not cover `load → ratchet → store`)
 - [ ] Error handling doesn't leak sensitive information
@@ -819,7 +824,7 @@ This library wraps [libsignal](https://github.com/signalapp/libsignal). When upd
 **Manual update:**
 
 1. Review the libsignal changelog for security fixes
-2. Update libsignal version:
+2. Update the version in every file that names it:
    ```bash
    make check-new-libsignal-version ARGS="--update"
    ```
@@ -828,7 +833,7 @@ This library wraps [libsignal](https://github.com/signalapp/libsignal). When upd
    ```bash
    make rust-update
    ```
-4. Regenerate FRB bindings (if API changed):
+4. Regenerate the FRB bindings. No difference means the FFI surface did not move:
    ```bash
    make codegen
    ```
@@ -845,8 +850,11 @@ This library wraps [libsignal](https://github.com/signalapp/libsignal). When upd
    it current: an upstream change that cannot be tied to something named there
    is invisible to this package's users, and a stale list is how somebody
    else's release notes end up described as our features.
-6. Test all protocol operations:
+6. Build the library, then test all protocol operations. Without the build the
+   tests stop at a library built before the update, or load the released one,
+   which is still the previous libsignal:
    ```bash
+   make build
    make test
    ```
 

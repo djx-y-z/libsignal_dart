@@ -16,7 +16,7 @@ import '../rust/api/session.dart';
 ///
 ///   @override
 ///   Future<SessionRecord?> loadSession(ProtocolAddress address) async {
-///     final key = '${address.name}:${address.deviceId}';
+///     final key = '${address.name()}:${address.deviceId()}';
 ///     final data = _sessions[key];
 ///     return data != null ? SessionRecord.deserialize(bytes: data) : null;
 ///   }

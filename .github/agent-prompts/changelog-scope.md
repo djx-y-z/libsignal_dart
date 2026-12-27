@@ -34,7 +34,7 @@ Protocol primitives on top of them:
   `PublicKey`, `IdentityKeyPair`, `KyberKeyPair`, `PreKeyRecord`,
   `SignedPreKeyRecord`, `KyberPreKeyRecord`, `PreKeyBundle`), with signing,
   verification and key agreement; session establishment from a bundle
-  (`processPreKeyBundle`, X3DH with Kyber); Double Ratchet encrypt and decrypt
+  (`processPreKeyBundle`, PQXDH); Double Ratchet encrypt and decrypt
   (`SessionCipher`) and the session record (`SessionRecord`, its
   `hasUsableSenderChain` included); group messaging (SenderKey); sealed sender
   v1 and v2, with sender and server certificates; safety numbers
@@ -78,17 +78,22 @@ patch shows — the same result for every input, or a different one:
   agreement; `address.rs` is `ProtocolAddress`.
 
 A file missing from this map is not thereby out of reach: the map was written
-against v0.106, and upstream adds and renames files. The one file known to be
-out of reach is `libsignal-protocol`'s `incremental_mac.rs`, which this package
-does not bind.
+against v0.106, and upstream adds and renames files. These files are out of
+reach, read from the code of v0.110.0, because nothing this package builds calls
+them:
+
+- in `libsignal-protocol`: `incremental_mac.rs`;
+- in `signal-crypto`: `aes_gcm.rs`, `aes_ctr.rs`, `hash.rs`, `hpke.rs` and `hpke/`;
+- in `libsignal-core`: `e164.rs`, `uri.rs` and `version.rs`.
 
 One thing reaches this package's users without being named anywhere in that
 list, so it needs saying explicitly: the sparse post-quantum ratchet (`spqr`,
 its own repository, pulled in transitively by `libsignal-protocol`) runs
-*inside* the Double Ratchet that is exposed. No symbol in `lib/` or
-`rust/src/api/` mentions it, and it is not a direct dependency — but a change to
-it can reach the bytes on the wire, the number of messages an epoch takes, and
-whether a message is accepted at all, and
+*inside* the Double Ratchet that is exposed. It is not a direct dependency, and
+only two exposed items look at it: `SignalMessage.pqRatchet()` returns its part
+of a message, and `SessionRecord.hasUsableSenderChain` answers `false` for a
+session without it. But a change to it can reach the bytes on the wire, the
+number of messages an epoch takes, and whether a message is accepted at all, and
 `test/protocol/spqr_ratchet_progress_test.dart` exercises it through the
 ordinary encrypt/decrypt path. So an upstream change to the ratchet's
 post-quantum machinery **is** user-visible here even though it satisfies neither

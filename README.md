@@ -23,7 +23,7 @@ Debian 11 do not.
 ## Features
 
 - **Flutter & CLI Support**: Works with Flutter apps and standalone Dart CLI applications
-- **Signal Protocol**: End-to-end encryption with perfect forward secrecy (Double Ratchet, X3DH)
+- **Signal Protocol**: End-to-end encryption with perfect forward secrecy (PQXDH, Double Ratchet with a post-quantum ratchet)
 - **Sealed Sender**: Anonymous message sending (server won't know who sent the message)
 - **Group Messaging**: Efficient group encryption using SenderKey distribution
 - **Automatic Builds**: Native libraries downloaded automatically via build hooks
@@ -35,8 +35,8 @@ Overview of wrapped functionality from the native [libsignal](https://github.com
 
 | Category | Status | Description |
 |----------|:------:|-------------|
-| Signal Protocol | ✓ | Double Ratchet, X3DH, session encryption/decryption |
-| Key Management | ✓ | Ed25519, X25519, Kyber (post-quantum) |
+| Signal Protocol | ✓ | PQXDH, Double Ratchet with the post-quantum SPQR, session encryption/decryption |
+| Key Management | ✓ | X25519 keys with XEdDSA signatures, Kyber (post-quantum) |
 | Pre-Keys | ✓ | Regular, signed, and Kyber pre-keys |
 | Group Messaging | ✓ | SenderKey protocol for efficient group encryption |
 | Sealed Sender | ✓ | Anonymous message sending with certificates |
@@ -61,8 +61,12 @@ Overview of wrapped functionality from the native [libsignal](https://github.com
 |-------|-------------|
 | `PrivateKey` | generate, sign, agree, serialize |
 | `PublicKey` | verify, serialize, compare |
-| `IdentityKeyPair` | generate, serialize, signAlternateIdentity |
+| `IdentityKeyPair` | generate, fromKeys, sign, serialize, signAlternateIdentity |
 | `KyberKeyPair` | generate, fromKeys, getPublicKey, getSecretKey |
+| `PreKeyRecord` | *(constructor)*, deserialize, serialize, id, publicKey |
+| `SignedPreKeyRecord` | *(constructor)*, deserialize, serialize, id, publicKey, signature, timestamp |
+| `KyberPreKeyRecord` | create, deserialize, serialize, id, getPublicKey, signature, timestamp |
+| `PreKeyBundle` | *(constructor)*, a getter for each public key and id a peer publishes |
 
 #### Protocol
 
@@ -186,7 +190,7 @@ import 'package:libsignal/libsignal.dart';
 final identity = IdentityKeyPair.generate();
 print('Public key length: ${identity.publicKey.length}');
 
-// Pre-Key (one-time key for X3DH)
+// Pre-Key (one-time key for PQXDH)
 final preKeyPrivate = PrivateKey.generate();
 final preKeyPublic = preKeyPrivate.getPublicKey();
 final preKey = PreKeyRecord(
@@ -291,29 +295,37 @@ print('Message from: ${result.senderAddress.name()}');
 ```dart
 import 'package:libsignal/libsignal.dart';
 
-// Create group session
-final groupSession = GroupSession(
+// Every member has a cipher over stores of their own
+final groupCipher = GroupCipher(
   senderKeyStore: InMemorySenderKeyStore(),
+  identityKeyStore: identityStore,
 );
 
-// Create distribution message (send to all group members)
-final distributionMessage = await groupSession.createDistributionMessage(
-  sender: myAddress,
-  distributionId: groupId,
+// Create a distribution message and send it to every member, each over their
+// own encrypted session. distributionId is a UUID string naming the group key.
+final distributionMessage = await groupCipher.createDistributionMessage(
+  myAddress,
+  distributionId,
 );
 
-// Encrypt for group
-final groupCiphertext = await groupSession.encrypt(
-  sender: myAddress,
-  distributionId: groupId,
-  plaintext: message,
+// Encrypt once for the whole group
+final groupCiphertext = await groupCipher.encrypt(
+  myAddress,
+  distributionId,
+  message,
 );
 
-// Decrypt group message
-final plaintext = await groupSession.decrypt(
-  sender: senderAddress,
-  distributionId: groupId,
-  ciphertext: groupCiphertext,
+// On a member's side: process the sender's distribution message once, then
+// decrypt that sender's messages
+await memberCipher.processDistributionMessage(
+  senderAddress,
+  distributionId,
+  distributionMessage,
+);
+final plaintext = await memberCipher.decrypt(
+  senderAddress,
+  distributionId,
+  groupCiphertext,
 );
 ```
 
@@ -510,11 +522,11 @@ This package works with the standard `flutter build web` (dart2js) target. It do
 Type 'JSValue' is not a subtype of type 'List<dynamic>' in type cast
 ```
 
-This is an upstream limitation in [`flutter_rust_bridge`](https://github.com/fzyzcjy/flutter_rust_bridge) — its generated Dart decoders rely on implicit JS-array casts that work on dart2js but fail under dart2wasm. The pattern is hardcoded in FRB's codegen templates, so it affects every FRB-based Dart package, not just this one. Tracking upstream: [flutter_rust_bridge#2575](https://github.com/fzyzcjy/flutter_rust_bridge/issues/2575).
+This is a limitation of [`flutter_rust_bridge`](https://github.com/fzyzcjy/flutter_rust_bridge) 2.13.0, the version this package pins: its generated Dart decoders rely on implicit JS-array casts that work on dart2js but fail under dart2wasm. Upstream has fixed it ([flutter_rust_bridge#3329](https://github.com/fzyzcjy/flutter_rust_bridge/issues/3329)) in the 2.14.0 betas, and this package takes stable releases only.
 
 | Command | Status |
 |---------|--------|
-| `flutter run -d chrome` | Works (dart2js) |
+| `flutter run -d chrome` | Works (DDC in debug, dart2js with `--release`) |
 | `flutter build web` | Works (dart2js) |
 | `flutter run -d chrome --wasm` | Not supported (dart2wasm) |
 | `flutter build web --wasm` | Not supported (dart2wasm) |
@@ -596,10 +608,10 @@ make test
 
 ```bash
 # Setup
-make setup              # Install all required tools (Rust check, FVM, protoc, cargo-audit)
+make setup              # Install all required tools: FVM, protoc and the Rust tools below
 make setup-fvm          # Install FVM and project Flutter version only
 make setup-protoc       # Install protoc (Protocol Buffers compiler)
-make setup-rust-tools   # Install Rust tools (cargo-audit, flutter_rust_bridge_codegen)
+make setup-rust-tools   # Install Rust tools (cargo-audit, cargo-deny, flutter_rust_bridge_codegen)
 make setup-web          # Install wasm-pack for web builds (optional)
 make setup-android      # Install cargo-ndk for Android builds (optional)
 
@@ -615,7 +627,7 @@ make restore-web        # Put the committed WASM module back after build-web
 make check-new-libsignal-version  # Check for new upstream libsignal version
 make check-template-updates       # Check for new copier template version
 make rust-update        # Re-resolve rust/Cargo.lock for rust/Cargo.toml (cargo update --workspace)
-make update-changelog   # Update CHANGELOG.md with AI (requires AI_MODELS + a key)
+make update-changelog ARGS="--version vX.Y.Z"  # Update CHANGELOG.md with AI (requires AI_MODELS + a key)
 
 # Quality Assurance
 make test               # Run tests
@@ -650,8 +662,8 @@ The CI automatically checks for new libsignal releases daily and creates PRs wit
 
 It also checks for copier template updates daily. When one is found it applies
 it with `copier update` and opens a pull request carrying the result — a draft
-when copier could not merge something, or when the update failed to record the
-new version in `.copier-answers.yml`.
+when copier could not merge something or merged the same text in twice, or when
+the update failed to record the new version in `.copier-answers.yml`.
 
 ## Architecture
 
@@ -662,6 +674,8 @@ new version in `.copier-answers.yml`.
 │       rust/src/api/*.rs (Rust wrappers)     │  ← FRB-annotated functions
 ├─────────────────────────────────────────────┤
 │      lib/src/rust/*.dart (FRB generated)    │  ← Auto-generated Dart API
+├─────────────────────────────────────────────┤
+│  lib/src/{protocol,groups,sealed_sender}/   │  ← Ciphers over the stores
 ├─────────────────────────────────────────────┤
 │           lib/src/stores/*.dart             │  ← Store interfaces
 └─────────────────────────────────────────────┘

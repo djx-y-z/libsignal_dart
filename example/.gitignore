@@ -43,7 +43,7 @@ app.*.map.json
 **/generated_plugins.cmake
 **/GeneratedPluginRegistrant.swift
 
-# Downloaded WASM files (auto-downloaded by hook/build.dart)
+# WASM files the build hook copied here up to 9.0.2; the package ships them now
 web/pkg/
 
 # iOS/Xcode

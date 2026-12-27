@@ -89,6 +89,17 @@
 
 #### Documentation
 
+- **The store samples tell addresses apart** — `SessionStore` and
+  `SenderKeyStore` built their key from `address.name` and `address.deviceId`
+  without the parentheses, which reads the same for every address, so a store
+  copied from them kept one record for everybody. If yours came from there, check
+  its key.
+- **The README's group example works** — it used a class that no longer exists,
+  `GroupSession`; the class is `GroupCipher`. The class table lists the pre-key
+  records and `PreKeyBundle`.
+- **SECURITY.md is held to the code** — it now says which secrets are wiped in
+  Rust and which are not, where a program looks for its library, that timestamps
+  need no `toUtc()`, and what a store callback that throws does on the web.
 - **The README names the glibc the Linux libraries need** — 2.34. A system with
   an older one refuses to load the library.
 
@@ -111,6 +122,11 @@
 - **`make build-android` builds every ABI the release ships** — `arm64-v8a`,
   `armeabi-v7a` and `x86_64`. Without a target it left out `x86_64`, and stamped
   whatever library lay there as fresh.
+- **The contributor docs and the Claude skills are held to the code** —
+  `CONTRIBUTING.md`, `CLAUDE.md`, `scripts/README.md`, the rulesets runbook and
+  the skills named classes, commands and steps that had moved. The manual update of
+  libsignal now builds the library before the tests, which otherwise ran the
+  previous one.
 - **Two crates nothing used are no longer declared** — `once_cell` and
   `parking_lot`. The second leaves the graph and `THIRD_PARTY_NOTICES.txt`; the
   first stays, for other crates use it.

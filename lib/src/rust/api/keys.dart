@@ -81,7 +81,7 @@ abstract class IdentityKeyPair implements RustOpaqueInterface {
   /// Sign a message with this identity key pair's private key.
   ///
   /// This is how a signed pre-key or a Kyber pre-key gets its identity-key
-  /// signature, which is what X3DH requires of a published pre-key bundle.
+  /// signature, which is what PQXDH requires of a published pre-key bundle.
   ///
   /// # Security
   /// Prefer this over reading the `privateKey` getter and rebuilding a
