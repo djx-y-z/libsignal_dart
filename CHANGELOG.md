@@ -108,6 +108,9 @@
 - **The example app builds with Xcode 27** — its targets are iOS 15.0 and macOS
   12.0, the oldest Xcode 27 accepts. The library's own, 13.0 and 10.15, do not
   change.
+- **`make build-android` builds every ABI the release ships** — `arm64-v8a`,
+  `armeabi-v7a` and `x86_64`. Without a target it left out `x86_64`, and stamped
+  whatever library lay there as fresh.
 - **Two crates nothing used are no longer declared** — `once_cell` and
   `parking_lot`. The second leaves the graph and `THIRD_PARTY_NOTICES.txt`; the
   first stays, for other crates use it.
