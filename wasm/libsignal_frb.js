@@ -29,17 +29,25 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
          * @returns {WorkerPool}
          */
         static new(initial, script_src, worker_js_preamble, wasm_bindgen_name) {
-            var ptr0 = isLikeNone(script_src) ? 0 : passStringToWasm0(script_src, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            var len0 = WASM_VECTOR_LEN;
-            var ptr1 = isLikeNone(worker_js_preamble) ? 0 : passStringToWasm0(worker_js_preamble, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            var len1 = WASM_VECTOR_LEN;
-            var ptr2 = isLikeNone(wasm_bindgen_name) ? 0 : passStringToWasm0(wasm_bindgen_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            var len2 = WASM_VECTOR_LEN;
-            const ret = wasm.workerpool_new(isLikeNone(initial) ? Number.MAX_SAFE_INTEGER : (initial) >>> 0, ptr0, len0, ptr1, len1, ptr2, len2);
-            if (ret[2]) {
-                throw takeFromExternrefTable0(ret[1]);
+            try {
+                const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+                var ptr0 = isLikeNone(script_src) ? 0 : passStringToWasm0(script_src, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+                var len0 = WASM_VECTOR_LEN;
+                var ptr1 = isLikeNone(worker_js_preamble) ? 0 : passStringToWasm0(worker_js_preamble, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+                var len1 = WASM_VECTOR_LEN;
+                var ptr2 = isLikeNone(wasm_bindgen_name) ? 0 : passStringToWasm0(wasm_bindgen_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+                var len2 = WASM_VECTOR_LEN;
+                wasm.workerpool_new(retptr, isLikeNone(initial) ? Number.MAX_SAFE_INTEGER : (initial) >>> 0, ptr0, len0, ptr1, len1, ptr2, len2);
+                var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+                var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+                var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+                if (r2) {
+                    throw takeObject(r1);
+                }
+                return WorkerPool.__wrap(r0);
+            } finally {
+                wasm.__wbindgen_add_to_stack_pointer(16);
             }
-            return WorkerPool.__wrap(ret[0]);
         }
         /**
          * Creates a new `WorkerPool` which immediately creates `initial` workers.
@@ -58,19 +66,27 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
          * @param {string} wasm_bindgen_name
          */
         constructor(initial, script_src, worker_js_preamble, wasm_bindgen_name) {
-            const ptr0 = passStringToWasm0(script_src, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            const len0 = WASM_VECTOR_LEN;
-            const ptr1 = passStringToWasm0(worker_js_preamble, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            const len1 = WASM_VECTOR_LEN;
-            const ptr2 = passStringToWasm0(wasm_bindgen_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            const len2 = WASM_VECTOR_LEN;
-            const ret = wasm.workerpool_new_raw(initial, ptr0, len0, ptr1, len1, ptr2, len2);
-            if (ret[2]) {
-                throw takeFromExternrefTable0(ret[1]);
+            try {
+                const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+                const ptr0 = passStringToWasm0(script_src, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+                const len0 = WASM_VECTOR_LEN;
+                const ptr1 = passStringToWasm0(worker_js_preamble, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+                const len1 = WASM_VECTOR_LEN;
+                const ptr2 = passStringToWasm0(wasm_bindgen_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+                const len2 = WASM_VECTOR_LEN;
+                wasm.workerpool_new_raw(retptr, initial, ptr0, len0, ptr1, len1, ptr2, len2);
+                var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+                var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+                var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+                if (r2) {
+                    throw takeObject(r1);
+                }
+                this.__wbg_ptr = r0;
+                WorkerPoolFinalization.register(this, this.__wbg_ptr, this);
+                return this;
+            } finally {
+                wasm.__wbindgen_add_to_stack_pointer(16);
             }
-            this.__wbg_ptr = ret[0];
-            WorkerPoolFinalization.register(this, this.__wbg_ptr, this);
-            return this;
         }
     }
     if (Symbol.dispose) WorkerPool.prototype[Symbol.dispose] = WorkerPool.prototype.free;
@@ -83,7 +99,7 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {number} data_len_
      */
     function frb_dart_fn_deliver_output(call_id, ptr_, rust_vec_len_, data_len_) {
-        wasm.frb_dart_fn_deliver_output(call_id, ptr_, rust_vec_len_, data_len_);
+        wasm.frb_dart_fn_deliver_output(call_id, addHeapObject(ptr_), rust_vec_len_, data_len_);
     }
     exports.frb_dart_fn_deliver_output = frb_dart_fn_deliver_output;
 
@@ -96,7 +112,7 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {number}
      */
     function frb_dart_opaque_dart2rust_encode(handle, dart_handler_port) {
-        const ret = wasm.frb_dart_opaque_dart2rust_encode(handle, dart_handler_port);
+        const ret = wasm.frb_dart_opaque_dart2rust_encode(addHeapObject(handle), addHeapObject(dart_handler_port));
         return ret >>> 0;
     }
     exports.frb_dart_opaque_dart2rust_encode = frb_dart_opaque_dart2rust_encode;
@@ -115,7 +131,7 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      */
     function frb_dart_opaque_rust2dart_decode(ptr) {
         const ret = wasm.frb_dart_opaque_rust2dart_decode(ptr);
-        return ret;
+        return takeObject(ret);
     }
     exports.frb_dart_opaque_rust2dart_decode = frb_dart_opaque_rust2dart_decode;
 
@@ -136,7 +152,7 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {number} data_len_
      */
     function frb_pde_ffi_dispatcher_primary(func_id, port_, ptr_, rust_vec_len_, data_len_) {
-        wasm.frb_pde_ffi_dispatcher_primary(func_id, port_, ptr_, rust_vec_len_, data_len_);
+        wasm.frb_pde_ffi_dispatcher_primary(func_id, addHeapObject(port_), addHeapObject(ptr_), rust_vec_len_, data_len_);
     }
     exports.frb_pde_ffi_dispatcher_primary = frb_pde_ffi_dispatcher_primary;
 
@@ -148,8 +164,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function frb_pde_ffi_dispatcher_sync(func_id, ptr_, rust_vec_len_, data_len_) {
-        const ret = wasm.frb_pde_ffi_dispatcher_sync(func_id, ptr_, rust_vec_len_, data_len_);
-        return ret;
+        const ret = wasm.frb_pde_ffi_dispatcher_sync(func_id, addHeapObject(ptr_), rust_vec_len_, data_len_);
+        return takeObject(ret);
     }
     exports.frb_pde_ffi_dispatcher_sync = frb_pde_ffi_dispatcher_sync;
 
@@ -163,11 +179,18 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {any[]} transfer
      */
     function receive_transfer_closure(payload, transfer) {
-        const ptr0 = passArrayJsValueToWasm0(transfer, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.receive_transfer_closure(payload, ptr0, len0);
-        if (ret[1]) {
-            throw takeFromExternrefTable0(ret[0]);
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passArrayJsValueToWasm0(transfer, wasm.__wbindgen_export);
+            const len0 = WASM_VECTOR_LEN;
+            wasm.receive_transfer_closure(retptr, payload, ptr0, len0);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            if (r1) {
+                throw takeObject(r0);
+            }
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
         }
     }
     exports.receive_transfer_closure = receive_transfer_closure;
@@ -518,8 +541,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__address__ProtocolAddress_device_id(that) {
-        const ret = wasm.wire__crate__api__address__ProtocolAddress_device_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__address__ProtocolAddress_device_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__address__ProtocolAddress_device_id = wire__crate__api__address__ProtocolAddress_device_id;
 
@@ -528,8 +551,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__address__ProtocolAddress_name(that) {
-        const ret = wasm.wire__crate__api__address__ProtocolAddress_name(that);
-        return ret;
+        const ret = wasm.wire__crate__api__address__ProtocolAddress_name(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__address__ProtocolAddress_name = wire__crate__api__address__ProtocolAddress_name;
 
@@ -539,10 +562,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__address__ProtocolAddress_new(name, device_id) {
-        const ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__address__ProtocolAddress_new(ptr0, len0, device_id);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__address__ProtocolAddress_new = wire__crate__api__address__ProtocolAddress_new;
 
@@ -551,8 +574,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__bundle__PreKeyBundle_device_id(that) {
-        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_device_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_device_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__bundle__PreKeyBundle_device_id = wire__crate__api__bundle__PreKeyBundle_device_id;
 
@@ -561,8 +584,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__bundle__PreKeyBundle_identity_key(that) {
-        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_identity_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_identity_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__bundle__PreKeyBundle_identity_key = wire__crate__api__bundle__PreKeyBundle_identity_key;
 
@@ -571,8 +594,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__bundle__PreKeyBundle_kyber_pre_key_id(that) {
-        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_kyber_pre_key_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_kyber_pre_key_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__bundle__PreKeyBundle_kyber_pre_key_id = wire__crate__api__bundle__PreKeyBundle_kyber_pre_key_id;
 
@@ -581,8 +604,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__bundle__PreKeyBundle_kyber_pre_key_public(that) {
-        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_kyber_pre_key_public(that);
-        return ret;
+        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_kyber_pre_key_public(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__bundle__PreKeyBundle_kyber_pre_key_public = wire__crate__api__bundle__PreKeyBundle_kyber_pre_key_public;
 
@@ -591,8 +614,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__bundle__PreKeyBundle_kyber_pre_key_signature(that) {
-        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_kyber_pre_key_signature(that);
-        return ret;
+        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_kyber_pre_key_signature(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__bundle__PreKeyBundle_kyber_pre_key_signature = wire__crate__api__bundle__PreKeyBundle_kyber_pre_key_signature;
 
@@ -611,20 +634,20 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__bundle__PreKeyBundle_new(registration_id, device_id, pre_key_id, pre_key_public, signed_pre_key_id, signed_pre_key_public, signed_pre_key_signature, identity_key, kyber_pre_key_id, kyber_pre_key_public, kyber_pre_key_signature) {
-        var ptr0 = isLikeNone(pre_key_public) ? 0 : passArray8ToWasm0(pre_key_public, wasm.__wbindgen_malloc);
+        var ptr0 = isLikeNone(pre_key_public) ? 0 : passArray8ToWasm0(pre_key_public, wasm.__wbindgen_export);
         var len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(signed_pre_key_public, wasm.__wbindgen_malloc);
+        const ptr1 = passArray8ToWasm0(signed_pre_key_public, wasm.__wbindgen_export);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passArray8ToWasm0(signed_pre_key_signature, wasm.__wbindgen_malloc);
+        const ptr2 = passArray8ToWasm0(signed_pre_key_signature, wasm.__wbindgen_export);
         const len2 = WASM_VECTOR_LEN;
-        const ptr3 = passArray8ToWasm0(identity_key, wasm.__wbindgen_malloc);
+        const ptr3 = passArray8ToWasm0(identity_key, wasm.__wbindgen_export);
         const len3 = WASM_VECTOR_LEN;
-        const ptr4 = passArray8ToWasm0(kyber_pre_key_public, wasm.__wbindgen_malloc);
+        const ptr4 = passArray8ToWasm0(kyber_pre_key_public, wasm.__wbindgen_export);
         const len4 = WASM_VECTOR_LEN;
-        const ptr5 = passArray8ToWasm0(kyber_pre_key_signature, wasm.__wbindgen_malloc);
+        const ptr5 = passArray8ToWasm0(kyber_pre_key_signature, wasm.__wbindgen_export);
         const len5 = WASM_VECTOR_LEN;
-        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_new(registration_id, device_id, pre_key_id, ptr0, len0, signed_pre_key_id, ptr1, len1, ptr2, len2, ptr3, len3, kyber_pre_key_id, ptr4, len4, ptr5, len5);
-        return ret;
+        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_new(registration_id, device_id, addHeapObject(pre_key_id), ptr0, len0, signed_pre_key_id, ptr1, len1, ptr2, len2, ptr3, len3, kyber_pre_key_id, ptr4, len4, ptr5, len5);
+        return takeObject(ret);
     }
     exports.wire__crate__api__bundle__PreKeyBundle_new = wire__crate__api__bundle__PreKeyBundle_new;
 
@@ -633,8 +656,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__bundle__PreKeyBundle_pre_key_id(that) {
-        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_pre_key_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_pre_key_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__bundle__PreKeyBundle_pre_key_id = wire__crate__api__bundle__PreKeyBundle_pre_key_id;
 
@@ -643,8 +666,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__bundle__PreKeyBundle_pre_key_public(that) {
-        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_pre_key_public(that);
-        return ret;
+        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_pre_key_public(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__bundle__PreKeyBundle_pre_key_public = wire__crate__api__bundle__PreKeyBundle_pre_key_public;
 
@@ -653,8 +676,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__bundle__PreKeyBundle_registration_id(that) {
-        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_registration_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_registration_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__bundle__PreKeyBundle_registration_id = wire__crate__api__bundle__PreKeyBundle_registration_id;
 
@@ -663,8 +686,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__bundle__PreKeyBundle_signed_pre_key_id(that) {
-        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_signed_pre_key_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_signed_pre_key_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__bundle__PreKeyBundle_signed_pre_key_id = wire__crate__api__bundle__PreKeyBundle_signed_pre_key_id;
 
@@ -673,8 +696,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__bundle__PreKeyBundle_signed_pre_key_public(that) {
-        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_signed_pre_key_public(that);
-        return ret;
+        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_signed_pre_key_public(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__bundle__PreKeyBundle_signed_pre_key_public = wire__crate__api__bundle__PreKeyBundle_signed_pre_key_public;
 
@@ -683,8 +706,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__bundle__PreKeyBundle_signed_pre_key_signature(that) {
-        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_signed_pre_key_signature(that);
-        return ret;
+        const ret = wasm.wire__crate__api__bundle__PreKeyBundle_signed_pre_key_signature(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__bundle__PreKeyBundle_signed_pre_key_signature = wire__crate__api__bundle__PreKeyBundle_signed_pre_key_signature;
 
@@ -696,14 +719,14 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__crypto__Aes256GcmSiv_decrypt(that, ciphertext, nonce, associated_data) {
-        const ptr0 = passArray8ToWasm0(ciphertext, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(ciphertext, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(nonce, wasm.__wbindgen_malloc);
+        const ptr1 = passArray8ToWasm0(nonce, wasm.__wbindgen_export);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passArray8ToWasm0(associated_data, wasm.__wbindgen_malloc);
+        const ptr2 = passArray8ToWasm0(associated_data, wasm.__wbindgen_export);
         const len2 = WASM_VECTOR_LEN;
-        const ret = wasm.wire__crate__api__crypto__Aes256GcmSiv_decrypt(that, ptr0, len0, ptr1, len1, ptr2, len2);
-        return ret;
+        const ret = wasm.wire__crate__api__crypto__Aes256GcmSiv_decrypt(addHeapObject(that), ptr0, len0, ptr1, len1, ptr2, len2);
+        return takeObject(ret);
     }
     exports.wire__crate__api__crypto__Aes256GcmSiv_decrypt = wire__crate__api__crypto__Aes256GcmSiv_decrypt;
 
@@ -715,14 +738,14 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__crypto__Aes256GcmSiv_encrypt(that, plaintext, nonce, associated_data) {
-        const ptr0 = passArray8ToWasm0(plaintext, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(plaintext, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(nonce, wasm.__wbindgen_malloc);
+        const ptr1 = passArray8ToWasm0(nonce, wasm.__wbindgen_export);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passArray8ToWasm0(associated_data, wasm.__wbindgen_malloc);
+        const ptr2 = passArray8ToWasm0(associated_data, wasm.__wbindgen_export);
         const len2 = WASM_VECTOR_LEN;
-        const ret = wasm.wire__crate__api__crypto__Aes256GcmSiv_encrypt(that, ptr0, len0, ptr1, len1, ptr2, len2);
-        return ret;
+        const ret = wasm.wire__crate__api__crypto__Aes256GcmSiv_encrypt(addHeapObject(that), ptr0, len0, ptr1, len1, ptr2, len2);
+        return takeObject(ret);
     }
     exports.wire__crate__api__crypto__Aes256GcmSiv_encrypt = wire__crate__api__crypto__Aes256GcmSiv_encrypt;
 
@@ -731,10 +754,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__crypto__Aes256GcmSiv_new(key) {
-        const ptr0 = passArray8ToWasm0(key, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(key, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__crypto__Aes256GcmSiv_new(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__crypto__Aes256GcmSiv_new = wire__crate__api__crypto__Aes256GcmSiv_new;
 
@@ -743,8 +766,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__crypto__Fingerprint_clone_fingerprint(that) {
-        const ret = wasm.wire__crate__api__crypto__Fingerprint_clone_fingerprint(that);
-        return ret;
+        const ret = wasm.wire__crate__api__crypto__Fingerprint_clone_fingerprint(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__crypto__Fingerprint_clone_fingerprint = wire__crate__api__crypto__Fingerprint_clone_fingerprint;
 
@@ -753,8 +776,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__crypto__Fingerprint_display_string(that) {
-        const ret = wasm.wire__crate__api__crypto__Fingerprint_display_string(that);
-        return ret;
+        const ret = wasm.wire__crate__api__crypto__Fingerprint_display_string(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__crypto__Fingerprint_display_string = wire__crate__api__crypto__Fingerprint_display_string;
 
@@ -768,16 +791,16 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__crypto__Fingerprint_new(iterations, version, local_identifier, local_public_key, remote_identifier, remote_public_key) {
-        const ptr0 = passArray8ToWasm0(local_identifier, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(local_identifier, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(local_public_key, wasm.__wbindgen_malloc);
+        const ptr1 = passArray8ToWasm0(local_public_key, wasm.__wbindgen_export);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passArray8ToWasm0(remote_identifier, wasm.__wbindgen_malloc);
+        const ptr2 = passArray8ToWasm0(remote_identifier, wasm.__wbindgen_export);
         const len2 = WASM_VECTOR_LEN;
-        const ptr3 = passArray8ToWasm0(remote_public_key, wasm.__wbindgen_malloc);
+        const ptr3 = passArray8ToWasm0(remote_public_key, wasm.__wbindgen_export);
         const len3 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__crypto__Fingerprint_new(iterations, version, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__crypto__Fingerprint_new = wire__crate__api__crypto__Fingerprint_new;
 
@@ -786,8 +809,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__crypto__Fingerprint_scannable_encoding(that) {
-        const ret = wasm.wire__crate__api__crypto__Fingerprint_scannable_encoding(that);
-        return ret;
+        const ret = wasm.wire__crate__api__crypto__Fingerprint_scannable_encoding(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__crypto__Fingerprint_scannable_encoding = wire__crate__api__crypto__Fingerprint_scannable_encoding;
 
@@ -797,12 +820,12 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__crypto__fingerprint_compare(fingerprint1, fingerprint2) {
-        const ptr0 = passArray8ToWasm0(fingerprint1, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(fingerprint1, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(fingerprint2, wasm.__wbindgen_malloc);
+        const ptr1 = passArray8ToWasm0(fingerprint2, wasm.__wbindgen_export);
         const len1 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__crypto__fingerprint_compare(ptr0, len0, ptr1, len1);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__crypto__fingerprint_compare = wire__crate__api__crypto__fingerprint_compare;
 
@@ -814,14 +837,14 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__crypto__hkdf_derive(output_length, input_key_material, salt, info) {
-        const ptr0 = passArray8ToWasm0(input_key_material, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(input_key_material, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(salt, wasm.__wbindgen_malloc);
+        const ptr1 = passArray8ToWasm0(salt, wasm.__wbindgen_export);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passArray8ToWasm0(info, wasm.__wbindgen_malloc);
+        const ptr2 = passArray8ToWasm0(info, wasm.__wbindgen_export);
         const len2 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__crypto__hkdf_derive(output_length, ptr0, len0, ptr1, len1, ptr2, len2);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__crypto__hkdf_derive = wire__crate__api__crypto__hkdf_derive;
 
@@ -835,11 +858,11 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {any} get_identity_key_pair
      */
     function wire__crate__api__group_session__create_sender_key_distribution_message_with_callbacks(port_, sender_name, sender_device_id, distribution_id, load_sender_key, store_sender_key, get_identity_key_pair) {
-        const ptr0 = passStringToWasm0(sender_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(sender_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(distribution_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passStringToWasm0(distribution_id, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len1 = WASM_VECTOR_LEN;
-        wasm.wire__crate__api__group_session__create_sender_key_distribution_message_with_callbacks(port_, ptr0, len0, sender_device_id, ptr1, len1, load_sender_key, store_sender_key, get_identity_key_pair);
+        wasm.wire__crate__api__group_session__create_sender_key_distribution_message_with_callbacks(addHeapObject(port_), ptr0, len0, sender_device_id, ptr1, len1, addHeapObject(load_sender_key), addHeapObject(store_sender_key), addHeapObject(get_identity_key_pair));
     }
     exports.wire__crate__api__group_session__create_sender_key_distribution_message_with_callbacks = wire__crate__api__group_session__create_sender_key_distribution_message_with_callbacks;
 
@@ -853,13 +876,13 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {any} store_sender_key
      */
     function wire__crate__api__group_session__group_decrypt_with_callbacks(port_, sender_name, sender_device_id, distribution_id, ciphertext, load_sender_key, store_sender_key) {
-        const ptr0 = passStringToWasm0(sender_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(sender_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(distribution_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passStringToWasm0(distribution_id, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passArray8ToWasm0(ciphertext, wasm.__wbindgen_malloc);
+        const ptr2 = passArray8ToWasm0(ciphertext, wasm.__wbindgen_export);
         const len2 = WASM_VECTOR_LEN;
-        wasm.wire__crate__api__group_session__group_decrypt_with_callbacks(port_, ptr0, len0, sender_device_id, ptr1, len1, ptr2, len2, load_sender_key, store_sender_key);
+        wasm.wire__crate__api__group_session__group_decrypt_with_callbacks(addHeapObject(port_), ptr0, len0, sender_device_id, ptr1, len1, ptr2, len2, addHeapObject(load_sender_key), addHeapObject(store_sender_key));
     }
     exports.wire__crate__api__group_session__group_decrypt_with_callbacks = wire__crate__api__group_session__group_decrypt_with_callbacks;
 
@@ -874,13 +897,13 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {any} get_identity_key_pair
      */
     function wire__crate__api__group_session__group_encrypt_with_callbacks(port_, sender_name, sender_device_id, distribution_id, plaintext, load_sender_key, store_sender_key, get_identity_key_pair) {
-        const ptr0 = passStringToWasm0(sender_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(sender_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(distribution_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passStringToWasm0(distribution_id, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passArray8ToWasm0(plaintext, wasm.__wbindgen_malloc);
+        const ptr2 = passArray8ToWasm0(plaintext, wasm.__wbindgen_export);
         const len2 = WASM_VECTOR_LEN;
-        wasm.wire__crate__api__group_session__group_encrypt_with_callbacks(port_, ptr0, len0, sender_device_id, ptr1, len1, ptr2, len2, load_sender_key, store_sender_key, get_identity_key_pair);
+        wasm.wire__crate__api__group_session__group_encrypt_with_callbacks(addHeapObject(port_), ptr0, len0, sender_device_id, ptr1, len1, ptr2, len2, addHeapObject(load_sender_key), addHeapObject(store_sender_key), addHeapObject(get_identity_key_pair));
     }
     exports.wire__crate__api__group_session__group_encrypt_with_callbacks = wire__crate__api__group_session__group_encrypt_with_callbacks;
 
@@ -894,13 +917,13 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {any} store_sender_key
      */
     function wire__crate__api__group_session__process_sender_key_distribution_message_with_callbacks(port_, sender_name, sender_device_id, distribution_id, distribution_message, load_sender_key, store_sender_key) {
-        const ptr0 = passStringToWasm0(sender_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(sender_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(distribution_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passStringToWasm0(distribution_id, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passArray8ToWasm0(distribution_message, wasm.__wbindgen_malloc);
+        const ptr2 = passArray8ToWasm0(distribution_message, wasm.__wbindgen_export);
         const len2 = WASM_VECTOR_LEN;
-        wasm.wire__crate__api__group_session__process_sender_key_distribution_message_with_callbacks(port_, ptr0, len0, sender_device_id, ptr1, len1, ptr2, len2, load_sender_key, store_sender_key);
+        wasm.wire__crate__api__group_session__process_sender_key_distribution_message_with_callbacks(addHeapObject(port_), ptr0, len0, sender_device_id, ptr1, len1, ptr2, len2, addHeapObject(load_sender_key), addHeapObject(store_sender_key));
     }
     exports.wire__crate__api__group_session__process_sender_key_distribution_message_with_callbacks = wire__crate__api__group_session__process_sender_key_distribution_message_with_callbacks;
 
@@ -909,10 +932,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__init__init_libsignal(_library_path) {
-        const ptr0 = passStringToWasm0(_library_path, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(_library_path, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__init__init_libsignal(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__init__init_libsignal = wire__crate__api__init__init_libsignal;
 
@@ -921,7 +944,7 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      */
     function wire__crate__api__init__is_libsignal_initialized() {
         const ret = wasm.wire__crate__api__init__is_libsignal_initialized();
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__init__is_libsignal_initialized = wire__crate__api__init__is_libsignal_initialized;
 
@@ -930,10 +953,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__IdentityKeyPair_deserialize(bytes) {
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__keys__IdentityKeyPair_deserialize(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__IdentityKeyPair_deserialize = wire__crate__api__keys__IdentityKeyPair_deserialize;
 
@@ -943,8 +966,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__IdentityKeyPair_from_keys(private_key, public_key) {
-        const ret = wasm.wire__crate__api__keys__IdentityKeyPair_from_keys(private_key, public_key);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__IdentityKeyPair_from_keys(addHeapObject(private_key), addHeapObject(public_key));
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__IdentityKeyPair_from_keys = wire__crate__api__keys__IdentityKeyPair_from_keys;
 
@@ -953,7 +976,7 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      */
     function wire__crate__api__keys__IdentityKeyPair_generate() {
         const ret = wasm.wire__crate__api__keys__IdentityKeyPair_generate();
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__IdentityKeyPair_generate = wire__crate__api__keys__IdentityKeyPair_generate;
 
@@ -962,8 +985,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__IdentityKeyPair_private_key(that) {
-        const ret = wasm.wire__crate__api__keys__IdentityKeyPair_private_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__IdentityKeyPair_private_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__IdentityKeyPair_private_key = wire__crate__api__keys__IdentityKeyPair_private_key;
 
@@ -972,8 +995,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__IdentityKeyPair_public_key(that) {
-        const ret = wasm.wire__crate__api__keys__IdentityKeyPair_public_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__IdentityKeyPair_public_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__IdentityKeyPair_public_key = wire__crate__api__keys__IdentityKeyPair_public_key;
 
@@ -982,8 +1005,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__IdentityKeyPair_serialize(that) {
-        const ret = wasm.wire__crate__api__keys__IdentityKeyPair_serialize(that);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__IdentityKeyPair_serialize(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__IdentityKeyPair_serialize = wire__crate__api__keys__IdentityKeyPair_serialize;
 
@@ -993,10 +1016,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__IdentityKeyPair_sign(that, message) {
-        const ptr0 = passArray8ToWasm0(message, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(message, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wire__crate__api__keys__IdentityKeyPair_sign(that, ptr0, len0);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__IdentityKeyPair_sign(addHeapObject(that), ptr0, len0);
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__IdentityKeyPair_sign = wire__crate__api__keys__IdentityKeyPair_sign;
 
@@ -1006,8 +1029,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__IdentityKeyPair_sign_alternate_identity(that, other_identity) {
-        const ret = wasm.wire__crate__api__keys__IdentityKeyPair_sign_alternate_identity(that, other_identity);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__IdentityKeyPair_sign_alternate_identity(addHeapObject(that), addHeapObject(other_identity));
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__IdentityKeyPair_sign_alternate_identity = wire__crate__api__keys__IdentityKeyPair_sign_alternate_identity;
 
@@ -1017,8 +1040,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__PrivateKey_agree(that, public_key) {
-        const ret = wasm.wire__crate__api__keys__PrivateKey_agree(that, public_key);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__PrivateKey_agree(addHeapObject(that), addHeapObject(public_key));
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__PrivateKey_agree = wire__crate__api__keys__PrivateKey_agree;
 
@@ -1027,8 +1050,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__PrivateKey_clone_key(that) {
-        const ret = wasm.wire__crate__api__keys__PrivateKey_clone_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__PrivateKey_clone_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__PrivateKey_clone_key = wire__crate__api__keys__PrivateKey_clone_key;
 
@@ -1037,10 +1060,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__PrivateKey_deserialize(bytes) {
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__keys__PrivateKey_deserialize(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__PrivateKey_deserialize = wire__crate__api__keys__PrivateKey_deserialize;
 
@@ -1049,7 +1072,7 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      */
     function wire__crate__api__keys__PrivateKey_generate() {
         const ret = wasm.wire__crate__api__keys__PrivateKey_generate();
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__PrivateKey_generate = wire__crate__api__keys__PrivateKey_generate;
 
@@ -1058,8 +1081,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__PrivateKey_get_public_key(that) {
-        const ret = wasm.wire__crate__api__keys__PrivateKey_get_public_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__PrivateKey_get_public_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__PrivateKey_get_public_key = wire__crate__api__keys__PrivateKey_get_public_key;
 
@@ -1068,8 +1091,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__PrivateKey_serialize(that) {
-        const ret = wasm.wire__crate__api__keys__PrivateKey_serialize(that);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__PrivateKey_serialize(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__PrivateKey_serialize = wire__crate__api__keys__PrivateKey_serialize;
 
@@ -1079,10 +1102,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__PrivateKey_sign(that, message) {
-        const ptr0 = passArray8ToWasm0(message, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(message, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wire__crate__api__keys__PrivateKey_sign(that, ptr0, len0);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__PrivateKey_sign(addHeapObject(that), ptr0, len0);
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__PrivateKey_sign = wire__crate__api__keys__PrivateKey_sign;
 
@@ -1091,8 +1114,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__PublicKey_clone_key(that) {
-        const ret = wasm.wire__crate__api__keys__PublicKey_clone_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__PublicKey_clone_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__PublicKey_clone_key = wire__crate__api__keys__PublicKey_clone_key;
 
@@ -1102,8 +1125,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__PublicKey_compare(that, other) {
-        const ret = wasm.wire__crate__api__keys__PublicKey_compare(that, other);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__PublicKey_compare(addHeapObject(that), addHeapObject(other));
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__PublicKey_compare = wire__crate__api__keys__PublicKey_compare;
 
@@ -1112,10 +1135,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__PublicKey_deserialize(bytes) {
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__keys__PublicKey_deserialize(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__PublicKey_deserialize = wire__crate__api__keys__PublicKey_deserialize;
 
@@ -1125,8 +1148,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__PublicKey_equals(that, other) {
-        const ret = wasm.wire__crate__api__keys__PublicKey_equals(that, other);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__PublicKey_equals(addHeapObject(that), addHeapObject(other));
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__PublicKey_equals = wire__crate__api__keys__PublicKey_equals;
 
@@ -1135,8 +1158,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__PublicKey_get_public_key_bytes(that) {
-        const ret = wasm.wire__crate__api__keys__PublicKey_get_public_key_bytes(that);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__PublicKey_get_public_key_bytes(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__PublicKey_get_public_key_bytes = wire__crate__api__keys__PublicKey_get_public_key_bytes;
 
@@ -1145,8 +1168,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__PublicKey_serialize(that) {
-        const ret = wasm.wire__crate__api__keys__PublicKey_serialize(that);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__PublicKey_serialize(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__PublicKey_serialize = wire__crate__api__keys__PublicKey_serialize;
 
@@ -1157,12 +1180,12 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__PublicKey_verify(that, message, signature) {
-        const ptr0 = passArray8ToWasm0(message, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(message, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(signature, wasm.__wbindgen_malloc);
+        const ptr1 = passArray8ToWasm0(signature, wasm.__wbindgen_export);
         const len1 = WASM_VECTOR_LEN;
-        const ret = wasm.wire__crate__api__keys__PublicKey_verify(that, ptr0, len0, ptr1, len1);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__PublicKey_verify(addHeapObject(that), ptr0, len0, ptr1, len1);
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__PublicKey_verify = wire__crate__api__keys__PublicKey_verify;
 
@@ -1172,8 +1195,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__identity_keypair_serialize_raw(public_key, private_key) {
-        const ret = wasm.wire__crate__api__keys__identity_keypair_serialize_raw(public_key, private_key);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__identity_keypair_serialize_raw(addHeapObject(public_key), addHeapObject(private_key));
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__identity_keypair_serialize_raw = wire__crate__api__keys__identity_keypair_serialize_raw;
 
@@ -1184,8 +1207,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__keys__identity_keypair_sign_alternate_identity_raw(public_key, private_key, other_identity) {
-        const ret = wasm.wire__crate__api__keys__identity_keypair_sign_alternate_identity_raw(public_key, private_key, other_identity);
-        return ret;
+        const ret = wasm.wire__crate__api__keys__identity_keypair_sign_alternate_identity_raw(addHeapObject(public_key), addHeapObject(private_key), addHeapObject(other_identity));
+        return takeObject(ret);
     }
     exports.wire__crate__api__keys__identity_keypair_sign_alternate_identity_raw = wire__crate__api__keys__identity_keypair_sign_alternate_identity_raw;
 
@@ -1194,8 +1217,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberKeyPair_clone_key(that) {
-        const ret = wasm.wire__crate__api__kyber__KyberKeyPair_clone_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberKeyPair_clone_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberKeyPair_clone_key = wire__crate__api__kyber__KyberKeyPair_clone_key;
 
@@ -1205,8 +1228,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberKeyPair_from_keys(public_key, secret_key) {
-        const ret = wasm.wire__crate__api__kyber__KyberKeyPair_from_keys(public_key, secret_key);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberKeyPair_from_keys(addHeapObject(public_key), addHeapObject(secret_key));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberKeyPair_from_keys = wire__crate__api__kyber__KyberKeyPair_from_keys;
 
@@ -1215,7 +1238,7 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      */
     function wire__crate__api__kyber__KyberKeyPair_generate() {
         const ret = wasm.wire__crate__api__kyber__KyberKeyPair_generate();
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberKeyPair_generate = wire__crate__api__kyber__KyberKeyPair_generate;
 
@@ -1224,8 +1247,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberKeyPair_get_public_key(that) {
-        const ret = wasm.wire__crate__api__kyber__KyberKeyPair_get_public_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberKeyPair_get_public_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberKeyPair_get_public_key = wire__crate__api__kyber__KyberKeyPair_get_public_key;
 
@@ -1234,8 +1257,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberKeyPair_get_secret_key(that) {
-        const ret = wasm.wire__crate__api__kyber__KyberKeyPair_get_secret_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberKeyPair_get_secret_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberKeyPair_get_secret_key = wire__crate__api__kyber__KyberKeyPair_get_secret_key;
 
@@ -1244,8 +1267,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberPreKeyRecord_clone_record(that) {
-        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_clone_record(that);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_clone_record(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberPreKeyRecord_clone_record = wire__crate__api__kyber__KyberPreKeyRecord_clone_record;
 
@@ -1257,10 +1280,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberPreKeyRecord_create(id, timestamp, key_pair, signature) {
-        const ptr0 = passArray8ToWasm0(signature, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(signature, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_create(id, timestamp, key_pair, ptr0, len0);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_create(id, addHeapObject(timestamp), addHeapObject(key_pair), ptr0, len0);
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberPreKeyRecord_create = wire__crate__api__kyber__KyberPreKeyRecord_create;
 
@@ -1269,10 +1292,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberPreKeyRecord_deserialize(bytes) {
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_deserialize(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberPreKeyRecord_deserialize = wire__crate__api__kyber__KyberPreKeyRecord_deserialize;
 
@@ -1281,8 +1304,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberPreKeyRecord_get_key_pair(that) {
-        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_get_key_pair(that);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_get_key_pair(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberPreKeyRecord_get_key_pair = wire__crate__api__kyber__KyberPreKeyRecord_get_key_pair;
 
@@ -1291,8 +1314,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberPreKeyRecord_get_public_key(that) {
-        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_get_public_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_get_public_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberPreKeyRecord_get_public_key = wire__crate__api__kyber__KyberPreKeyRecord_get_public_key;
 
@@ -1301,8 +1324,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberPreKeyRecord_get_secret_key(that) {
-        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_get_secret_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_get_secret_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberPreKeyRecord_get_secret_key = wire__crate__api__kyber__KyberPreKeyRecord_get_secret_key;
 
@@ -1311,8 +1334,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberPreKeyRecord_id(that) {
-        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberPreKeyRecord_id = wire__crate__api__kyber__KyberPreKeyRecord_id;
 
@@ -1321,8 +1344,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberPreKeyRecord_serialize(that) {
-        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_serialize(that);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_serialize(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberPreKeyRecord_serialize = wire__crate__api__kyber__KyberPreKeyRecord_serialize;
 
@@ -1331,8 +1354,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberPreKeyRecord_signature(that) {
-        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_signature(that);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_signature(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberPreKeyRecord_signature = wire__crate__api__kyber__KyberPreKeyRecord_signature;
 
@@ -1341,8 +1364,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberPreKeyRecord_timestamp(that) {
-        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_timestamp(that);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberPreKeyRecord_timestamp(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberPreKeyRecord_timestamp = wire__crate__api__kyber__KyberPreKeyRecord_timestamp;
 
@@ -1351,8 +1374,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberPublicKey_clone_key(that) {
-        const ret = wasm.wire__crate__api__kyber__KyberPublicKey_clone_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberPublicKey_clone_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberPublicKey_clone_key = wire__crate__api__kyber__KyberPublicKey_clone_key;
 
@@ -1361,10 +1384,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberPublicKey_deserialize(bytes) {
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__kyber__KyberPublicKey_deserialize(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberPublicKey_deserialize = wire__crate__api__kyber__KyberPublicKey_deserialize;
 
@@ -1374,8 +1397,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberPublicKey_equals(that, other) {
-        const ret = wasm.wire__crate__api__kyber__KyberPublicKey_equals(that, other);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberPublicKey_equals(addHeapObject(that), addHeapObject(other));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberPublicKey_equals = wire__crate__api__kyber__KyberPublicKey_equals;
 
@@ -1384,8 +1407,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberPublicKey_serialize(that) {
-        const ret = wasm.wire__crate__api__kyber__KyberPublicKey_serialize(that);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberPublicKey_serialize(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberPublicKey_serialize = wire__crate__api__kyber__KyberPublicKey_serialize;
 
@@ -1394,8 +1417,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberSecretKey_clone_key(that) {
-        const ret = wasm.wire__crate__api__kyber__KyberSecretKey_clone_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberSecretKey_clone_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberSecretKey_clone_key = wire__crate__api__kyber__KyberSecretKey_clone_key;
 
@@ -1404,10 +1427,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberSecretKey_deserialize(bytes) {
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__kyber__KyberSecretKey_deserialize(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberSecretKey_deserialize = wire__crate__api__kyber__KyberSecretKey_deserialize;
 
@@ -1416,8 +1439,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__kyber__KyberSecretKey_serialize(that) {
-        const ret = wasm.wire__crate__api__kyber__KyberSecretKey_serialize(that);
-        return ret;
+        const ret = wasm.wire__crate__api__kyber__KyberSecretKey_serialize(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__kyber__KyberSecretKey_serialize = wire__crate__api__kyber__KyberSecretKey_serialize;
 
@@ -1426,8 +1449,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__DecryptionErrorMessage_clone_message(that) {
-        const ret = wasm.wire__crate__api__message__DecryptionErrorMessage_clone_message(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__DecryptionErrorMessage_clone_message(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__DecryptionErrorMessage_clone_message = wire__crate__api__message__DecryptionErrorMessage_clone_message;
 
@@ -1436,10 +1459,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__DecryptionErrorMessage_deserialize(bytes) {
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__message__DecryptionErrorMessage_deserialize(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__DecryptionErrorMessage_deserialize = wire__crate__api__message__DecryptionErrorMessage_deserialize;
 
@@ -1448,8 +1471,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__DecryptionErrorMessage_device_id(that) {
-        const ret = wasm.wire__crate__api__message__DecryptionErrorMessage_device_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__DecryptionErrorMessage_device_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__DecryptionErrorMessage_device_id = wire__crate__api__message__DecryptionErrorMessage_device_id;
 
@@ -1458,10 +1481,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__DecryptionErrorMessage_extract_from_serialized_content(bytes) {
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__message__DecryptionErrorMessage_extract_from_serialized_content(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__DecryptionErrorMessage_extract_from_serialized_content = wire__crate__api__message__DecryptionErrorMessage_extract_from_serialized_content;
 
@@ -1473,10 +1496,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__DecryptionErrorMessage_for_original_message(original_bytes, message_type, timestamp, original_sender_device_id) {
-        const ptr0 = passArray8ToWasm0(original_bytes, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(original_bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wire__crate__api__message__DecryptionErrorMessage_for_original_message(ptr0, len0, message_type, timestamp, original_sender_device_id);
-        return ret;
+        const ret = wasm.wire__crate__api__message__DecryptionErrorMessage_for_original_message(ptr0, len0, message_type, addHeapObject(timestamp), original_sender_device_id);
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__DecryptionErrorMessage_for_original_message = wire__crate__api__message__DecryptionErrorMessage_for_original_message;
 
@@ -1485,8 +1508,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__DecryptionErrorMessage_ratchet_key(that) {
-        const ret = wasm.wire__crate__api__message__DecryptionErrorMessage_ratchet_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__DecryptionErrorMessage_ratchet_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__DecryptionErrorMessage_ratchet_key = wire__crate__api__message__DecryptionErrorMessage_ratchet_key;
 
@@ -1495,8 +1518,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__DecryptionErrorMessage_serialize(that) {
-        const ret = wasm.wire__crate__api__message__DecryptionErrorMessage_serialize(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__DecryptionErrorMessage_serialize(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__DecryptionErrorMessage_serialize = wire__crate__api__message__DecryptionErrorMessage_serialize;
 
@@ -1505,8 +1528,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__DecryptionErrorMessage_timestamp(that) {
-        const ret = wasm.wire__crate__api__message__DecryptionErrorMessage_timestamp(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__DecryptionErrorMessage_timestamp(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__DecryptionErrorMessage_timestamp = wire__crate__api__message__DecryptionErrorMessage_timestamp;
 
@@ -1515,8 +1538,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PlaintextContent_body(that) {
-        const ret = wasm.wire__crate__api__message__PlaintextContent_body(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__PlaintextContent_body(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PlaintextContent_body = wire__crate__api__message__PlaintextContent_body;
 
@@ -1525,8 +1548,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PlaintextContent_clone_message(that) {
-        const ret = wasm.wire__crate__api__message__PlaintextContent_clone_message(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__PlaintextContent_clone_message(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PlaintextContent_clone_message = wire__crate__api__message__PlaintextContent_clone_message;
 
@@ -1535,10 +1558,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PlaintextContent_deserialize(data) {
-        const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__message__PlaintextContent_deserialize(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PlaintextContent_deserialize = wire__crate__api__message__PlaintextContent_deserialize;
 
@@ -1547,8 +1570,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PlaintextContent_from_decryption_error_message(message) {
-        const ret = wasm.wire__crate__api__message__PlaintextContent_from_decryption_error_message(message);
-        return ret;
+        const ret = wasm.wire__crate__api__message__PlaintextContent_from_decryption_error_message(addHeapObject(message));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PlaintextContent_from_decryption_error_message = wire__crate__api__message__PlaintextContent_from_decryption_error_message;
 
@@ -1557,8 +1580,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PlaintextContent_serialize(that) {
-        const ret = wasm.wire__crate__api__message__PlaintextContent_serialize(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__PlaintextContent_serialize(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PlaintextContent_serialize = wire__crate__api__message__PlaintextContent_serialize;
 
@@ -1567,8 +1590,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PreKeySignalMessage_base_key(that) {
-        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_base_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_base_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PreKeySignalMessage_base_key = wire__crate__api__message__PreKeySignalMessage_base_key;
 
@@ -1577,8 +1600,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PreKeySignalMessage_clone_message(that) {
-        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_clone_message(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_clone_message(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PreKeySignalMessage_clone_message = wire__crate__api__message__PreKeySignalMessage_clone_message;
 
@@ -1587,10 +1610,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PreKeySignalMessage_deserialize(data) {
-        const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__message__PreKeySignalMessage_deserialize(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PreKeySignalMessage_deserialize = wire__crate__api__message__PreKeySignalMessage_deserialize;
 
@@ -1599,8 +1622,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PreKeySignalMessage_identity_key(that) {
-        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_identity_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_identity_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PreKeySignalMessage_identity_key = wire__crate__api__message__PreKeySignalMessage_identity_key;
 
@@ -1609,8 +1632,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PreKeySignalMessage_kyber_ciphertext(that) {
-        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_kyber_ciphertext(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_kyber_ciphertext(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PreKeySignalMessage_kyber_ciphertext = wire__crate__api__message__PreKeySignalMessage_kyber_ciphertext;
 
@@ -1619,8 +1642,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PreKeySignalMessage_kyber_pre_key_id(that) {
-        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_kyber_pre_key_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_kyber_pre_key_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PreKeySignalMessage_kyber_pre_key_id = wire__crate__api__message__PreKeySignalMessage_kyber_pre_key_id;
 
@@ -1629,8 +1652,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PreKeySignalMessage_message(that) {
-        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_message(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_message(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PreKeySignalMessage_message = wire__crate__api__message__PreKeySignalMessage_message;
 
@@ -1639,8 +1662,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PreKeySignalMessage_message_version(that) {
-        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_message_version(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_message_version(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PreKeySignalMessage_message_version = wire__crate__api__message__PreKeySignalMessage_message_version;
 
@@ -1649,8 +1672,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PreKeySignalMessage_pre_key_id(that) {
-        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_pre_key_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_pre_key_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PreKeySignalMessage_pre_key_id = wire__crate__api__message__PreKeySignalMessage_pre_key_id;
 
@@ -1659,8 +1682,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PreKeySignalMessage_registration_id(that) {
-        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_registration_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_registration_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PreKeySignalMessage_registration_id = wire__crate__api__message__PreKeySignalMessage_registration_id;
 
@@ -1669,8 +1692,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PreKeySignalMessage_serialize(that) {
-        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_serialize(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_serialize(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PreKeySignalMessage_serialize = wire__crate__api__message__PreKeySignalMessage_serialize;
 
@@ -1679,8 +1702,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__PreKeySignalMessage_signed_pre_key_id(that) {
-        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_signed_pre_key_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__PreKeySignalMessage_signed_pre_key_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__PreKeySignalMessage_signed_pre_key_id = wire__crate__api__message__PreKeySignalMessage_signed_pre_key_id;
 
@@ -1689,8 +1712,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyDistributionMessage_chain_id(that) {
-        const ret = wasm.wire__crate__api__message__SenderKeyDistributionMessage_chain_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SenderKeyDistributionMessage_chain_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyDistributionMessage_chain_id = wire__crate__api__message__SenderKeyDistributionMessage_chain_id;
 
@@ -1699,8 +1722,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyDistributionMessage_clone_message(that) {
-        const ret = wasm.wire__crate__api__message__SenderKeyDistributionMessage_clone_message(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SenderKeyDistributionMessage_clone_message(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyDistributionMessage_clone_message = wire__crate__api__message__SenderKeyDistributionMessage_clone_message;
 
@@ -1709,10 +1732,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyDistributionMessage_deserialize(data) {
-        const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__message__SenderKeyDistributionMessage_deserialize(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyDistributionMessage_deserialize = wire__crate__api__message__SenderKeyDistributionMessage_deserialize;
 
@@ -1721,8 +1744,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyDistributionMessage_distribution_id(that) {
-        const ret = wasm.wire__crate__api__message__SenderKeyDistributionMessage_distribution_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SenderKeyDistributionMessage_distribution_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyDistributionMessage_distribution_id = wire__crate__api__message__SenderKeyDistributionMessage_distribution_id;
 
@@ -1731,8 +1754,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyDistributionMessage_iteration(that) {
-        const ret = wasm.wire__crate__api__message__SenderKeyDistributionMessage_iteration(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SenderKeyDistributionMessage_iteration(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyDistributionMessage_iteration = wire__crate__api__message__SenderKeyDistributionMessage_iteration;
 
@@ -1741,8 +1764,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyDistributionMessage_message_version(that) {
-        const ret = wasm.wire__crate__api__message__SenderKeyDistributionMessage_message_version(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SenderKeyDistributionMessage_message_version(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyDistributionMessage_message_version = wire__crate__api__message__SenderKeyDistributionMessage_message_version;
 
@@ -1751,8 +1774,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyDistributionMessage_serialize(that) {
-        const ret = wasm.wire__crate__api__message__SenderKeyDistributionMessage_serialize(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SenderKeyDistributionMessage_serialize(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyDistributionMessage_serialize = wire__crate__api__message__SenderKeyDistributionMessage_serialize;
 
@@ -1761,8 +1784,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyDistributionMessage_signing_key(that) {
-        const ret = wasm.wire__crate__api__message__SenderKeyDistributionMessage_signing_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SenderKeyDistributionMessage_signing_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyDistributionMessage_signing_key = wire__crate__api__message__SenderKeyDistributionMessage_signing_key;
 
@@ -1771,8 +1794,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyMessage_chain_id(that) {
-        const ret = wasm.wire__crate__api__message__SenderKeyMessage_chain_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SenderKeyMessage_chain_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyMessage_chain_id = wire__crate__api__message__SenderKeyMessage_chain_id;
 
@@ -1781,8 +1804,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyMessage_ciphertext(that) {
-        const ret = wasm.wire__crate__api__message__SenderKeyMessage_ciphertext(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SenderKeyMessage_ciphertext(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyMessage_ciphertext = wire__crate__api__message__SenderKeyMessage_ciphertext;
 
@@ -1791,8 +1814,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyMessage_clone_message(that) {
-        const ret = wasm.wire__crate__api__message__SenderKeyMessage_clone_message(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SenderKeyMessage_clone_message(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyMessage_clone_message = wire__crate__api__message__SenderKeyMessage_clone_message;
 
@@ -1801,10 +1824,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyMessage_deserialize(data) {
-        const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__message__SenderKeyMessage_deserialize(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyMessage_deserialize = wire__crate__api__message__SenderKeyMessage_deserialize;
 
@@ -1813,8 +1836,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyMessage_distribution_id(that) {
-        const ret = wasm.wire__crate__api__message__SenderKeyMessage_distribution_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SenderKeyMessage_distribution_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyMessage_distribution_id = wire__crate__api__message__SenderKeyMessage_distribution_id;
 
@@ -1823,8 +1846,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyMessage_iteration(that) {
-        const ret = wasm.wire__crate__api__message__SenderKeyMessage_iteration(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SenderKeyMessage_iteration(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyMessage_iteration = wire__crate__api__message__SenderKeyMessage_iteration;
 
@@ -1833,8 +1856,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyMessage_message_version(that) {
-        const ret = wasm.wire__crate__api__message__SenderKeyMessage_message_version(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SenderKeyMessage_message_version(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyMessage_message_version = wire__crate__api__message__SenderKeyMessage_message_version;
 
@@ -1843,8 +1866,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyMessage_serialize(that) {
-        const ret = wasm.wire__crate__api__message__SenderKeyMessage_serialize(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SenderKeyMessage_serialize(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyMessage_serialize = wire__crate__api__message__SenderKeyMessage_serialize;
 
@@ -1854,10 +1877,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SenderKeyMessage_verify_signature(that, signature_key) {
-        const ptr0 = passArray8ToWasm0(signature_key, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(signature_key, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wire__crate__api__message__SenderKeyMessage_verify_signature(that, ptr0, len0);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SenderKeyMessage_verify_signature(addHeapObject(that), ptr0, len0);
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SenderKeyMessage_verify_signature = wire__crate__api__message__SenderKeyMessage_verify_signature;
 
@@ -1866,8 +1889,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SignalMessage_body(that) {
-        const ret = wasm.wire__crate__api__message__SignalMessage_body(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SignalMessage_body(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SignalMessage_body = wire__crate__api__message__SignalMessage_body;
 
@@ -1876,8 +1899,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SignalMessage_clone_message(that) {
-        const ret = wasm.wire__crate__api__message__SignalMessage_clone_message(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SignalMessage_clone_message(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SignalMessage_clone_message = wire__crate__api__message__SignalMessage_clone_message;
 
@@ -1886,8 +1909,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SignalMessage_counter(that) {
-        const ret = wasm.wire__crate__api__message__SignalMessage_counter(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SignalMessage_counter(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SignalMessage_counter = wire__crate__api__message__SignalMessage_counter;
 
@@ -1896,10 +1919,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SignalMessage_deserialize(data) {
-        const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__message__SignalMessage_deserialize(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SignalMessage_deserialize = wire__crate__api__message__SignalMessage_deserialize;
 
@@ -1908,8 +1931,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SignalMessage_message_version(that) {
-        const ret = wasm.wire__crate__api__message__SignalMessage_message_version(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SignalMessage_message_version(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SignalMessage_message_version = wire__crate__api__message__SignalMessage_message_version;
 
@@ -1918,8 +1941,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SignalMessage_pq_ratchet(that) {
-        const ret = wasm.wire__crate__api__message__SignalMessage_pq_ratchet(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SignalMessage_pq_ratchet(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SignalMessage_pq_ratchet = wire__crate__api__message__SignalMessage_pq_ratchet;
 
@@ -1928,8 +1951,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SignalMessage_sender_ratchet_key(that) {
-        const ret = wasm.wire__crate__api__message__SignalMessage_sender_ratchet_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SignalMessage_sender_ratchet_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SignalMessage_sender_ratchet_key = wire__crate__api__message__SignalMessage_sender_ratchet_key;
 
@@ -1938,8 +1961,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SignalMessage_serialize(that) {
-        const ret = wasm.wire__crate__api__message__SignalMessage_serialize(that);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SignalMessage_serialize(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SignalMessage_serialize = wire__crate__api__message__SignalMessage_serialize;
 
@@ -1955,18 +1978,18 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__message__SignalMessage_verify_mac(that, sender_address_name, sender_address_device_id, recipient_address_name, recipient_address_device_id, sender_identity_key, receiver_identity_key, mac_key) {
-        const ptr0 = passStringToWasm0(sender_address_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(sender_address_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(recipient_address_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passStringToWasm0(recipient_address_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passArray8ToWasm0(sender_identity_key, wasm.__wbindgen_malloc);
+        const ptr2 = passArray8ToWasm0(sender_identity_key, wasm.__wbindgen_export);
         const len2 = WASM_VECTOR_LEN;
-        const ptr3 = passArray8ToWasm0(receiver_identity_key, wasm.__wbindgen_malloc);
+        const ptr3 = passArray8ToWasm0(receiver_identity_key, wasm.__wbindgen_export);
         const len3 = WASM_VECTOR_LEN;
-        const ptr4 = passArray8ToWasm0(mac_key, wasm.__wbindgen_malloc);
+        const ptr4 = passArray8ToWasm0(mac_key, wasm.__wbindgen_export);
         const len4 = WASM_VECTOR_LEN;
-        const ret = wasm.wire__crate__api__message__SignalMessage_verify_mac(that, ptr0, len0, sender_address_device_id, ptr1, len1, recipient_address_device_id, ptr2, len2, ptr3, len3, ptr4, len4);
-        return ret;
+        const ret = wasm.wire__crate__api__message__SignalMessage_verify_mac(addHeapObject(that), ptr0, len0, sender_address_device_id, ptr1, len1, recipient_address_device_id, ptr2, len2, ptr3, len3, ptr4, len4);
+        return takeObject(ret);
     }
     exports.wire__crate__api__message__SignalMessage_verify_mac = wire__crate__api__message__SignalMessage_verify_mac;
 
@@ -1975,10 +1998,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__prekey__PreKeyRecord_deserialize(bytes) {
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__prekey__PreKeyRecord_deserialize(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__prekey__PreKeyRecord_deserialize = wire__crate__api__prekey__PreKeyRecord_deserialize;
 
@@ -1987,8 +2010,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__prekey__PreKeyRecord_id(that) {
-        const ret = wasm.wire__crate__api__prekey__PreKeyRecord_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__prekey__PreKeyRecord_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__prekey__PreKeyRecord_id = wire__crate__api__prekey__PreKeyRecord_id;
 
@@ -1999,8 +2022,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__prekey__PreKeyRecord_new(id, public_key, private_key) {
-        const ret = wasm.wire__crate__api__prekey__PreKeyRecord_new(id, public_key, private_key);
-        return ret;
+        const ret = wasm.wire__crate__api__prekey__PreKeyRecord_new(id, addHeapObject(public_key), addHeapObject(private_key));
+        return takeObject(ret);
     }
     exports.wire__crate__api__prekey__PreKeyRecord_new = wire__crate__api__prekey__PreKeyRecord_new;
 
@@ -2009,8 +2032,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__prekey__PreKeyRecord_public_key(that) {
-        const ret = wasm.wire__crate__api__prekey__PreKeyRecord_public_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__prekey__PreKeyRecord_public_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__prekey__PreKeyRecord_public_key = wire__crate__api__prekey__PreKeyRecord_public_key;
 
@@ -2019,8 +2042,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__prekey__PreKeyRecord_serialize(that) {
-        const ret = wasm.wire__crate__api__prekey__PreKeyRecord_serialize(that);
-        return ret;
+        const ret = wasm.wire__crate__api__prekey__PreKeyRecord_serialize(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__prekey__PreKeyRecord_serialize = wire__crate__api__prekey__PreKeyRecord_serialize;
 
@@ -2029,8 +2052,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_content_hint(that) {
-        const ret = wasm.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_content_hint(that);
-        return ret;
+        const ret = wasm.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_content_hint(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_content_hint = wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_content_hint;
 
@@ -2039,8 +2062,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_contents(that) {
-        const ret = wasm.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_contents(that);
-        return ret;
+        const ret = wasm.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_contents(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_contents = wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_contents;
 
@@ -2049,10 +2072,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_deserialize(data) {
-        const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_deserialize(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_deserialize = wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_deserialize;
 
@@ -2061,8 +2084,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_group_id(that) {
-        const ret = wasm.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_group_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_group_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_group_id = wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_group_id;
 
@@ -2071,8 +2094,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_message_type(that) {
-        const ret = wasm.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_message_type(that);
-        return ret;
+        const ret = wasm.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_message_type(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_message_type = wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_message_type;
 
@@ -2085,14 +2108,14 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_new(message_type, sender_certificate, contents, content_hint, group_id) {
-        const ptr0 = passArray8ToWasm0(sender_certificate, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(sender_certificate, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(contents, wasm.__wbindgen_malloc);
+        const ptr1 = passArray8ToWasm0(contents, wasm.__wbindgen_export);
         const len1 = WASM_VECTOR_LEN;
-        var ptr2 = isLikeNone(group_id) ? 0 : passArray8ToWasm0(group_id, wasm.__wbindgen_malloc);
+        var ptr2 = isLikeNone(group_id) ? 0 : passArray8ToWasm0(group_id, wasm.__wbindgen_export);
         var len2 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_new(message_type, ptr0, len0, ptr1, len1, content_hint, ptr2, len2);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_new = wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_new;
 
@@ -2101,8 +2124,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_sender_certificate(that) {
-        const ret = wasm.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_sender_certificate(that);
-        return ret;
+        const ret = wasm.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_sender_certificate(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_sender_certificate = wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_sender_certificate;
 
@@ -2111,8 +2134,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_serialize(that) {
-        const ret = wasm.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_serialize(that);
-        return ret;
+        const ret = wasm.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_serialize(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_serialize = wire__crate__api__sealed_sender__UnidentifiedSenderMessageContent_serialize;
 
@@ -2126,16 +2149,16 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__sealed_sender__create_sender_certificate(sender_uuid, sender_device_id, sender_identity_key, expiration, server_certificate, server_private_key) {
-        const ptr0 = passStringToWasm0(sender_uuid, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(sender_uuid, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(sender_identity_key, wasm.__wbindgen_malloc);
+        const ptr1 = passArray8ToWasm0(sender_identity_key, wasm.__wbindgen_export);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passArray8ToWasm0(server_certificate, wasm.__wbindgen_malloc);
+        const ptr2 = passArray8ToWasm0(server_certificate, wasm.__wbindgen_export);
         const len2 = WASM_VECTOR_LEN;
-        const ptr3 = passArray8ToWasm0(server_private_key, wasm.__wbindgen_malloc);
+        const ptr3 = passArray8ToWasm0(server_private_key, wasm.__wbindgen_export);
         const len3 = WASM_VECTOR_LEN;
-        const ret = wasm.wire__crate__api__sealed_sender__create_sender_certificate(ptr0, len0, sender_device_id, ptr1, len1, expiration, ptr2, len2, ptr3, len3);
-        return ret;
+        const ret = wasm.wire__crate__api__sealed_sender__create_sender_certificate(ptr0, len0, sender_device_id, ptr1, len1, addHeapObject(expiration), ptr2, len2, ptr3, len3);
+        return takeObject(ret);
     }
     exports.wire__crate__api__sealed_sender__create_sender_certificate = wire__crate__api__sealed_sender__create_sender_certificate;
 
@@ -2146,12 +2169,12 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__sealed_sender__create_server_certificate(key_id, server_public_key, trust_root_private_key) {
-        const ptr0 = passArray8ToWasm0(server_public_key, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(server_public_key, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(trust_root_private_key, wasm.__wbindgen_malloc);
+        const ptr1 = passArray8ToWasm0(trust_root_private_key, wasm.__wbindgen_export);
         const len1 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__sealed_sender__create_server_certificate(key_id, ptr0, len0, ptr1, len1);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__sealed_sender__create_server_certificate = wire__crate__api__sealed_sender__create_server_certificate;
 
@@ -2167,13 +2190,13 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {any} get_identity
      */
     function wire__crate__api__sealed_sender__sealed_sender_decrypt_to_usmc_with_callbacks(port_, ciphertext, trust_root, timestamp, local_name, local_device_id, get_identity_key_pair, get_local_registration_id, get_identity) {
-        const ptr0 = passArray8ToWasm0(ciphertext, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(ciphertext, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(trust_root, wasm.__wbindgen_malloc);
+        const ptr1 = passArray8ToWasm0(trust_root, wasm.__wbindgen_export);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(local_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr2 = passStringToWasm0(local_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len2 = WASM_VECTOR_LEN;
-        wasm.wire__crate__api__sealed_sender__sealed_sender_decrypt_to_usmc_with_callbacks(port_, ptr0, len0, ptr1, len1, timestamp, ptr2, len2, local_device_id, get_identity_key_pair, get_local_registration_id, get_identity);
+        wasm.wire__crate__api__sealed_sender__sealed_sender_decrypt_to_usmc_with_callbacks(addHeapObject(port_), ptr0, len0, ptr1, len1, addHeapObject(timestamp), ptr2, len2, local_device_id, addHeapObject(get_identity_key_pair), addHeapObject(get_local_registration_id), addHeapObject(get_identity));
     }
     exports.wire__crate__api__sealed_sender__sealed_sender_decrypt_to_usmc_with_callbacks = wire__crate__api__sealed_sender__sealed_sender_decrypt_to_usmc_with_callbacks;
 
@@ -2197,13 +2220,13 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {any} get_identity
      */
     function wire__crate__api__sealed_sender__sealed_sender_decrypt_with_callbacks(port_, ciphertext, trust_root, timestamp, local_name, local_device_id, load_session, store_session, get_identity_key_pair, get_local_registration_id, save_identity, load_signed_pre_key, load_pre_key, remove_pre_key, load_kyber_pre_key, mark_kyber_pre_key_used, get_identity) {
-        const ptr0 = passArray8ToWasm0(ciphertext, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(ciphertext, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(trust_root, wasm.__wbindgen_malloc);
+        const ptr1 = passArray8ToWasm0(trust_root, wasm.__wbindgen_export);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(local_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr2 = passStringToWasm0(local_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len2 = WASM_VECTOR_LEN;
-        wasm.wire__crate__api__sealed_sender__sealed_sender_decrypt_with_callbacks(port_, ptr0, len0, ptr1, len1, timestamp, ptr2, len2, local_device_id, load_session, store_session, get_identity_key_pair, get_local_registration_id, save_identity, load_signed_pre_key, load_pre_key, remove_pre_key, load_kyber_pre_key, mark_kyber_pre_key_used, get_identity);
+        wasm.wire__crate__api__sealed_sender__sealed_sender_decrypt_with_callbacks(addHeapObject(port_), ptr0, len0, ptr1, len1, addHeapObject(timestamp), ptr2, len2, local_device_id, addHeapObject(load_session), addHeapObject(store_session), addHeapObject(get_identity_key_pair), addHeapObject(get_local_registration_id), addHeapObject(save_identity), addHeapObject(load_signed_pre_key), addHeapObject(load_pre_key), addHeapObject(remove_pre_key), addHeapObject(load_kyber_pre_key), addHeapObject(mark_kyber_pre_key_used), addHeapObject(get_identity));
     }
     exports.wire__crate__api__sealed_sender__sealed_sender_decrypt_with_callbacks = wire__crate__api__sealed_sender__sealed_sender_decrypt_with_callbacks;
 
@@ -2217,11 +2240,11 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {any} get_identity
      */
     function wire__crate__api__sealed_sender__sealed_sender_encrypt_from_usmc_with_callbacks(port_, recipient_name, recipient_device_id, usmc, get_identity_key_pair, get_local_registration_id, get_identity) {
-        const ptr0 = passStringToWasm0(recipient_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(recipient_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(usmc, wasm.__wbindgen_malloc);
+        const ptr1 = passArray8ToWasm0(usmc, wasm.__wbindgen_export);
         const len1 = WASM_VECTOR_LEN;
-        wasm.wire__crate__api__sealed_sender__sealed_sender_encrypt_from_usmc_with_callbacks(port_, ptr0, len0, recipient_device_id, ptr1, len1, get_identity_key_pair, get_local_registration_id, get_identity);
+        wasm.wire__crate__api__sealed_sender__sealed_sender_encrypt_from_usmc_with_callbacks(addHeapObject(port_), ptr0, len0, recipient_device_id, ptr1, len1, addHeapObject(get_identity_key_pair), addHeapObject(get_local_registration_id), addHeapObject(get_identity));
     }
     exports.wire__crate__api__sealed_sender__sealed_sender_encrypt_from_usmc_with_callbacks = wire__crate__api__sealed_sender__sealed_sender_encrypt_from_usmc_with_callbacks;
 
@@ -2239,13 +2262,13 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {any} get_identity
      */
     function wire__crate__api__sealed_sender__sealed_sender_encrypt_with_callbacks(port_, recipient_name, recipient_device_id, plaintext, sender_certificate, load_session, store_session, get_identity_key_pair, get_local_registration_id, save_identity, get_identity) {
-        const ptr0 = passStringToWasm0(recipient_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(recipient_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(plaintext, wasm.__wbindgen_malloc);
+        const ptr1 = passArray8ToWasm0(plaintext, wasm.__wbindgen_export);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passArray8ToWasm0(sender_certificate, wasm.__wbindgen_malloc);
+        const ptr2 = passArray8ToWasm0(sender_certificate, wasm.__wbindgen_export);
         const len2 = WASM_VECTOR_LEN;
-        wasm.wire__crate__api__sealed_sender__sealed_sender_encrypt_with_callbacks(port_, ptr0, len0, recipient_device_id, ptr1, len1, ptr2, len2, load_session, store_session, get_identity_key_pair, get_local_registration_id, save_identity, get_identity);
+        wasm.wire__crate__api__sealed_sender__sealed_sender_encrypt_with_callbacks(addHeapObject(port_), ptr0, len0, recipient_device_id, ptr1, len1, ptr2, len2, addHeapObject(load_session), addHeapObject(store_session), addHeapObject(get_identity_key_pair), addHeapObject(get_local_registration_id), addHeapObject(save_identity), addHeapObject(get_identity));
     }
     exports.wire__crate__api__sealed_sender__sealed_sender_encrypt_with_callbacks = wire__crate__api__sealed_sender__sealed_sender_encrypt_with_callbacks;
 
@@ -2259,9 +2282,9 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {any} get_identity
      */
     function wire__crate__api__sealed_sender__sealed_sender_multi_recipient_encrypt_with_callbacks(port_, destinations, excluded_recipients, usmc, get_identity_key_pair, get_local_registration_id, get_identity) {
-        const ptr0 = passArray8ToWasm0(usmc, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(usmc, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        wasm.wire__crate__api__sealed_sender__sealed_sender_multi_recipient_encrypt_with_callbacks(port_, destinations, excluded_recipients, ptr0, len0, get_identity_key_pair, get_local_registration_id, get_identity);
+        wasm.wire__crate__api__sealed_sender__sealed_sender_multi_recipient_encrypt_with_callbacks(addHeapObject(port_), addHeapObject(destinations), addHeapObject(excluded_recipients), ptr0, len0, addHeapObject(get_identity_key_pair), addHeapObject(get_local_registration_id), addHeapObject(get_identity));
     }
     exports.wire__crate__api__sealed_sender__sealed_sender_multi_recipient_encrypt_with_callbacks = wire__crate__api__sealed_sender__sealed_sender_multi_recipient_encrypt_with_callbacks;
 
@@ -2270,9 +2293,9 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {Uint8Array} data
      */
     function wire__crate__api__sealed_sender__sealed_sender_v2_parse_sent_message(port_, data) {
-        const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        wasm.wire__crate__api__sealed_sender__sealed_sender_v2_parse_sent_message(port_, ptr0, len0);
+        wasm.wire__crate__api__sealed_sender__sealed_sender_v2_parse_sent_message(addHeapObject(port_), ptr0, len0);
     }
     exports.wire__crate__api__sealed_sender__sealed_sender_v2_parse_sent_message = wire__crate__api__sealed_sender__sealed_sender_v2_parse_sent_message;
 
@@ -2281,10 +2304,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__sealed_sender__sender_certificate_get_expiration(certificate) {
-        const ptr0 = passArray8ToWasm0(certificate, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(certificate, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__sealed_sender__sender_certificate_get_expiration(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__sealed_sender__sender_certificate_get_expiration = wire__crate__api__sealed_sender__sender_certificate_get_expiration;
 
@@ -2293,10 +2316,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__sealed_sender__sender_certificate_get_key(certificate) {
-        const ptr0 = passArray8ToWasm0(certificate, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(certificate, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__sealed_sender__sender_certificate_get_key(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__sealed_sender__sender_certificate_get_key = wire__crate__api__sealed_sender__sender_certificate_get_key;
 
@@ -2305,10 +2328,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__sealed_sender__sender_certificate_get_sender_device_id(certificate) {
-        const ptr0 = passArray8ToWasm0(certificate, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(certificate, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__sealed_sender__sender_certificate_get_sender_device_id(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__sealed_sender__sender_certificate_get_sender_device_id = wire__crate__api__sealed_sender__sender_certificate_get_sender_device_id;
 
@@ -2317,10 +2340,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__sealed_sender__sender_certificate_get_sender_name(certificate) {
-        const ptr0 = passArray8ToWasm0(certificate, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(certificate, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__sealed_sender__sender_certificate_get_sender_name(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__sealed_sender__sender_certificate_get_sender_name = wire__crate__api__sealed_sender__sender_certificate_get_sender_name;
 
@@ -2331,12 +2354,12 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__sealed_sender__validate_sender_certificate(certificate, trust_root, timestamp) {
-        const ptr0 = passArray8ToWasm0(certificate, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(certificate, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(trust_root, wasm.__wbindgen_malloc);
+        const ptr1 = passArray8ToWasm0(trust_root, wasm.__wbindgen_export);
         const len1 = WASM_VECTOR_LEN;
-        const ret = wasm.wire__crate__api__sealed_sender__validate_sender_certificate(ptr0, len0, ptr1, len1, timestamp);
-        return ret;
+        const ret = wasm.wire__crate__api__sealed_sender__validate_sender_certificate(ptr0, len0, ptr1, len1, addHeapObject(timestamp));
+        return takeObject(ret);
     }
     exports.wire__crate__api__sealed_sender__validate_sender_certificate = wire__crate__api__sealed_sender__validate_sender_certificate;
 
@@ -2345,8 +2368,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__session__SessionRecord_archive_current_state(that) {
-        const ret = wasm.wire__crate__api__session__SessionRecord_archive_current_state(that);
-        return ret;
+        const ret = wasm.wire__crate__api__session__SessionRecord_archive_current_state(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__session__SessionRecord_archive_current_state = wire__crate__api__session__SessionRecord_archive_current_state;
 
@@ -2355,8 +2378,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__session__SessionRecord_clone_record(that) {
-        const ret = wasm.wire__crate__api__session__SessionRecord_clone_record(that);
-        return ret;
+        const ret = wasm.wire__crate__api__session__SessionRecord_clone_record(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__session__SessionRecord_clone_record = wire__crate__api__session__SessionRecord_clone_record;
 
@@ -2366,8 +2389,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__session__SessionRecord_current_ratchet_key_matches(that, key) {
-        const ret = wasm.wire__crate__api__session__SessionRecord_current_ratchet_key_matches(that, key);
-        return ret;
+        const ret = wasm.wire__crate__api__session__SessionRecord_current_ratchet_key_matches(addHeapObject(that), addHeapObject(key));
+        return takeObject(ret);
     }
     exports.wire__crate__api__session__SessionRecord_current_ratchet_key_matches = wire__crate__api__session__SessionRecord_current_ratchet_key_matches;
 
@@ -2376,10 +2399,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__session__SessionRecord_deserialize(bytes) {
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__session__SessionRecord_deserialize(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__session__SessionRecord_deserialize = wire__crate__api__session__SessionRecord_deserialize;
 
@@ -2389,8 +2412,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__session__SessionRecord_has_usable_sender_chain(that, now_millis) {
-        const ret = wasm.wire__crate__api__session__SessionRecord_has_usable_sender_chain(that, now_millis);
-        return ret;
+        const ret = wasm.wire__crate__api__session__SessionRecord_has_usable_sender_chain(addHeapObject(that), addHeapObject(now_millis));
+        return takeObject(ret);
     }
     exports.wire__crate__api__session__SessionRecord_has_usable_sender_chain = wire__crate__api__session__SessionRecord_has_usable_sender_chain;
 
@@ -2399,8 +2422,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__session__SessionRecord_local_registration_id(that) {
-        const ret = wasm.wire__crate__api__session__SessionRecord_local_registration_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__session__SessionRecord_local_registration_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__session__SessionRecord_local_registration_id = wire__crate__api__session__SessionRecord_local_registration_id;
 
@@ -2409,8 +2432,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__session__SessionRecord_remote_registration_id(that) {
-        const ret = wasm.wire__crate__api__session__SessionRecord_remote_registration_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__session__SessionRecord_remote_registration_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__session__SessionRecord_remote_registration_id = wire__crate__api__session__SessionRecord_remote_registration_id;
 
@@ -2419,8 +2442,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__session__SessionRecord_serialize(that) {
-        const ret = wasm.wire__crate__api__session__SessionRecord_serialize(that);
-        return ret;
+        const ret = wasm.wire__crate__api__session__SessionRecord_serialize(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__session__SessionRecord_serialize = wire__crate__api__session__SessionRecord_serialize;
 
@@ -2439,11 +2462,11 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {any} get_identity
      */
     function wire__crate__api__session_builder__process_prekey_bundle_with_callbacks(port_, remote_name, remote_device_id, local_name, local_device_id, bundle, load_session, store_session, get_identity_key_pair, get_local_registration_id, save_identity, get_identity) {
-        const ptr0 = passStringToWasm0(remote_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(remote_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(local_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passStringToWasm0(local_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len1 = WASM_VECTOR_LEN;
-        wasm.wire__crate__api__session_builder__process_prekey_bundle_with_callbacks(port_, ptr0, len0, remote_device_id, ptr1, len1, local_device_id, bundle, load_session, store_session, get_identity_key_pair, get_local_registration_id, save_identity, get_identity);
+        wasm.wire__crate__api__session_builder__process_prekey_bundle_with_callbacks(addHeapObject(port_), ptr0, len0, remote_device_id, ptr1, len1, local_device_id, addHeapObject(bundle), addHeapObject(load_session), addHeapObject(store_session), addHeapObject(get_identity_key_pair), addHeapObject(get_local_registration_id), addHeapObject(save_identity), addHeapObject(get_identity));
     }
     exports.wire__crate__api__session_builder__process_prekey_bundle_with_callbacks = wire__crate__api__session_builder__process_prekey_bundle_with_callbacks;
 
@@ -2452,10 +2475,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__session_cipher__extract_prekey_message_ids(message) {
-        const ptr0 = passArray8ToWasm0(message, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(message, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__session_cipher__extract_prekey_message_ids(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__session_cipher__extract_prekey_message_ids = wire__crate__api__session_cipher__extract_prekey_message_ids;
 
@@ -2479,13 +2502,13 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {any} get_identity
      */
     function wire__crate__api__session_cipher__message_decrypt_prekey_with_callbacks(port_, remote_name, remote_device_id, local_name, local_device_id, ciphertext, load_session, store_session, get_identity_key_pair, get_local_registration_id, save_identity, load_signed_pre_key, load_pre_key, remove_pre_key, load_kyber_pre_key, mark_kyber_pre_key_used, get_identity) {
-        const ptr0 = passStringToWasm0(remote_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(remote_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(local_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passStringToWasm0(local_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passArray8ToWasm0(ciphertext, wasm.__wbindgen_malloc);
+        const ptr2 = passArray8ToWasm0(ciphertext, wasm.__wbindgen_export);
         const len2 = WASM_VECTOR_LEN;
-        wasm.wire__crate__api__session_cipher__message_decrypt_prekey_with_callbacks(port_, ptr0, len0, remote_device_id, ptr1, len1, local_device_id, ptr2, len2, load_session, store_session, get_identity_key_pair, get_local_registration_id, save_identity, load_signed_pre_key, load_pre_key, remove_pre_key, load_kyber_pre_key, mark_kyber_pre_key_used, get_identity);
+        wasm.wire__crate__api__session_cipher__message_decrypt_prekey_with_callbacks(addHeapObject(port_), ptr0, len0, remote_device_id, ptr1, len1, local_device_id, ptr2, len2, addHeapObject(load_session), addHeapObject(store_session), addHeapObject(get_identity_key_pair), addHeapObject(get_local_registration_id), addHeapObject(save_identity), addHeapObject(load_signed_pre_key), addHeapObject(load_pre_key), addHeapObject(remove_pre_key), addHeapObject(load_kyber_pre_key), addHeapObject(mark_kyber_pre_key_used), addHeapObject(get_identity));
     }
     exports.wire__crate__api__session_cipher__message_decrypt_prekey_with_callbacks = wire__crate__api__session_cipher__message_decrypt_prekey_with_callbacks;
 
@@ -2504,13 +2527,13 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {any} get_identity
      */
     function wire__crate__api__session_cipher__message_decrypt_signal_with_callbacks(port_, remote_name, remote_device_id, local_name, local_device_id, ciphertext, load_session, store_session, get_identity_key_pair, get_local_registration_id, save_identity, get_identity) {
-        const ptr0 = passStringToWasm0(remote_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(remote_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(local_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passStringToWasm0(local_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passArray8ToWasm0(ciphertext, wasm.__wbindgen_malloc);
+        const ptr2 = passArray8ToWasm0(ciphertext, wasm.__wbindgen_export);
         const len2 = WASM_VECTOR_LEN;
-        wasm.wire__crate__api__session_cipher__message_decrypt_signal_with_callbacks(port_, ptr0, len0, remote_device_id, ptr1, len1, local_device_id, ptr2, len2, load_session, store_session, get_identity_key_pair, get_local_registration_id, save_identity, get_identity);
+        wasm.wire__crate__api__session_cipher__message_decrypt_signal_with_callbacks(addHeapObject(port_), ptr0, len0, remote_device_id, ptr1, len1, local_device_id, ptr2, len2, addHeapObject(load_session), addHeapObject(store_session), addHeapObject(get_identity_key_pair), addHeapObject(get_local_registration_id), addHeapObject(save_identity), addHeapObject(get_identity));
     }
     exports.wire__crate__api__session_cipher__message_decrypt_signal_with_callbacks = wire__crate__api__session_cipher__message_decrypt_signal_with_callbacks;
 
@@ -2529,13 +2552,13 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @param {any} get_identity
      */
     function wire__crate__api__session_cipher__message_encrypt_with_callbacks(port_, remote_name, remote_device_id, local_name, local_device_id, plaintext, load_session, store_session, get_identity_key_pair, get_local_registration_id, save_identity, get_identity) {
-        const ptr0 = passStringToWasm0(remote_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(remote_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(local_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passStringToWasm0(local_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passArray8ToWasm0(plaintext, wasm.__wbindgen_malloc);
+        const ptr2 = passArray8ToWasm0(plaintext, wasm.__wbindgen_export);
         const len2 = WASM_VECTOR_LEN;
-        wasm.wire__crate__api__session_cipher__message_encrypt_with_callbacks(port_, ptr0, len0, remote_device_id, ptr1, len1, local_device_id, ptr2, len2, load_session, store_session, get_identity_key_pair, get_local_registration_id, save_identity, get_identity);
+        wasm.wire__crate__api__session_cipher__message_encrypt_with_callbacks(addHeapObject(port_), ptr0, len0, remote_device_id, ptr1, len1, local_device_id, ptr2, len2, addHeapObject(load_session), addHeapObject(store_session), addHeapObject(get_identity_key_pair), addHeapObject(get_local_registration_id), addHeapObject(save_identity), addHeapObject(get_identity));
     }
     exports.wire__crate__api__session_cipher__message_encrypt_with_callbacks = wire__crate__api__session_cipher__message_encrypt_with_callbacks;
 
@@ -2544,10 +2567,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__signed_prekey__SignedPreKeyRecord_deserialize(bytes) {
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wire__crate__api__signed_prekey__SignedPreKeyRecord_deserialize(ptr0, len0);
-        return ret;
+        return takeObject(ret);
     }
     exports.wire__crate__api__signed_prekey__SignedPreKeyRecord_deserialize = wire__crate__api__signed_prekey__SignedPreKeyRecord_deserialize;
 
@@ -2556,8 +2579,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__signed_prekey__SignedPreKeyRecord_id(that) {
-        const ret = wasm.wire__crate__api__signed_prekey__SignedPreKeyRecord_id(that);
-        return ret;
+        const ret = wasm.wire__crate__api__signed_prekey__SignedPreKeyRecord_id(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__signed_prekey__SignedPreKeyRecord_id = wire__crate__api__signed_prekey__SignedPreKeyRecord_id;
 
@@ -2570,10 +2593,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__signed_prekey__SignedPreKeyRecord_new(id, timestamp, public_key, private_key, signature) {
-        const ptr0 = passArray8ToWasm0(signature, wasm.__wbindgen_malloc);
+        const ptr0 = passArray8ToWasm0(signature, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wire__crate__api__signed_prekey__SignedPreKeyRecord_new(id, timestamp, public_key, private_key, ptr0, len0);
-        return ret;
+        const ret = wasm.wire__crate__api__signed_prekey__SignedPreKeyRecord_new(id, addHeapObject(timestamp), addHeapObject(public_key), addHeapObject(private_key), ptr0, len0);
+        return takeObject(ret);
     }
     exports.wire__crate__api__signed_prekey__SignedPreKeyRecord_new = wire__crate__api__signed_prekey__SignedPreKeyRecord_new;
 
@@ -2582,8 +2605,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__signed_prekey__SignedPreKeyRecord_public_key(that) {
-        const ret = wasm.wire__crate__api__signed_prekey__SignedPreKeyRecord_public_key(that);
-        return ret;
+        const ret = wasm.wire__crate__api__signed_prekey__SignedPreKeyRecord_public_key(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__signed_prekey__SignedPreKeyRecord_public_key = wire__crate__api__signed_prekey__SignedPreKeyRecord_public_key;
 
@@ -2592,8 +2615,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__signed_prekey__SignedPreKeyRecord_serialize(that) {
-        const ret = wasm.wire__crate__api__signed_prekey__SignedPreKeyRecord_serialize(that);
-        return ret;
+        const ret = wasm.wire__crate__api__signed_prekey__SignedPreKeyRecord_serialize(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__signed_prekey__SignedPreKeyRecord_serialize = wire__crate__api__signed_prekey__SignedPreKeyRecord_serialize;
 
@@ -2602,8 +2625,8 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__signed_prekey__SignedPreKeyRecord_signature(that) {
-        const ret = wasm.wire__crate__api__signed_prekey__SignedPreKeyRecord_signature(that);
-        return ret;
+        const ret = wasm.wire__crate__api__signed_prekey__SignedPreKeyRecord_signature(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__signed_prekey__SignedPreKeyRecord_signature = wire__crate__api__signed_prekey__SignedPreKeyRecord_signature;
 
@@ -2612,64 +2635,64 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
      * @returns {any}
      */
     function wire__crate__api__signed_prekey__SignedPreKeyRecord_timestamp(that) {
-        const ret = wasm.wire__crate__api__signed_prekey__SignedPreKeyRecord_timestamp(that);
-        return ret;
+        const ret = wasm.wire__crate__api__signed_prekey__SignedPreKeyRecord_timestamp(addHeapObject(that));
+        return takeObject(ret);
     }
     exports.wire__crate__api__signed_prekey__SignedPreKeyRecord_timestamp = wire__crate__api__signed_prekey__SignedPreKeyRecord_timestamp;
     function __wbg_get_imports() {
         const import0 = {
             __proto__: null,
             __wbg_Number_14af1003b8dd5ead: function(arg0) {
-                const ret = Number(arg0);
+                const ret = Number(getObject(arg0));
                 return ret;
             },
             __wbg___wbindgen_bigint_get_as_i64_a2383202b9353e4c: function(arg0, arg1) {
-                const v = arg1;
+                const v = getObject(arg1);
                 const ret = typeof(v) === 'bigint' ? v : undefined;
                 getDataViewMemory0().setBigInt64(arg0 + 8 * 1, isLikeNone(ret) ? BigInt(0) : ret, true);
                 getDataViewMemory0().setInt32(arg0 + 4 * 0, !isLikeNone(ret), true);
             },
             __wbg___wbindgen_debug_string_4687d8d8c2017d52: function(arg0, arg1) {
-                const ret = debugString(arg1);
-                const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+                const ret = debugString(getObject(arg1));
+                const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_export, wasm.__wbindgen_export2);
                 const len1 = WASM_VECTOR_LEN;
                 getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
                 getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
             },
             __wbg___wbindgen_is_function_1f9d30630b8b1d3d: function(arg0) {
-                const ret = typeof(arg0) === 'function';
+                const ret = typeof(getObject(arg0)) === 'function';
                 return ret;
             },
             __wbg___wbindgen_is_null_e343b7d08827ba72: function(arg0) {
-                const ret = arg0 === null;
+                const ret = getObject(arg0) === null;
                 return ret;
             },
             __wbg___wbindgen_is_undefined_8865fb403f8fe9d8: function(arg0) {
-                const ret = arg0 === undefined;
+                const ret = getObject(arg0) === undefined;
                 return ret;
             },
             __wbg___wbindgen_jsval_eq_02babf21faa37971: function(arg0, arg1) {
-                const ret = arg0 === arg1;
+                const ret = getObject(arg0) === getObject(arg1);
                 return ret;
             },
             __wbg___wbindgen_memory_caa4a6165639c8b5: function() {
                 const ret = wasm.memory;
-                return ret;
+                return addHeapObject(ret);
             },
             __wbg___wbindgen_module_7115fb14045f9891: function() {
                 const ret = wasmModule;
-                return ret;
+                return addHeapObject(ret);
             },
             __wbg___wbindgen_number_get_2e0e7dee9f701a71: function(arg0, arg1) {
-                const obj = arg1;
+                const obj = getObject(arg1);
                 const ret = typeof(obj) === 'number' ? obj : undefined;
                 getDataViewMemory0().setFloat64(arg0 + 8 * 1, isLikeNone(ret) ? 0 : ret, true);
                 getDataViewMemory0().setInt32(arg0 + 4 * 0, !isLikeNone(ret), true);
             },
             __wbg___wbindgen_string_get_0380ccaa2f57f0d9: function(arg0, arg1) {
-                const obj = arg1;
+                const obj = getObject(arg1);
                 const ret = typeof(obj) === 'string' ? obj : undefined;
-                var ptr1 = isLikeNone(ret) ? 0 : passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+                var ptr1 = isLikeNone(ret) ? 0 : passStringToWasm0(ret, wasm.__wbindgen_export, wasm.__wbindgen_export2);
                 var len1 = WASM_VECTOR_LEN;
                 getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
                 getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
@@ -2678,21 +2701,21 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
                 throw new Error(getStringFromWasm0(arg0, arg1));
             },
             __wbg__wbg_cb_unref_dcc1a90847f04c41: function(arg0) {
-                arg0._wbg_cb_unref();
+                getObject(arg0)._wbg_cb_unref();
             },
             __wbg_close_baf8ba6c3102ffc3: function() { return handleError(function (arg0) {
-                arg0.close();
+                getObject(arg0).close();
             }, arguments); },
             __wbg_createObjectURL_2f3b38279fe61801: function() { return handleError(function (arg0, arg1) {
-                const ret = URL.createObjectURL(arg1);
-                const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+                const ret = URL.createObjectURL(getObject(arg1));
+                const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_export, wasm.__wbindgen_export2);
                 const len1 = WASM_VECTOR_LEN;
                 getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
                 getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
             }, arguments); },
             __wbg_data_522f7abc70721269: function(arg0) {
-                const ret = arg0.data;
-                return ret;
+                const ret = getObject(arg0).data;
+                return addHeapObject(ret);
             },
             __wbg_error_757e9472f8410341: function(arg0, arg1) {
                 let deferred0_0;
@@ -2702,7 +2725,7 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
                     deferred0_1 = arg1;
                     console.error(getStringFromWasm0(arg0, arg1));
                 } finally {
-                    wasm.__wbindgen_free(deferred0_0, deferred0_1, 1);
+                    wasm.__wbindgen_export4(deferred0_0, deferred0_1, 1);
                 }
             },
             __wbg_error_7d496c22586cebef: function(arg0, arg1) {
@@ -2710,27 +2733,27 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
             },
             __wbg_eval_2f4f6921d1b0da1a: function() { return handleError(function (arg0, arg1) {
                 const ret = eval(getStringFromWasm0(arg0, arg1));
-                return ret;
+                return addHeapObject(ret);
             }, arguments); },
             __wbg_getRandomValues_a608c4436c19407a: function() { return handleError(function (arg0, arg1) {
                 globalThis.crypto.getRandomValues(getArrayU8FromWasm0(arg0, arg1));
             }, arguments); },
             __wbg_get_31af05bd4842a84f: function() { return handleError(function (arg0, arg1) {
-                const ret = Reflect.get(arg0, arg1);
-                return ret;
+                const ret = Reflect.get(getObject(arg0), getObject(arg1));
+                return addHeapObject(ret);
             }, arguments); },
             __wbg_get_6c896e0571ddae51: function(arg0, arg1) {
-                const ret = arg0[arg1 >>> 0];
-                return ret;
+                const ret = getObject(arg0)[arg1 >>> 0];
+                return addHeapObject(ret);
             },
             __wbg_get_unchecked_288889d017702237: function(arg0, arg1) {
-                const ret = arg0[arg1 >>> 0];
-                return ret;
+                const ret = getObject(arg0)[arg1 >>> 0];
+                return addHeapObject(ret);
             },
             __wbg_instanceof_BroadcastChannel_3fc6e52c3e8617c8: function(arg0) {
                 let result;
                 try {
-                    result = arg0 instanceof BroadcastChannel;
+                    result = getObject(arg0) instanceof BroadcastChannel;
                 } catch (_) {
                     result = false;
                 }
@@ -2740,7 +2763,7 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
             __wbg_instanceof_DedicatedWorkerGlobalScope_15b0748d70779242: function(arg0) {
                 let result;
                 try {
-                    result = arg0 instanceof DedicatedWorkerGlobalScope;
+                    result = getObject(arg0) instanceof DedicatedWorkerGlobalScope;
                 } catch (_) {
                     result = false;
                 }
@@ -2750,7 +2773,7 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
             __wbg_instanceof_ErrorEvent_00c7c57424cd686a: function(arg0) {
                 let result;
                 try {
-                    result = arg0 instanceof ErrorEvent;
+                    result = getObject(arg0) instanceof ErrorEvent;
                 } catch (_) {
                     result = false;
                 }
@@ -2760,7 +2783,7 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
             __wbg_instanceof_MessageEvent_46c3b0b2da4bd1ab: function(arg0) {
                 let result;
                 try {
-                    result = arg0 instanceof MessageEvent;
+                    result = getObject(arg0) instanceof MessageEvent;
                 } catch (_) {
                     result = false;
                 }
@@ -2768,172 +2791,170 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
                 return ret;
             },
             __wbg_isArray_e15a2ff68ffdbef2: function(arg0) {
-                const ret = Array.isArray(arg0);
+                const ret = Array.isArray(getObject(arg0));
                 return ret;
             },
             __wbg_length_7f3c00c40364105e: function(arg0) {
-                const ret = arg0.length;
+                const ret = getObject(arg0).length;
                 return ret;
             },
             __wbg_length_d4bdea10311bd9cf: function(arg0) {
-                const ret = arg0.length;
+                const ret = getObject(arg0).length;
                 return ret;
             },
             __wbg_message_49f5412048473de5: function(arg0, arg1) {
-                const ret = arg1.message;
-                const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+                const ret = getObject(arg1).message;
+                const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_export, wasm.__wbindgen_export2);
                 const len1 = WASM_VECTOR_LEN;
                 getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
                 getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
             },
             __wbg_name_516a28fed7e0c711: function(arg0, arg1) {
-                const ret = arg1.name;
-                const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+                const ret = getObject(arg1).name;
+                const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_export, wasm.__wbindgen_export2);
                 const len1 = WASM_VECTOR_LEN;
                 getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
                 getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
             },
             __wbg_new_1dbf7428bba60a42: function(arg0) {
-                const ret = new Uint8Array(arg0);
-                return ret;
+                const ret = new Uint8Array(getObject(arg0));
+                return addHeapObject(ret);
             },
             __wbg_new_227d7c05414eb861: function() {
                 const ret = new Error();
-                return ret;
+                return addHeapObject(ret);
             },
             __wbg_new_5fd217af39c6e0ba: function() { return handleError(function (arg0, arg1) {
                 const ret = new Worker(getStringFromWasm0(arg0, arg1));
-                return ret;
+                return addHeapObject(ret);
             }, arguments); },
             __wbg_new_617a8cdb8bb1130e: function() {
                 const ret = new Object();
-                return ret;
+                return addHeapObject(ret);
             },
             __wbg_new_abaf2d49bbf44a41: function() { return handleError(function (arg0, arg1) {
                 const ret = new BroadcastChannel(getStringFromWasm0(arg0, arg1));
-                return ret;
+                return addHeapObject(ret);
             }, arguments); },
             __wbg_new_ee2291f50781bf1d: function() {
                 const ret = new Array();
-                return ret;
+                return addHeapObject(ret);
             },
             __wbg_new_from_slice_9a868026ffa4208a: function(arg0, arg1) {
                 const ret = new Uint8Array(getArrayU8FromWasm0(arg0, arg1));
-                return ret;
+                return addHeapObject(ret);
             },
             __wbg_new_with_blob_sequence_and_options_3a79963672d74e31: function() { return handleError(function (arg0, arg1) {
-                const ret = new Blob(arg0, arg1);
-                return ret;
+                const ret = new Blob(getObject(arg0), getObject(arg1));
+                return addHeapObject(ret);
             }, arguments); },
             __wbg_now_aa4ccb83129e9e55: function() {
                 const ret = Date.now();
                 return ret;
             },
             __wbg_of_20798cb14708764f: function(arg0, arg1) {
-                const ret = Array.of(arg0, arg1);
-                return ret;
+                const ret = Array.of(getObject(arg0), getObject(arg1));
+                return addHeapObject(ret);
             },
             __wbg_postMessage_0bd436bcdd35e6a9: function() { return handleError(function (arg0, arg1) {
-                arg0.postMessage(arg1);
+                getObject(arg0).postMessage(getObject(arg1));
             }, arguments); },
             __wbg_postMessage_7dd4fec24fe9919c: function() { return handleError(function (arg0, arg1) {
-                arg0.postMessage(arg1);
+                getObject(arg0).postMessage(getObject(arg1));
             }, arguments); },
             __wbg_postMessage_f6c1b76077eb50d7: function() { return handleError(function (arg0, arg1) {
-                arg0.postMessage(arg1);
+                getObject(arg0).postMessage(getObject(arg1));
             }, arguments); },
             __wbg_prototypesetcall_bc27214492979395: function(arg0, arg1, arg2) {
-                Uint8Array.prototype.set.call(getArrayU8FromWasm0(arg0, arg1), arg2);
+                Uint8Array.prototype.set.call(getArrayU8FromWasm0(arg0, arg1), getObject(arg2));
             },
             __wbg_push_2baf45db356cf468: function(arg0, arg1) {
-                const ret = arg0.push(arg1);
+                const ret = getObject(arg0).push(getObject(arg1));
                 return ret;
             },
             __wbg_queueMicrotask_9833f9a49df95a49: function(arg0) {
-                const ret = arg0.queueMicrotask;
-                return ret;
+                const ret = getObject(arg0).queueMicrotask;
+                return addHeapObject(ret);
             },
             __wbg_queueMicrotask_a72f977e97f23c5f: function(arg0) {
-                queueMicrotask(arg0);
+                queueMicrotask(getObject(arg0));
             },
             __wbg_resolve_0076e10020304ede: function(arg0) {
-                const ret = Promise.resolve(arg0);
-                return ret;
+                const ret = Promise.resolve(getObject(arg0));
+                return addHeapObject(ret);
             },
             __wbg_set_onerror_215573294997c6ba: function(arg0, arg1) {
-                arg0.onerror = arg1;
+                getObject(arg0).onerror = getObject(arg1);
             },
             __wbg_set_onmessage_2f9c1243dc2af4ec: function(arg0, arg1) {
-                arg0.onmessage = arg1;
+                getObject(arg0).onmessage = getObject(arg1);
             },
             __wbg_set_type_dcf75b2afa60c694: function(arg0, arg1, arg2) {
-                arg0.type = getStringFromWasm0(arg1, arg2);
+                getObject(arg0).type = getStringFromWasm0(arg1, arg2);
             },
             __wbg_stack_3b0d974bbf31e44f: function(arg0, arg1) {
-                const ret = arg1.stack;
-                const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+                const ret = getObject(arg1).stack;
+                const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_export, wasm.__wbindgen_export2);
                 const len1 = WASM_VECTOR_LEN;
                 getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
                 getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
             },
             __wbg_static_accessor_GLOBAL_266715b9d96ba635: function() {
                 const ret = typeof global === 'undefined' ? null : global;
-                return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
+                return isLikeNone(ret) ? 0 : addHeapObject(ret);
             },
             __wbg_static_accessor_GLOBAL_THIS_10fb7dc1ae063179: function() {
                 const ret = typeof globalThis === 'undefined' ? null : globalThis;
-                return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
+                return isLikeNone(ret) ? 0 : addHeapObject(ret);
             },
             __wbg_static_accessor_SELF_0b583911f537483a: function() {
                 const ret = typeof self === 'undefined' ? null : self;
-                return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
+                return isLikeNone(ret) ? 0 : addHeapObject(ret);
             },
             __wbg_static_accessor_WINDOW_d7f903d1508cbdc4: function() {
                 const ret = typeof window === 'undefined' ? null : window;
-                return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
+                return isLikeNone(ret) ? 0 : addHeapObject(ret);
             },
             __wbg_then_e71170d78fcf8954: function(arg0, arg1) {
-                const ret = arg0.then(arg1);
-                return ret;
+                const ret = getObject(arg0).then(getObject(arg1));
+                return addHeapObject(ret);
             },
             __wbindgen_generic_0000000000000001: function(arg0, arg1) {
-                // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 517, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-                const ret = makeMutClosure(arg0, arg1, wasm_bindgen_17345dc31aadb46___convert__closures_____invoke___wasm_bindgen_17345dc31aadb46___JsValue__core_6a51abefd5362b2___result__Result_____wasm_bindgen_17345dc31aadb46___JsError___true_);
-                return ret;
+                // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 485, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+                const ret = makeMutClosure(arg0, arg1, __wasm_bindgen_func_elem_7114);
+                return addHeapObject(ret);
             },
             __wbindgen_generic_0000000000000002: function(arg0, arg1) {
-                // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("Event")], shim_idx: 451, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-                const ret = makeMutClosure(arg0, arg1, wasm_bindgen_17345dc31aadb46___convert__closures_____invoke___web_sys_2de6e4ea10d99b67___features__gen_MessageEvent__MessageEvent______true_);
-                return ret;
+                // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("Event")], shim_idx: 419, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+                const ret = makeMutClosure(arg0, arg1, __wasm_bindgen_func_elem_5350);
+                return addHeapObject(ret);
             },
             __wbindgen_generic_0000000000000003: function(arg0, arg1) {
-                // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 450, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-                const ret = makeMutClosure(arg0, arg1, wasm_bindgen_17345dc31aadb46___convert__closures_____invoke_______true_);
-                return ret;
+                // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 418, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+                const ret = makeMutClosure(arg0, arg1, __wasm_bindgen_func_elem_5349);
+                return addHeapObject(ret);
             },
             __wbindgen_generic_0000000000000004: function(arg0) {
                 // Cast intrinsic for `F64 -> Externref`.
                 const ret = arg0;
-                return ret;
+                return addHeapObject(ret);
             },
             __wbindgen_generic_0000000000000005: function(arg0, arg1) {
                 // Cast intrinsic for `Ref(String) -> Externref`.
                 const ret = getStringFromWasm0(arg0, arg1);
-                return ret;
+                return addHeapObject(ret);
             },
             __wbindgen_generic_0000000000000006: function(arg0) {
                 // Cast intrinsic for `U64 -> Externref`.
                 const ret = BigInt.asUintN(64, arg0);
-                return ret;
+                return addHeapObject(ret);
             },
-            __wbindgen_init_externref_table: function() {
-                const table = wasm.__wbindgen_externrefs;
-                const offset = table.grow(4);
-                table.set(0, undefined);
-                table.set(offset + 0, undefined);
-                table.set(offset + 1, null);
-                table.set(offset + 2, true);
-                table.set(offset + 3, false);
+            __wbindgen_object_clone_ref: function(arg0) {
+                const ret = getObject(arg0);
+                return addHeapObject(ret);
+            },
+            __wbindgen_object_drop_ref: function(arg0) {
+                takeObject(arg0);
             },
         };
         return {
@@ -2942,18 +2963,25 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
         };
     }
 
-    function wasm_bindgen_17345dc31aadb46___convert__closures_____invoke_______true_(arg0, arg1) {
-        wasm.wasm_bindgen_17345dc31aadb46___convert__closures_____invoke_______true_(arg0, arg1);
+    function __wasm_bindgen_func_elem_5349(arg0, arg1) {
+        wasm.__wasm_bindgen_func_elem_5349(arg0, arg1);
     }
 
-    function wasm_bindgen_17345dc31aadb46___convert__closures_____invoke___web_sys_2de6e4ea10d99b67___features__gen_MessageEvent__MessageEvent______true_(arg0, arg1, arg2) {
-        wasm.wasm_bindgen_17345dc31aadb46___convert__closures_____invoke___web_sys_2de6e4ea10d99b67___features__gen_MessageEvent__MessageEvent______true_(arg0, arg1, arg2);
+    function __wasm_bindgen_func_elem_5350(arg0, arg1, arg2) {
+        wasm.__wasm_bindgen_func_elem_5350(arg0, arg1, addHeapObject(arg2));
     }
 
-    function wasm_bindgen_17345dc31aadb46___convert__closures_____invoke___wasm_bindgen_17345dc31aadb46___JsValue__core_6a51abefd5362b2___result__Result_____wasm_bindgen_17345dc31aadb46___JsError___true_(arg0, arg1, arg2) {
-        const ret = wasm.wasm_bindgen_17345dc31aadb46___convert__closures_____invoke___wasm_bindgen_17345dc31aadb46___JsValue__core_6a51abefd5362b2___result__Result_____wasm_bindgen_17345dc31aadb46___JsError___true_(arg0, arg1, arg2);
-        if (ret[1]) {
-            throw takeFromExternrefTable0(ret[0]);
+    function __wasm_bindgen_func_elem_7114(arg0, arg1, arg2) {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            wasm.__wasm_bindgen_func_elem_7114(retptr, arg0, arg1, addHeapObject(arg2));
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            if (r1) {
+                throw takeObject(r0);
+            }
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
         }
     }
 
@@ -2961,15 +2989,18 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
         ? { register: () => {}, unregister: () => {} }
         : new FinalizationRegistry(ptr => wasm.__wbg_workerpool_free(ptr, 1));
 
-    function addToExternrefTable0(obj) {
-        const idx = wasm.__externref_table_alloc();
-        wasm.__wbindgen_externrefs.set(idx, obj);
+    function addHeapObject(obj) {
+        if (heap_next === heap.length) heap.push(heap.length + 1);
+        const idx = heap_next;
+        heap_next = heap[idx];
+
+        heap[idx] = obj;
         return idx;
     }
 
     const CLOSURE_DTORS = (typeof FinalizationRegistry === 'undefined')
         ? { register: () => {}, unregister: () => {} }
-        : new FinalizationRegistry(state => wasm.__wbindgen_destroy_closure(state.a, state.b));
+        : new FinalizationRegistry(state => wasm.__wbindgen_export5(state.a, state.b));
 
     function debugString(val) {
         // primitive types
@@ -3036,6 +3067,12 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
         return className;
     }
 
+    function dropObject(idx) {
+        if (idx < 1028) return;
+        heap[idx] = heap_next;
+        heap_next = idx;
+    }
+
     function getArrayU8FromWasm0(ptr, len) {
         ptr = ptr >>> 0;
         return getUint8ArrayMemory0().subarray(ptr / 1, ptr / 1 + len);
@@ -3061,14 +3098,20 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
         return cachedUint8ArrayMemory0;
     }
 
+    function getObject(idx) { return heap[idx]; }
+
     function handleError(f, args) {
         try {
             return f.apply(this, args);
         } catch (e) {
-            const idx = addToExternrefTable0(e);
-            wasm.__wbindgen_exn_store(idx);
+            wasm.__wbindgen_export3(addHeapObject(e));
         }
     }
+
+    let heap = new Array(1024).fill(undefined);
+    heap.push(undefined, null, true, false);
+
+    let heap_next = heap.length;
 
     function isLikeNone(x) {
         return x === undefined || x === null;
@@ -3093,7 +3136,7 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
         };
         real._wbg_cb_unref = () => {
             if (--state.cnt === 0) {
-                wasm.__wbindgen_destroy_closure(state.a, state.b);
+                wasm.__wbindgen_export5(state.a, state.b);
                 state.a = 0;
                 CLOSURE_DTORS.unregister(state);
             }
@@ -3111,9 +3154,9 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
 
     function passArrayJsValueToWasm0(array, malloc) {
         const ptr = malloc(array.length * 4, 4) >>> 0;
+        const mem = getDataViewMemory0();
         for (let i = 0; i < array.length; i++) {
-            const add = addToExternrefTable0(array[i]);
-            getDataViewMemory0().setUint32(ptr + 4 * i, add, true);
+            mem.setUint32(ptr + 4 * i, addHeapObject(array[i]), true);
         }
         WASM_VECTOR_LEN = array.length;
         return ptr;
@@ -3156,10 +3199,10 @@ var libsignal_frb_wasm_bindgen = (function(exports) {
         return ptr;
     }
 
-    function takeFromExternrefTable0(idx) {
-        const value = wasm.__wbindgen_externrefs.get(idx);
-        wasm.__externref_table_dealloc(idx);
-        return value;
+    function takeObject(idx) {
+        const ret = getObject(idx);
+        dropObject(idx);
+        return ret;
     }
 
     let cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true, fatal: true });

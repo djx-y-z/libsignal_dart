@@ -1,8 +1,8 @@
 {
   "crate": "libsignal_frb",
-  "version": "9.0.0",
+  "version": "9.0.1",
   "sha256": {
-    "libsignal_frb.js": "d0f651a7e56646dd362674758ecf2c389ae6fa2813198a0ebc5db1f7b3b8bfda",
-    "libsignal_frb_bg.wasm": "d0f7b3dbbcd9c71b333f20552df0aff1f6853481973c30ac3c4bebe059d6b5bb"
+    "libsignal_frb.js": "6a5c7e5e81e3ff1f55cfa6d9bfa60d395c94ec03d8cdf0c3c2ded1b6fb9d890e",
+    "libsignal_frb_bg.wasm": "9c9aa5bb35a50c40e4d71152cc35b6fb6024db46b79d32282fd93142172269d4"
   }
 }
