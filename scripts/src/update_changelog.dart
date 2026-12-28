@@ -1481,32 +1481,53 @@ _fetchUpstreamCrates(Directory packageDir) async {
   }
 }
 
-/// The crates compiled into a library this package ships, as `name@version`:
-/// the normal dependencies on the platforms of [releaseTargets], without the
-/// build tools and the proc macros. Null when cargo could not say.
+/// The crates compiled into a library this package ships, as `name@version`,
+/// on the platforms of [releaseTargets]: see [shippedCratesFrom]. Null when
+/// cargo could not say.
 Future<Set<String>?> _shippedCrates(Directory packageDir) async {
-  try {
+  Future<String> tree(String edges) async {
     final result = await Process.run('cargo', [
       'tree',
       '--manifest-path',
       'rust/Cargo.toml',
       '--locked',
       '--edges',
-      'normal,no-proc-macro',
+      '$edges,no-proc-macro',
       for (final target in releaseTargets) ...['--target', target],
       '--prefix',
       'none',
     ], workingDirectory: packageDir.path);
-    if (result.exitCode == 0) return parseCargoTree(result.stdout as String);
-    logWarning(
-      'cargo tree failed, so the changelogs of the crates that moved are left '
-      'out: ${(result.stderr as String).trim()}',
+    if (result.exitCode == 0) return result.stdout as String;
+    throw Exception((result.stderr as String).trim());
+  }
+
+  try {
+    return shippedCratesFrom(
+      linked: await tree('normal'),
+      built: await tree('normal,build'),
     );
   } on Object catch (e) {
-    logWarning('cargo tree could not be run: $e');
+    logWarning(
+      'cargo tree failed, so the changelogs of the crates that moved are left '
+      'out: $e',
+    );
+    return null;
   }
-  return null;
 }
+
+/// The crates compiled into a library, as `name@version`, from two outputs of
+/// `cargo tree`: the normal dependencies ([linked]), and with them those of the
+/// build scripts ([built]). Of the second only a crate named `-src` counts. It
+/// carries C sources to the build script that compiles them in; the others are
+/// build tools. Pure; exposed for testing.
+Set<String> shippedCratesFrom({
+  required String linked,
+  required String built,
+}) => {
+  ...parseCargoTree(linked),
+  for (final crate in parseCargoTree(built))
+    if (crate.split('@').first.endsWith('-src')) crate,
+};
 
 /// The changelog the crate unpacked in [crateDir] packs, or null.
 String? _packedChangelog(String? crateDir) {
@@ -1781,11 +1802,9 @@ typedef CrateChangelog = ({
 /// refuses a key it had accepted: the entry named its version, and what changed
 /// was found by hand in the changelog the crate packs.
 ///
-/// [shipped] holds `name@version`, see [_shippedCrates]. A crate named `-src`
-/// counts as well: it carries C sources to the build script that compiles them
-/// in, which makes it a build dependency. [upstream] names the crates whose
-/// own changes the entry is about already. [read] is the changelog of a
-/// `name@version`, or null. Pure but for [read]; exposed for testing.
+/// [shipped] holds `name@version`, see [shippedCratesFrom]. [upstream] names the
+/// crates whose own changes the entry is about already. [read] is the changelog
+/// of a `name@version`, or null. Pure but for [read]; exposed for testing.
 List<CrateChangelog> crateChangelogsFrom(
   String before,
   String after, {
@@ -1815,7 +1834,7 @@ List<CrateChangelog> crateChangelogsFrom(
     for (final m in diffLockfiles(before, after).moved)
       if (!upstream.contains(m.name))
         for (final now in _newIn(m))
-          if (shipped.contains('${m.name}@$now') || m.name.endsWith('-src'))
+          if (shipped.contains('${m.name}@$now'))
             changelogOf(m.name, m.was, now),
   ];
 }
@@ -3371,11 +3390,12 @@ String _insertIntoUnreleased(
   return result.join('\n');
 }
 
-/// Whether `line` is a `### For Users` subsection that precedes `#### Changed`
-/// in the order `CLAUDE.md` documents (Highlights → Added → Changed (Breaking)
-/// → Changed → Security → Fixed → Documentation).
+/// Whether `line` is a subsection that precedes `#### Changed` in the order
+/// `CLAUDE.md` documents (Highlights → Added → Changed (Breaking) → Changed →
+/// Security → Fixed → Documentation).
 ///
-/// Used to decide what may anchor a created `#### Changed`. Keep it in step
+/// Used to decide what may anchor a created `#### Changed`, for the entry of an
+/// upstream update and for that of a template adoption. Keep it in step
 /// with that order: a subsection added before `#### Changed` and not listed
 /// here silently files new entries above it.
 bool precedesChanged(String line) =>

@@ -2809,8 +2809,9 @@ void _updateEvidenceTests() {
       ]);
     });
 
-    // C sources come in through a build dependency, which `shipped` leaves out.
-    test('counts a crate that carries C sources as compiled in', () {
+    // It stands in the lock file and in no build, as one behind a feature
+    // nothing turns on: its changelog is no news of what this package ships.
+    test('leaves out a crate that carries C sources nobody builds', () {
       final found = read(
         {
           'ssl-src': ['0.0.2'],
@@ -2820,7 +2821,19 @@ void _updateEvidenceTests() {
         },
         shipped: const {},
       );
-      expect(found.single.text, '## 0.0.3\n\n- c');
+      expect(found, isEmpty);
+    });
+
+    test('takes C sources from the build scripts, and no build tool', () {
+      expect(
+        shippedCratesFrom(
+          linked: 'ours v1.0.0 (/x)\nssl-sys v0.9.1\n',
+          built:
+              'ours v1.0.0 (/x)\nssl-sys v0.9.1\nssl-src v3.5.4+3.5.4\n'
+              'cc v1.2.0\npkg-config v0.3.0\n',
+        ),
+        {'ours@1.0.0', 'ssl-sys@0.9.1', 'ssl-src@3.5.4+3.5.4'},
+      );
     });
 
     test('measures a version from the nearest one before it', () {

@@ -21,6 +21,24 @@
 
 #### Changed
 
+- **copier template adopted: v4.32.0 → v4.33.0** — Template-update PRs now
+  identify changed files the package ships, or say when none changed. In
+  `scripts/src/update_template.dart`, `pathsThatShip` selects `lib/`, `hook/`,
+  `pubspec.yaml` and eligible `rust/` paths; the workflow notes that changes to
+  how the native binary is built can still reach users but are not counted in
+  that list. Conflict descriptions are now carried separately in
+  `conflict_notes`, and `.github/workflows/check-template-updates.yml` asks
+  contributors to record what they adopted after resolving conflicts. The update
+  entry receives patches within a combined 200,000-character budget; when they
+  exceed it, the longest are cut at a line boundary and the PR names those
+  paths. `.github/agent-prompts/pr-review.md` now makes a defect that needs
+  something absent from the repository a `note`, not a blocking finding, and
+  asks the reviewer to name what is missing. In
+  `scripts/src/update_changelog.dart`, `cargo tree` includes normal and build
+  dependencies, but only `-src` crates from the build tree count as shipped;
+  this leaves lockfile-only crates and build tools out of shipped-crate
+  changelog evidence. A missing `#### Changed` subsection is inserted in the
+  documented order, ahead of later subsections such as `#### Fixed`.
 - **copier template adopted: v4.30.1 → v4.32.0** — the crate's browser tests
   run in Firefox and in Safari too: a new workflow, `Web engines`, on changes
   to `rust/` or the `Makefile`, and by hand

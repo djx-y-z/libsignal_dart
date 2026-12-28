@@ -395,6 +395,8 @@ jobs:
             | `make analyze --fatal-infos` | ${{ steps.gates.outputs.analyze == 'true' && 'pass' || steps.gates.outputs.analyze == 'blocked' && 'not run: `make` cannot read the `Makefile`' || '**fail**' }} |
             | CHANGELOG entry | ${{ steps.update.outputs.changelog_updated == 'true' && format('written by `{0}`', steps.update.outputs.ai_provider) || format('**not written** ({0})', steps.update.outputs.changelog_error) }} |
 
+            ${{ steps.update.outputs.partly_shown != '' && format('The model was shown only the beginning of these patches, so the entry does not cover what the rest of them changes: {0}.', steps.update.outputs.partly_shown) || '' }}
+
             ### Template changelog for this range
 
             ${{ steps.check.outputs.changelog }}
@@ -407,10 +409,13 @@ jobs:
                changes what the published package does at build or run time —
                that call is a human's, and the entry is written only from the
                diff that actually landed here.
+               ${{ steps.update.outputs.shipped_paths != '' && format('What the package ships changed in {0}.', steps.update.outputs.shipped_paths) || 'Nothing changed in `lib/`, `hook/`, `pubspec.yaml` or the sources of the native binary.' }}
+               How the native binary is built, in the `Makefile` or a workflow,
+               can reach users too and is not counted here.
             2. **Read the diff, not just the summary.** A template release
                describes changes for every project generated from it; parts of
                it can arrive as a no-op here.
-            3. ${{ steps.update.outputs.has_conflicts == 'true' && '**Resolve the conflicts listed above**, then mark this PR ready for review.' || 'Check that nothing project-specific was overwritten.' }}
+            3. ${{ steps.update.outputs.has_conflicts == 'true' && '**Resolve the conflicts listed above**, add to the CHANGELOG entry what you adopted from those files, which it leaves out, then mark this PR ready for review.' || 'Check that nothing project-specific was overwritten.' }}
             ${{ steps.update.outputs.has_duplicates == 'true' && '4. **Remove the text merged in twice**, listed above: keep one copy of each.' || '' }}
 
             ### Links
