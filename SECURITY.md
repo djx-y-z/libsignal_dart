@@ -585,44 +585,68 @@ clippy gate.
 
 ## Fuzzing
 
-Most byte-parsing entry points (the network/storage boundary) are covered by
-`cargo-fuzz` targets under `rust/fuzz/`:
+Most of the byte-parsing entry points (the network/storage boundary) are covered
+by `cargo-fuzz` targets under `rust/fuzz/`:
 
 | Target | Covers |
 |--------|--------|
 | `keys` | `PublicKey` / `PrivateKey` / `IdentityKeyPair` deserialization |
-| `messages` | `SignalMessage` / `DecryptionErrorMessage` parsing |
+| `messages` | `SignalMessage` / `DecryptionErrorMessage` / `SenderKeyMessage` / `SenderKeyDistributionMessage` / `PlaintextContent` parsing |
 | `records` | pre-key / signed-pre-key / session / Kyber record deserialization |
 | `certificates` | sealed-sender certificate parsing and validation |
-| `crypto_primitives` | HKDF, AES-256-GCM-SIV, fingerprint comparison |
-| `session_decrypt` | `PreKeySignalMessage` parsing and decryption (network-controlled ciphertext) |
-| *(not yet covered)* | from the network: the sealed-sender envelope, `SenderKeyMessage`, `SenderKeyDistributionMessage`, `PlaintextContent`, `UnidentifiedSenderMessageContent` and `sealedSenderV2ParseSentMessage`; from storage: the sender-key record |
+| `crypto_primitives` | HKDF, AES-256-GCM-SIV, fingerprint creation and comparison |
+| `session_decrypt` | `PreKeySignalMessage` parsing and decryption (network-controlled ciphertext), through the session it starts, up to the MAC of the message inside |
+| `sealed_sender_messages` | `UnidentifiedSenderMessageContent` parsing and `sealedSenderV2ParseSentMessage` |
+| `sealed_sender_decrypt` | the sealed-sender envelope (v1 and v2), and the checks on the certificate, the sender and the identity key behind it |
+| `group_session` | the sender-key record, through the group operations that load it |
 
-> **Known coverage gap.** The parsers of the last row take untrusted bytes and
-> have **no fuzz target yet**. Each rejects malformed input with an ordinary
-> error, but that is asserted by unit tests rather than by fuzzing.
+No target decrypts a message on a session that exists already. The parsers of
+that message and of the session record are covered on their own.
+
+In CI every target fails on a panic, an arithmetic overflow, a memory error, and
+an input that takes more than 30 seconds or 4 GB of memory. The last three,
+`crypto_primitives`, and `messages` for the sender-key messages and
+`PlaintextContent`, also check what has to be true of an input that gets through:
+
+- a message that parsed gives every field, and serializes to the bytes it was
+  read from;
+- a message sealed for several recipients gives each of them the key material
+  that stands behind their own address, and once put together again it splits the
+  same way;
+- an envelope under a forged or expired certificate, one sealed by somebody else
+  than its certificate names, one from this very device and one from a sender
+  with another identity key than the stored one are refused, each with the error
+  it has to give, and the store is not asked about a sender before the
+  certificate has passed;
+- encrypting or decrypting with a sender-key record gives back a changed one,
+  not one that would use the same key again, and a distribution message for
+  another group is refused;
+- what AES-256-GCM-SIV seals it opens again, and the fingerprints two sides make
+  of each other show the same number and match when scanned.
+
+> `sealedSenderV2ParseSentMessage` used to build one buffer per recipient out of
+> a shared body, so a 570 KB input measured at 1 GB of output. It now returns
+> **offsets** instead, which is `O(recipients)` regardless of body size, and
+> `SealedSenderV2SentMessage.receivedMessageFor` assembles one recipient's
+> message at a time. Bounding the number of recipients you accept is still
+> worthwhile; bounding the body size is no longer load-bearing.
 >
-> `sealedSenderV2ParseSentMessage` used to be the sharpest of them: it built one
-> buffer per recipient out of a shared body, so a 570 KB input measured at 1 GB
-> of output. It now returns **offsets** instead, which is `O(recipients)`
-> regardless of body size, and `SealedSenderV2SentMessage.receivedMessageFor`
-> assembles one recipient's message at a time. Bounding the number of recipients
-> you accept is still worthwhile; bounding the body size is no longer load-bearing.
->
-> That parser is the one exception to the gap above:
-> `rust/src/ssv2_equivalence_tests.rs` (run by `make rust-test`, and by CI) puts
-> a corpus of crafted messages plus a real multi-recipient message through both
-> our parser and libsignal's, asserts the reassembled bytes are **identical** to
-> `received_message_parts_for_recipient`, and tries truncations (every length of a
-> message up to 4,096 bytes, every 97th of a longer one) and a few thousand byte
-> mutations for panics. That is a fixed sweep, not a fuzzer — it does not replace
-> a `cargo-fuzz` target, and the other parsers of that row still have neither.
+> The fuzz target holds those offsets against the message alone. Against
+> libsignal they are held by `rust/src/ssv2_equivalence_tests.rs` (run by
+> `make rust-test`, and by CI): it puts a corpus of crafted messages plus a real
+> multi-recipient message through both our parser and libsignal's, asserts the
+> reassembled bytes are **identical** to `received_message_parts_for_recipient`,
+> and tries truncations (every length of a message up to 4,096 bytes, every 97th
+> of a longer one) and a few thousand byte mutations for panics.
 
 ```bash
 make setup-fuzz                          # one-time: nightly toolchain + cargo-fuzz
 make fuzz-seed                           # generate a valid seed corpus
 make fuzz ARGS="keys -- -max_total_time=60"
 ```
+
+Without the seeds a minute of fuzzing does not get past the first public key of a
+`PreKeySignalMessage` or a sender certificate.
 
 A dedicated `Fuzz` workflow runs a short smoke pass on every PR that touches
 `rust/**` and a longer weekly pass, uploading any crash reproducer as an artifact.

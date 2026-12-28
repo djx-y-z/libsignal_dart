@@ -1,3 +1,37 @@
+## [Unreleased]
+
+### For Contributors
+
+#### Added
+
+- **The seven parsers that had no fuzz target have one** (`rust/fuzz/`,
+  `SECURITY.md`) — `SenderKeyMessage`, `SenderKeyDistributionMessage` and
+  `PlaintextContent` join the `messages` target, and three targets are new:
+  `sealed_sender_messages` for `UnidentifiedSenderMessageContent` and
+  `sealedSenderV2ParseSentMessage`, `sealed_sender_decrypt` for the sealed-sender
+  envelope, and `group_session` for the sender-key record, which the bridge reads
+  only inside the group operations. They look for more than a panic: a message
+  that parsed gives every field and the bytes it was read from, one sealed for
+  several recipients gives each of them the key material behind their own
+  address, an envelope that has to be refused is refused with the right error,
+  and using a sender key changes the record that comes back. The envelope target
+  also seals content of its own, because bytes the fuzzer makes up never get past
+  the envelope's first MAC. The `Fuzz` workflow takes the new targets from
+  `rust/fuzz/Cargo.toml` by itself.
+
+#### Fixed
+
+- **Three older fuzz targets get past their first check** (`rust/fuzz/`) — in a
+  minute, which is what a pull request gives them, and more than a million
+  made-up inputs, `session_decrypt` never started a session and `certificates`
+  never validated a certificate, both stopping at the first public key of an
+  input, and `crypto_primitives` neither made a fingerprint nor compared two. The
+  first two have seeds now, and the last can ask for real keys. `session_decrypt`
+  still stops at the MAC of the message inside, and `SECURITY.md` says so.
+- **The seed generator fails when a seed is missing** (`make fuzz-seed`) — it
+  printed that it had skipped one and ended well, so the warning the `Fuzz`
+  workflow has for this never came.
+
 ## [9.1.1] - 2026-12-27
 
 ### For Users
