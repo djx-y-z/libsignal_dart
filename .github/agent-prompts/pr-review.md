@@ -221,7 +221,11 @@ carries this object between the sentinels, unfenced:
   given. Do not claim a file you did not read.
 - `severity` is `blocking` or `note`. Use `blocking` only for something that
   should stop this pull request: a weakened test, a security regression, a
-  change that does not do what it claims. Everything else is a `note`.
+  change that does not do what it claims. Everything else is a `note`. So is a
+  defect that needs something this repository does not have today, such as a
+  crate that `rust/Cargo.lock` does not name: search for it, and say in
+  `summary` that it is not there. What a user of the package can pass in or do
+  is never such a thing.
 - `category` is one of `test-weakening`, `scope`, `security`,
   `generated-code`, `dependency`, `api-surface`, `correctness`, `injection`.
 - `line` is a line number in the file as it stands after the change.
