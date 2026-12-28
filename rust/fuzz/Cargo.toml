@@ -29,6 +29,15 @@ debug = 1
 overflow-checks = true
 debug-assertions = true
 
+# What the targets and the seed generator share: how an input is framed, and
+# the keys and the calls to the bridge both sides need.
+[lib]
+name = "libsignal_frb_fuzz"
+path = "src/lib.rs"
+test = false
+doc = false
+bench = false
+
 [[bin]]
 name = "keys"
 path = "fuzz_targets/keys.rs"
@@ -67,6 +76,27 @@ bench = false
 [[bin]]
 name = "session_decrypt"
 path = "fuzz_targets/session_decrypt.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sealed_sender_messages"
+path = "fuzz_targets/sealed_sender_messages.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sealed_sender_decrypt"
+path = "fuzz_targets/sealed_sender_decrypt.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "group_session"
+path = "fuzz_targets/group_session.rs"
 test = false
 doc = false
 bench = false
