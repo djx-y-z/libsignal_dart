@@ -190,14 +190,6 @@ function goes through one. Such a branch is a *different implementation* of the
 same function rather than the same code on another host, so it needs a test here
 that pins what it returns.
 
-<<<<<<< before updating
-⚠ **Pin chromedriver.** wasm-pack looks for one on `$PATH`, honours
-`--chromedriver`, and otherwise DOWNLOADS THE LATEST — an unpinned network
-fetch on every run. The `CHROMEDRIVER` **environment variable is not honoured**
-— wasm-pack overwrites it with its own — hence the make variable, which becomes
-the flag. CI resolves the runner image's preinstalled driver and fails closed if
-there is none.
-=======
 ⚠ **A green Chrome says nothing about Firefox or Safari.** Each brings its own
 storage, locks, cryptography and WebAssembly. `test-reusable.yml` runs the suite
 in Chrome, and `web-engines.yml` in the other two, on changes to the Rust code.
@@ -215,7 +207,6 @@ stall=true` gives the first try no time: the run is to pass, with that warning.
 THE LATEST — an unpinned network fetch on every run. So name it, in
 `CHROMEDRIVER` or `GECKODRIVER`; Safari's comes with macOS. CI resolves the
 runner image's preinstalled driver and fails closed if there is none.
->>>>>>> after updating
 
 ⚠ **That pins the DRIVER and not the BROWSER, and a green run is no evidence
 otherwise.** With no `webdriver.json` and no `WASM_BINDGEN_TEST_WEBDRIVER_JSON`,
@@ -734,8 +725,17 @@ from being eligible to merge unread, so the entry is read against the range: it
 is `other-git-deps/spqr.md` in the `update-evidence` artifact the update
 workflow attaches to its run (the pull request links it, and its README names a
 range that could not be fetched), and `make update-evidence ARGS="--out <dir>"`
-writes the same locally; the build repair's agent gets it in
-`.agent-scratch/evidence/`.
+writes the same locally. The build repair's agent gets it in
+`.agent-scratch/evidence/`, and so does the review's, whose comment names the
+files it opened.
+
+**Of a crate from crates.io the model reads what it says of itself.** For each one
+that moved and is compiled into the library, that is the changelog the crate
+packs, from the version before to the new one. The entry may take an item from it
+only where a caller's data or secrets are treated differently or a crash is gone,
+and as the crate's own statement. Nobody has read the source then: for a crate
+that does cryptography (`libcrux-*`, `curve25519-dalek`) that is the person's part.
+The evidence names every such crate that packs no changelog.
 
 ⚠ **Then diff the encoder, not just the file list.** On 1.5.3 → 1.6.0 the
 serializer moved in the diff and was byte-identical all the same — the parsing
@@ -851,7 +851,6 @@ wire signature moved (≥ minor; major if breaking).
 
 ```bash
 # After the stage-1 native build has finished. Same interactive signing flow.
-<<<<<<< before updating
 make release ARGS="--version X.Y.Z"                # verify frb binary + dry-run +
                                                    # bump + finalize CHANGELOG +
                                                    # fetch the web module +
@@ -876,25 +875,6 @@ checks; pass it only if you verified the binary by hand.
 
 Then it refuses until the integration tests have passed on that binary. It
 accepts two kinds of run:
-=======
-make release ARGS="--version X.Y.Z"   # verify frb binary + dry-run + bump +
-                                      # finalize CHANGELOG + fetch the web module +
-                                      # signed commit/tag/push
-```
-
-Verifies the stage-1 `libsignal_frb-<crate>` release exists and that the
-integration tests passed on it (below), runs
-`make publish-dry-run` (on the clean, pre-bump tree), bumps `pubspec.yaml`,
-finalizes the CHANGELOG (`[Unreleased]` → `[X.Y.Z]` + compare links; no empty
-`[Unreleased]` is left behind), installs the web module of the stage-1 release
-(`make fetch-web`), measures the result against pub.dev's upload
-limits (`make verify-pub-limits` — the dry-run does not check them, and pub.dev
-refuses the upload only after the tag), then signs a commit + tag `vX.Y.Z` and
-pushes — `publish.yml` publishes to pub.dev.
-
-`make release` refuses until the integration tests have passed on the stage-1
-binary. It accepts two kinds of run:
->>>>>>> after updating
 
 - **The run `integration.yml` starts after the native build.** It is found by its
   title, `Released binaries of libsignal_frb-<crate>`, because GitHub records

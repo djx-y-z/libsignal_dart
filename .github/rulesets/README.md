@@ -26,15 +26,9 @@ releasing, so review before applying. All commands assume the
 
 The native binaries that every consumer downloads at build time
 (`hook/build.dart` → GitHub Release `libsignal_frb-<crate>`) are produced by
-<<<<<<< before updating
 `.github/workflows/build-libsignal.yml`, which publishes a release when **either**
 a `libsignal_frb-*` tag is pushed **or** it is started manually on a tag
 (`workflow_dispatch`). Without protection, any collaborator with `write` could
-=======
-`.github/workflows/build-libsignal.yml`, which publishes a release when
-**either** a `libsignal_frb-*` tag is pushed **or** it is started manually on a
-tag (`workflow_dispatch`). Without protection, any collaborator with `write` could
->>>>>>> after updating
 push a `libsignal_frb-*` / `v*` tag or dispatch the workflow and ship a native
 binary to consumers with no review — a supply-chain risk for a crypto library.
 By contrast the pub.dev publish (`publish.yml`) is gated by the `pub.dev`
@@ -221,18 +215,10 @@ one that can still report on a pull request whose other jobs never start because
 the file that defines them does not parse.
 
 The three `Cross-compile (Android …)` contexts are the easiest to forget, because
-<<<<<<< before updating
 nothing else here compiles every Android ABI: leaving them out is how the gap they
 were added to close comes back with the ruleset saying CI is required. They also
 run under `publish.yml`, which calls the same reusable workflow — so they sit
 between "start publishing" and "published", not only on pull requests.
-=======
-nothing else in a generated project compiles every Android ABI: leaving them out
-is how the gap they were added to close comes back with the ruleset saying CI is
-required. They also run under `publish.yml`, which calls the same reusable
-workflow — so they sit between "start publishing" and "published", not only on
-pull requests.
->>>>>>> after updating
 
 `integration_id: 15368` is GitHub Actions. Without it the context is satisfied by
 *any* status of that name, including one posted through the API by a token
@@ -487,25 +473,12 @@ reported and left in place.
 
 ## Project-specific / optional fields
 
-<<<<<<< before updating
 - **`signing-commit.json` bypass.** A GitHub App that pushes commits (e.g. the
   `check-libsignal-updates.yml` update bot) needs a bypass entry only if it
   pushes *unsigned* refs. Find its Integration id by the name in the App's URL,
   `github.com/apps/<slug>`, and edit the file's `bypass_actors`:
   ```bash
   gh api apps/<slug> --jq .id
-=======
-- **`signing-commit.json` bypass (empty by default).** If a GitHub App pushes
-  commits (e.g. the `check-libsignal-updates.yml` update bot), it needs
-  a bypass entry only when it pushes *unsigned* refs. Find its Integration id by
-  the name in the App's URL, `github.com/apps/<slug>`, and add it to
-  `bypass_actors`:
-  ```bash
-  gh api apps/<slug> --jq .id
-  ```
-  ```json
-  { "actor_id": <APP_ID>, "actor_type": "Integration", "bypass_mode": "always" }
->>>>>>> after updating
   ```
   If the bot commits via the API with `sign-commits: true` (already signed), it
   needs no bypass — leave the array empty. And if what the bot actually needs is

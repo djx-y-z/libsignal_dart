@@ -1,11 +1,7 @@
 // A shipped program, started from a directory somebody else can write to, runs
 // the library it shipped with or none.
 //
-<<<<<<< before updating
 // native_asset_search_paths_test.dart pins the places `LibSignal.init` looks at.
-=======
-// native_asset_search_paths_test.dart pins the places `Libsignal.init` looks at.
->>>>>>> after updating
 // This one builds a program and starts it, because the system has places of its
 // own: asked for a library by a bare name, macOS and Windows look for it in the
 // working directory.
@@ -23,21 +19,13 @@ import 'package:test/test.dart';
 const _stem = 'libsignal_frb';
 
 /// Says whether the library was loaded, from the path given or from where
-<<<<<<< before updating
 /// `LibSignal.init` finds it.
-=======
-/// `Libsignal.init` finds it.
->>>>>>> after updating
 const _program = r'''
 import 'package:libsignal/libsignal.dart';
 
 Future<void> main(List<String> args) async {
   try {
-<<<<<<< before updating
     await LibSignal.init(libraryPath: args.firstOrNull);
-=======
-    await Libsignal.init(libraryPath: args.firstOrNull);
->>>>>>> after updating
     print('LOADED');
   } catch (e) {
     print('REFUSED $e');

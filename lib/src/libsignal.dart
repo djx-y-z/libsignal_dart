@@ -60,11 +60,7 @@ const _nativeAssetId = 'package:libsignal/libsignal';
 /// `dart run`, `dart test` and `dart build` run the same build hook (Dart 3.10
 /// or later), so there is nothing to build by hand. `dart pub get` does not run
 /// it.
-<<<<<<< before updating
 class LibSignal {
-=======
-class Libsignal {
->>>>>>> after updating
   // coverage:ignore-start
   LibSignal._();
   // coverage:ignore-end

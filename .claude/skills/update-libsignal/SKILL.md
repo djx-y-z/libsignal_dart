@@ -45,20 +45,13 @@ make update-evidence ARGS="--base origin/main --out /tmp/evidence"
 - `upstream-patches.md` holds the patches of the upstream crates this package
   builds, `upstream-files.md` every file of the range.
 - `other-git-deps/` holds the range of each git dependency from another
-<<<<<<< before updating
   repository. `spqr` runs inside the Double Ratchet and is one of them: in
   upstream's own diff its bump is only a version number.
-- `lockfile.md` lists every other crate that moved, and that is all it can say
-  about a crate from crates.io. Read the changelog and the source of one that
-  does cryptography (`libcrux-*`, `curve25519-dalek`): v0.110.0 brought the
-  wiping of ML-KEM secrets that way, and upstream's notes do not mention it.
-=======
-  repository: in upstream's own diff its bump is only a version number.
 - `lockfile.md` lists every other crate that moved, and `crate-changelogs.md`
-  holds what those compiled into a shipped library say of themselves. For one
-  that does cryptography read the source as well: a fix there reaches this
-  package, and upstream's notes need not mention it.
->>>>>>> after updating
+  holds what those compiled into the library say of themselves. For one that does
+  cryptography (`libcrux-*`, `curve25519-dalek`) read the source as well: v0.110.0
+  brought the wiping of ML-KEM secrets that way, and upstream's notes do not
+  mention it.
 
 For the crates' full source, clone upstream:
 
@@ -169,14 +162,9 @@ make analyze
 
 Verify the AI-generated entry against YOUR findings from Step 1. The model read
 the release notes, the commit subjects and the patches of the crates this package
-<<<<<<< before updating
-builds, cut to a size limit. A crate from crates.io reached it only as a version
-number, so what changed inside one is yours to add:
-=======
 builds, cut to a size limit. Of a crate from crates.io that moved and ships, it read
 the changelog the crate packs and none of the source, and where there is no
 changelog only the version number, so what changed inside one is yours to add:
->>>>>>> after updating
 - Fix incorrect descriptions
 - Add breaking changes, workarounds, and security fixes you found in the diff
 - Leave the `libsignal_frb` line out of Highlights: `make release-frb` stamps

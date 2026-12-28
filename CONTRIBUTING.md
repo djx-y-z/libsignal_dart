@@ -298,7 +298,9 @@ Before submitting:
 - [ ] Both documentation gates pass (`make doc`, `make rust-doc`) — they BLOCK in CI
 - [ ] If a `cfg(target_arch = "wasm32")` branch changed, `make test-web` passes
       (nothing else runs the crate's own browser tests, and it needs a
-      chromedriver: `make test-web CHROMEDRIVER=/path/to/chromedriver`)
+      chromedriver: `make test-web CHROMEDRIVER=/path/to/chromedriver`). CI runs
+      them in Firefox and Safari too, and so does `WEB_BROWSER=firefox` or
+      `WEB_BROWSER=safari` here
 - [ ] A new function in `rust/src/api/` has a test in
       `example/integration_test/capabilities/` (`make coverage-example`)
 - [ ] Generated bindings are regenerated and committed, never hand-edited
@@ -396,7 +398,7 @@ needs most often; `make help` lists them all:
 | `make analyze` | Run static analysis |
 | `make doc` | Dartdoc gate — fails on an unresolved doc reference |
 | `make rust-doc` | Rustdoc gate — intra-doc links under `-D warnings` |
-| `make test-web` | Run the crate's browser tests (headless Chrome) |
+| `make test-web` | Run the crate's browser tests (Chrome, or `WEB_BROWSER=firefox` or `safari`) |
 | `make test-example` | Run the integration tests in the example app, on a device — see [Testing in a real app](#testing-in-a-real-app) |
 | `make test-example-web` | The same in a real browser (headless Chrome) |
 | `make drive-example` | The same under `flutter drive`, for profile mode (AOT) |
@@ -439,7 +441,6 @@ make build   # or the tests refuse the old library, or load the released one
 make test
 ```
 
-<<<<<<< before updating
 Regenerate after anything in `rust/src/api/` changes — a signature, a type, an
 enum variant, or a doc comment, which flutter_rust_bridge copies into the Dart
 output verbatim. Commit the result: the bindings are checked in, and the runtime
@@ -459,79 +460,6 @@ For development, build the native library from source and the hook picks it up
 automatically — no marker needed. Build it with the make targets below, which stamp
 it with the crate version and lock file: the hook refuses a local library that
 carries no stamp, or another version's.
-=======
-Regenerate when you add, remove or change anything in `rust/src/api/` — a
-signature, a type, an enum variant, or a doc comment, which flutter_rust_bridge
-copies into the Dart output verbatim. Commit the result: the bindings are
-checked in, CI compares them against what codegen produces, and the runtime
-asserts that its own flutter_rust_bridge version equals the one recorded in
-them.
-
-Never hand-edit a generated file to fix a build. The next `make codegen`
-reverts it, which turns a red build into a red build nobody can reproduce.
-
-## Pull Request Process
-
-1. Ensure all tests pass: `make test`
-2. Ensure code is formatted: `make format-check`
-3. Ensure no analyzer issues: `make analyze`
-4. Ensure both documentation gates pass: `make doc` and `make rust-doc`
-   (these BLOCK in CI — `dartdoc_options.yaml` promotes an unresolved
-   reference to an error, and `make rust-doc` runs under `-D warnings`)
-5. If you touched a `cfg(target_arch = "wasm32")` branch, run `make test-web` —
-   nothing else runs the crate's own browser tests, and it needs a chromedriver:
-   `make test-web CHROMEDRIVER=/path/to/chromedriver`. CI runs them in Firefox
-   and Safari too, and so does `WEB_BROWSER=firefox` or `WEB_BROWSER=safari` here
-6. Update documentation if needed
-7. Update CHANGELOG.md with your changes
-8. Submit a pull request
-
-### Checklist
-
-- [ ] Tests pass locally (`make test`)
-- [ ] Formatting and analysis are clean (`make format-check`, `make analyze`)
-- [ ] Both documentation gates pass (`make doc`, `make rust-doc`)
-- [ ] Generated bindings are regenerated and committed, not hand-edited
-- [ ] A new function in `rust/src/api/` has a test in
-      `example/integration_test/capabilities/` (`make coverage-example`)
-- [ ] CHANGELOG.md has an entry for anything a consumer can observe
-- [ ] New constraints, pins and caps carry a comment saying why
-- [ ] Commit messages describe the change and the reason for it
-
-## Updating Native Library
-
-### Automatic Updates (CI)
-
-The CI automatically checks for new libsignal releases daily and creates PRs. The automation includes:
-- Moving the tag in `rust/Cargo.toml`, the README badge, `CLAUDE.md` and
-  `.copier-answers.yml`
-- Updating `Cargo.lock` dependencies and `THIRD_PARTY_NOTICES.txt`
-- Regenerating FRB bindings
-- Raising the minimum Rust version when a crate of the new graph declares a
-  higher one (`make check-msrv ARGS="--update"`), in `rust/Cargo.toml`, the
-  `rust_version` answer and the docs, and saying so in the entry
-- Attaching what upstream changed to the run, as the `update-evidence`
-  artifact the PR links: the release notes, the range with its patches to the
-  crates this package builds, the lockfile diff, the range of every git
-  dependency from another repository that moved — which the upstream diff
-  shows only as a version — and what the registry crates that moved and ship
-  say in their own changelogs. `make update-evidence ARGS="--out <dir>"` writes the
-  same locally. The build repair gives it to its agent, and the review of the
-  PR to its own, whose comment says which of these files it opened
-- Generating an AI-written CHANGELOG entry, when `AI_MODELS` names a model that
-  has a key — see [Setting up AI Changelog](#setting-up-ai-changelog) below.
-  Without one the PR is still opened and labelled `changelog-needed`, and the
-  entry is written by hand.
-- Saying, under *Merge without review?*, whether the update could be taken
-  unread: only version strings moved in the crates this package builds (read
-  off the upstream diff, so a protocol constant never passes), the FFI surface
-  held, no other crate in `Cargo.lock` moved, and neither did the minimum Rust
-  version. Otherwise it names what stands in the way. A report only — nothing
-  merges on it yet, and a future merge job would also need green checks and no
-  agent commits.
-
-### Manual Updates
->>>>>>> after updating
 
 ```bash
 # This machine
@@ -554,7 +482,6 @@ make build-web
 | iOS | + Xcode |
 | Web | + wasm-pack |
 
-<<<<<<< before updating
 ### Third-party notices
 
 `THIRD_PARTY_NOTICES.txt` is generated from the resolved Rust dependency graph
@@ -588,21 +515,6 @@ ignore-dev-dependencies = true
 EOF
 cargo about generate --config /tmp/about.toml --manifest-path rust/Cargo.toml \
   --format json --output-file /tmp/about.json
-=======
-# 5. Build the library, then test. Without the build the tests stop at a library
-#    built before the update, or load the released one, which is still the
-#    previous libsignal
-make build
-make test
-
-# 6. Update CHANGELOG with AI (see "Setting up AI Changelog" below)
-AI_MODELS=anthropic/claude-opus-5 ANTHROPIC_API_KEY=xxx \
-  make update-changelog ARGS="--version v1.0.0"
-
-# 7. Commit
-git add .
-git commit -m "chore: update libsignal to v1.0.0"
->>>>>>> after updating
 ```
 
 Compare the crate names in `/tmp/about.json` with those in
@@ -768,7 +680,6 @@ the publish workflow names, with you as its required reviewer, no bypass for
 administrators, and entry only from `v*` tags. The publish job then waits for
 your approval. [`.github/rulesets/README.md`](.github/rulesets/README.md) says
 what else the command sets.
-<<<<<<< before updating
 
 ## The flutter_rust_bridge pin
 
@@ -808,8 +719,6 @@ pull request that edits one of the six is wrong by construction, which is why
 Dependabot is told to leave `flutter_rust_bridge` alone. Read `loadWebModule` in
 `lib/src/platform/platform_web.dart` against the new version's own loader too, as
 its comment asks.
-=======
->>>>>>> after updating
 
 ## Releasing (two stages)
 
@@ -884,18 +793,7 @@ The maintainer runbook — what each ruleset does, exact `gh` commands to apply 
 verify / roll back, and how to configure the `native-build` environment — is in
 [`.github/rulesets/README.md`](.github/rulesets/README.md).
 
-<<<<<<< before updating
 ## Security Considerations
-=======
-## Third-party notices
-
-`THIRD_PARTY_NOTICES.txt` is generated from the resolved Rust dependency graph
-and verified byte-for-byte in CI, in `build-libsignal.yml` and in both release
-preflights. Regenerate it with `make third-party-notices` after any dependency
-change — `make rust-update` already does. `make verify-third-party-notices`
-prints the first differing line and the entries unique to each side, so a CI
-failure is readable without reproducing it locally.
->>>>>>> after updating
 
 This is a **cryptographic library**. Security is paramount.
 
@@ -920,47 +818,7 @@ For cryptographic code changes:
 - [ ] Error handling doesn't leak sensitive information
 - [ ] In-memory stores used only for testing (not production)
 
-<<<<<<< before updating
 ### Upstream Changes
-=======
-`make verify-frb-pins` checks that every one of them that has something to say
-agrees, and that the constraint is written in that form. It runs in CI on the
-Linux leg and costs six file reads at most — no build, no network.
-
-Moving the version means moving every copy that is written by hand — the range in
-`pubspec.yaml`, `FRB_CODEGEN_VERSION` in the `Makefile`, the `=` pin in every
-cargo manifest that carries one and `frb_version` in `.copier-answers.yml` — then
-`make setup-frb-codegen` and `make codegen`, which writes the last, the bindings.
-A pull request that edits one of them is wrong by construction, which is why
-Dependabot is told to leave `flutter_rust_bridge` alone. Read `loadWebModule` in
-`lib/src/platform/platform_web.dart` against the new version's own loader too, as
-its comment asks.
-
-## Makefile Commands Reference
-
-`make help` prints every target with a one-line description and is the list
-that cannot go stale. These are the ones a change usually needs:
-
-| Command | What it does |
-|---------|--------------|
-| `make setup` | Install the toolchain: fvm + pinned Flutter, Rust tools, FRB codegen |
-| `make codegen` | Regenerate the bindings under `lib/src/rust/` |
-| `make build` | Build the native library for this machine |
-| `make test` | Run the Dart test suite |
-| `make test-example` | Run the integration tests in the example app, on a device — see [Testing in a real app](#testing-in-a-real-app) |
-| `make test-example-web` | The same in a real browser (headless Chrome) |
-| `make drive-example` | The same under `flutter drive`, for profile mode (AOT) |
-| `make coverage-example` | Run them, then fail on a bridged function none of them calls |
-| `make create-consumer` | Make a new app that depends on a published version |
-| `make package-example-android` / `-ios` / `-macos` | Build the release app for what CI cannot run, and check the library is in it |
-| `make analyze` / `make format-check` | The two gates CI runs on every platform |
-| `make doc` / `make rust-doc` | The documentation gates — both BLOCK in CI |
-| `make rust-clippy-web` | Clippy over the wasm32 half of the crate — BLOCKS in CI. `make rust-clippy` is host-only and cannot see it |
-| `make rust-check` / `make rust-clippy` / `make rust-test` | The Rust gates |
-| `make rust-audit` / `make rust-deny` | Advisories, licences, sources |
-| `make third-party-notices` | Regenerate the notice inventory CI verifies |
-| `make clean` | Remove build artifacts, including `rust/target` |
->>>>>>> after updating
 
 This library wraps [libsignal](https://github.com/signalapp/libsignal). When updating libsignal:
 
