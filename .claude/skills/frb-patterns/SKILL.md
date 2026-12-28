@@ -72,9 +72,14 @@ impl PrivateKey {
 }
 ```
 
+<<<<<<< before updating
 No attribute is needed: codegen makes such a struct opaque by itself
 (`RustAutoOpaqueInner` in the generated Dart). FRB drops the value when Dart
 collects the handle; see Memory Management below for secrets.
+=======
+FRB drops the value when Dart collects the handle; see Memory Management below for
+secrets.
+>>>>>>> after updating
 
 ## Transparent Struct Pattern
 
@@ -185,9 +190,17 @@ libsignal makes the same check inside its own call.
 
 ### Load, Run, Write Back
 
+<<<<<<< before updating
 libsignal's operations take stores that implement its own traits. Every entry
 point here runs one in three steps (`message_encrypt_with_callbacks` in
 `rust/src/api/session_cipher.rs` is the one to copy):
+=======
+This works in a bridged function that is neither `#[frb(sync)]` nor `async`: FRB
+runs it on a thread of its own, and Dart's isolate stays free to answer. A sync
+function runs on the isolate's own thread, which would wait for itself. In an
+`async fn`, await the callback instead. On the web there is no second thread, and
+`block_on` over a callback never returns.
+>>>>>>> after updating
 
 1. **Await the read callbacks**, and hold what is secret in `Zeroizing`. A Dart
    callback that throws panics the worker thread, and only a `Drop` runs then.
@@ -207,6 +220,13 @@ Do not hand libsignal a store that calls Dart:
   store is not `Send`, and FRB takes only `Send` futures on native targets.
 - `block_on` inside such a store runs inside the `block_on` of step 2, and nested
   calls panic with `EnterError`.
+
+The attribute on the `impl` has to be the upstream trait's own. When that is
+`?Send`, as here, a future that awaits through the adapter is not `Send`, and FRB
+takes only `Send` futures on native targets, so a bridged `async fn` cannot await
+it. Then go in three steps: await the read callbacks, run the operation in a plain
+function over in-memory stores filled with what was read, and await the write
+callbacks before returning the result.
 
 ## Sync vs Async Functions
 
@@ -276,6 +296,7 @@ Are Not Failable" above before designing a callback that needs to reject.
 - No finalizers to register, no double-free concerns
 - `dispose()` is never needed for correctness
 
+<<<<<<< before updating
 When the GC runs is not predictable, so dispose of what holds a secret
 (`PrivateKey`, `KyberSecretKey`, key pairs, records) as soon as it is not needed:
 
@@ -283,6 +304,15 @@ When the GC runs is not predictable, so dispose of what holds a secret
 final key = PrivateKey.generate();
 try {
   final signature = key.sign(message: data);
+=======
+When the GC runs is not predictable, so dispose of what holds a secret as soon as
+it is not needed:
+
+```dart
+final key = MyType.create(param: 'value');
+try {
+  final bytes = key.serialize();
+>>>>>>> after updating
   // ...
 } finally {
   key.dispose(); // dropped now, not at some later collection
@@ -386,9 +416,14 @@ Use `Vec<u8>` for complex types instead of trying to pass libsignal types direct
 ### `block_on` panics
 
 `futures::executor::block_on()` cannot run inside another `block_on` on the same
+<<<<<<< before updating
 thread: the inner call panics with `EnterError`. Await Dart's callbacks in the
 `async fn` itself, and keep `block_on` for libsignal over its in-memory stores
 (see *Load, Run, Write Back*).
+=======
+thread: the inner call panics with `EnterError`. In an `async fn`, await Dart's
+callbacks instead.
+>>>>>>> after updating
 
 ## Web/WASM Considerations
 

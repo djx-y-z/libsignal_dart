@@ -503,11 +503,56 @@ Practical consequences:
   `on LibSignalException` does not catch. Older 6.x libraries were built from
   other function names, so `init()` refuses them.
 
+<<<<<<< before updating
+=======
+> **Known limitation:** attestation verification of the native libraries is manual (the web module's, above, is not) — the build hook verifies the SHA256 and no attestation. Checking one means X.509 path validation and transparency-log proofs. The Dart team's [`sigstore`](https://pub.dev/packages/sigstore) package has them, but in a native library of its own, which the hook would have to download and load before it could check ours. Automatic (opt-in) verification via an installed `gh` CLI is a possible future hardening step.
+
+### Load-time resolution is not re-verified
+
+The checksum and attestation guarantees above cover the **download**. The file
+that is actually `dlopen`ed is a *copy* the Dart SDK or flutter_tools placed
+somewhere for the running toolchain, and `Libsignal.init()` searches for it.
+Where it looks, in this order, depends on how the program was built:
+
+| Program | Places |
+|---|---|
+| Run from its project: `dart run`, `dart test`, `flutter test`, a Flutter app in debug or profile mode | `.dart_tool/lib/`, `../lib/` relative to the executable, `build/native_assets/<os>/`, `rust/target/release/`, then the system's search by name |
+| Shipped for a desktop: built with `dart build`, or a Flutter app in release mode | its own bundle: the executable's directory (Windows) or `lib/` in it (Linux), `../lib/` relative to the executable, and the app's `Frameworks/` (macOS). On Linux, the system's search by name comes last |
+| An Android or iOS app in release mode | `../lib/` relative to the executable, then the system's search by name, which finds the copy in the app |
+
+Those copies are **not** hashed or otherwise re-verified at load time. `dlopen`
+also runs a library's initializers before any check could inspect it, so a check
+performed after opening would be too late in any case.
+
+Practical consequences:
+
+- In the first row every place but `../lib/` is relative to the current working
+  directory, so anyone who can write to the project can supply the native code it
+  runs. That is the same trust boundary as the source tree itself. A **shipped
+  program** can be started from any directory, a download folder or a shared one
+  included, so it looks at none of them. Nor does it ask macOS or Windows for the
+  library by a bare name, because both look for one in the working directory as
+  well.
+- The step that asks the system comes from flutter_rust_bridge's loader, which
+  first tries the directory named by the environment variable
+  `FRB_DART_LOAD_EXTERNAL_LIBRARY_NATIVE_LIB_DIR`, in a shipped program on Linux
+  too.
+- A stale but loadable build in one of those directories is not detected.
+  FRB's content-hash check covers only the *names* of the bridged functions —
+  not their argument, return or error types, and not the libsignal version —
+  so an older binary built from the same set of function names loads silently
+  even when what crosses the bridge has changed.
+
+>>>>>>> after updating
 For a hardened deployment, pin the library explicitly and skip probing
 entirely:
 
 ```dart
+<<<<<<< before updating
 await LibSignal.init(libraryPath: '/opt/myapp/lib/liblibsignal_frb.so');
+=======
+await Libsignal.init(libraryPath: '/opt/myapp/lib/liblibsignal_frb.so');
+>>>>>>> after updating
 ```
 
 A pinned library is no more checked than a probed one, so replace it whenever
@@ -550,7 +595,11 @@ that start or re-run other workflows get `actions: write`),
 third-party actions are pinned to commit SHAs, and pub.dev publishing uses
 OIDC — no long-lived publishing tokens exist.
 
+<<<<<<< before updating
 ### Dependency Auditing
+=======
+CI workflows run with a least-privilege `GITHUB_TOKEN` (`contents: read` by default; the jobs that publish a release get the writes that takes, and three that start or re-run other workflows get `actions: write`), third-party actions are pinned to commit SHAs, and pub.dev publishing uses OIDC — no long-lived publishing tokens exist.
+>>>>>>> after updating
 
 Two complementary checks run in CI (on every pull request, and on pushes to
 `main` that touch the sources) and can be run locally:
@@ -585,8 +634,15 @@ clippy gate.
 
 ## Fuzzing
 
+<<<<<<< before updating
 Most of the byte-parsing entry points (the network/storage boundary) are covered
 by `cargo-fuzz` targets under `rust/fuzz/`:
+=======
+- **Memory Safety**: Core functionality is written in Rust, which provides memory safety guarantees
+- **No Unsafe Code**: hand-written Rust is compiled with `unsafe_code = "deny"`; only the FRB-generated bridge is exempt
+- **On the web a panic wipes nothing**: WebAssembly traps instead of unwinding, so no destructor runs, and whatever the call held, a secret included, stays in the module's memory until the page is reloaded. On native platforms a panic unwinds, and a value that wipes itself on drop does so
+- **Static Analysis**: Dart (`dart analyze --fatal-infos`) and Rust (`cargo clippy`, warnings treated as errors) run in CI, alongside `cargo audit` and `cargo deny`
+>>>>>>> after updating
 
 | Target | Covers |
 |--------|--------|

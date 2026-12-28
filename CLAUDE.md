@@ -176,6 +176,8 @@ library into a simulator app.
 ```bash
 make test-web                     # Browser suite: headless Chrome, real DOM APIs
 make test-web CHROMEDRIVER=/path/to/chromedriver   # pin the driver (see below)
+make test-web WEB_BROWSER=firefox GECKODRIVER=/path/to/geckodriver
+make test-web WEB_BROWSER=safari  # on a Mac, after `sudo safaridriver --enable`
 make test-web ARGS="--release"    # release profile, when the suite gets slow
 make test-web ARGS="-- --nocapture"                # show console::log output
 ```
@@ -188,12 +190,32 @@ function goes through one. Such a branch is a *different implementation* of the
 same function rather than the same code on another host, so it needs a test here
 that pins what it returns.
 
+<<<<<<< before updating
 ⚠ **Pin chromedriver.** wasm-pack looks for one on `$PATH`, honours
 `--chromedriver`, and otherwise DOWNLOADS THE LATEST — an unpinned network
 fetch on every run. The `CHROMEDRIVER` **environment variable is not honoured**
 — wasm-pack overwrites it with its own — hence the make variable, which becomes
 the flag. CI resolves the runner image's preinstalled driver and fails closed if
 there is none.
+=======
+⚠ **A green Chrome says nothing about Firefox or Safari.** Each brings its own
+storage, locks, cryptography and WebAssembly. `test-reusable.yml` runs the suite
+in Chrome, and `web-engines.yml` in the other two, on changes to the Rust code.
+Safari's driver opens private windows only, where storage is kept in memory and
+takes no blobs.
+
+⚠ **`web-engines.yml` runs the tests again when none of them had begun**, three
+times in all, and leaves a warning on the run: a page in Safari can stand at
+"Loading Wasm module..." until the limit. A test that failed, or did not end,
+fails the job at once, and so do a build that failed and a driver that did not
+start. To see it work, `gh workflow run web-engines.yml --ref <branch> -f
+stall=true` gives the first try no time: the run is to pass, with that warning.
+
+⚠ **Pin the driver.** wasm-pack looks for one on `$PATH` and otherwise DOWNLOADS
+THE LATEST — an unpinned network fetch on every run. So name it, in
+`CHROMEDRIVER` or `GECKODRIVER`; Safari's comes with macOS. CI resolves the
+runner image's preinstalled driver and fails closed if there is none.
+>>>>>>> after updating
 
 ⚠ **That pins the DRIVER and not the BROWSER, and a green run is no evidence
 otherwise.** With no `webdriver.json` and no `WASM_BINDGEN_TEST_WEBDRIVER_JSON`,
@@ -829,6 +851,7 @@ wire signature moved (≥ minor; major if breaking).
 
 ```bash
 # After the stage-1 native build has finished. Same interactive signing flow.
+<<<<<<< before updating
 make release ARGS="--version X.Y.Z"                # verify frb binary + dry-run +
                                                    # bump + finalize CHANGELOG +
                                                    # fetch the web module +
@@ -853,6 +876,25 @@ checks; pass it only if you verified the binary by hand.
 
 Then it refuses until the integration tests have passed on that binary. It
 accepts two kinds of run:
+=======
+make release ARGS="--version X.Y.Z"   # verify frb binary + dry-run + bump +
+                                      # finalize CHANGELOG + fetch the web module +
+                                      # signed commit/tag/push
+```
+
+Verifies the stage-1 `libsignal_frb-<crate>` release exists and that the
+integration tests passed on it (below), runs
+`make publish-dry-run` (on the clean, pre-bump tree), bumps `pubspec.yaml`,
+finalizes the CHANGELOG (`[Unreleased]` → `[X.Y.Z]` + compare links; no empty
+`[Unreleased]` is left behind), installs the web module of the stage-1 release
+(`make fetch-web`), measures the result against pub.dev's upload
+limits (`make verify-pub-limits` — the dry-run does not check them, and pub.dev
+refuses the upload only after the tag), then signs a commit + tag `vX.Y.Z` and
+pushes — `publish.yml` publishes to pub.dev.
+
+`make release` refuses until the integration tests have passed on the stage-1
+binary. It accepts two kinds of run:
+>>>>>>> after updating
 
 - **The run `integration.yml` starts after the native build.** It is found by its
   title, `Released binaries of libsignal_frb-<crate>`, because GitHub records

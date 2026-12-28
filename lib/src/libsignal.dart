@@ -8,11 +8,10 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'platform/platform.dart' as platform;
 import 'rust/frb_generated.dart';
 
-/// Native asset ID for the libsignal library.
-/// Format: package:libsignal/libsignal
+/// The ID the build hook registers the libsignal library under:
+/// package:libsignal/libsignal
 ///
-/// When the build hook registers a CodeAsset with this ID,
-/// Dart allows loading it via DynamicLibrary.open() with this ID.
+/// Nothing opens a library by its ID: see `tryLoadNativeAsset`.
 const _nativeAssetId = 'package:libsignal/libsignal';
 
 /// Main API class for libsignal.
@@ -61,7 +60,11 @@ const _nativeAssetId = 'package:libsignal/libsignal';
 /// `dart run`, `dart test` and `dart build` run the same build hook (Dart 3.10
 /// or later), so there is nothing to build by hand. `dart pub get` does not run
 /// it.
+<<<<<<< before updating
 class LibSignal {
+=======
+class Libsignal {
+>>>>>>> after updating
   // coverage:ignore-start
   LibSignal._();
   // coverage:ignore-end

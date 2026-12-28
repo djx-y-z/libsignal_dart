@@ -32,6 +32,44 @@
   printed that it had skipped one and ended well, so the warning the `Fuzz`
   workflow has for this never came.
 
+#### Changed
+
+- **copier template adopted: v4.30.1 → v4.32.0** — The update evidence now
+  includes `crate-changelogs.md` for moved registry crates compiled into shipped
+  libraries (`scripts/update_evidence.dart`, `README.md`);
+  `scripts/src/upstream_source.dart` adds their registry directories, with a
+  corresponding test. The update workflows describe that evidence. The patches
+  to `scripts/src/update_changelog.dart` and `.github/workflows/ai-review.yml`
+  are not shown, so their changes are named but not detailed.
+
+  `.github/workflows/web-engines.yml` adds Firefox and Safari browser jobs;
+  `Makefile` lets `make test-web` select Chrome, Firefox or Safari with
+  `WEB_BROWSER`, and clears driver variables so the runner uses the requested
+  browser. `.github/workflows/rerun-unstarted.yml` includes `Web engines`.
+  `scripts/src/check_updates.dart` now tells manual updates to run `make build`
+  before `make test`, so tests do not run against the previous library.
+
+  Both update workflows now check the current branch's `.copier-answers.yml`
+  before proceeding and again before opening a pull request, to avoid proposing
+  an update that merged while the run was working. Their visible changes also
+  revise when older update pull requests are closed. In
+  `.github/workflows/repair-build.yml`, an agent's disagreement with the
+  generated-bindings measurement now leads to `needs-decision`; the summary
+  distinguishes the generated Dart API. The repair prompt also describes checks
+  beyond its local list and the limits of repository-root searches into
+  `.agent-scratch/`.
+
+  Several files remain conflicted, not adopted:
+  `.claude/skills/frb-patterns/SKILL.md` offers async callback guidance and
+  secret disposal; `.claude/skills/update-libsignal/SKILL.md` offers
+  crate-changelog evidence guidance; `.github/rulesets/README.md` adds
+  browser-check and bypass notes; `CLAUDE.md` adds browser and release guidance;
+  `CONTRIBUTING.md` offers updated contribution and upstream-update
+  instructions; and `SECURITY.md` offers load-time search-path guidance.
+  `lib/src/libsignal.dart` is also conflicted: the template side renames
+  `LibSignal` to `Libsignal`, as do the corresponding references in the
+  conflicted platform tests.
+
 ## [9.1.1] - 2026-12-27
 
 ### For Users
