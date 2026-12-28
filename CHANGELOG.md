@@ -19,6 +19,21 @@
   the envelope's first MAC. The `Fuzz` workflow takes the new targets from
   `rust/fuzz/Cargo.toml` by itself.
 
+#### Changed
+
+- **copier template adopted: v4.30.1 → v4.32.0** — the crate's browser tests
+  run in Firefox and in Safari too: a new workflow, `Web engines`, on changes
+  to `rust/` or the `Makefile`, and by hand
+  `make test-web WEB_BROWSER=firefox`. That target now runs the browser it
+  names, whatever driver the environment holds. The agents of a libsignal
+  update see more of it. The writer of its CHANGELOG entry gets longer patches,
+  and of the crates that moved what their own changelogs say
+  (`crate-changelogs.md` in the evidence). The review gets that evidence and
+  how `rust/Cargo.lock` moved since the last release, and has to name what it
+  could not check. A repair that widens the API by its own account waits for a
+  person. The update workflows open nothing `main` already has, and close the
+  pull requests it has made pointless.
+
 #### Fixed
 
 - **Three older fuzz targets get past their first check** (`rust/fuzz/`) — in a

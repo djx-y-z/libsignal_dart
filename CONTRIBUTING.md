@@ -298,7 +298,9 @@ Before submitting:
 - [ ] Both documentation gates pass (`make doc`, `make rust-doc`) — they BLOCK in CI
 - [ ] If a `cfg(target_arch = "wasm32")` branch changed, `make test-web` passes
       (nothing else runs the crate's own browser tests, and it needs a
-      chromedriver: `make test-web CHROMEDRIVER=/path/to/chromedriver`)
+      chromedriver: `make test-web CHROMEDRIVER=/path/to/chromedriver`). CI runs
+      them in Firefox and Safari too, and so does `WEB_BROWSER=firefox` or
+      `WEB_BROWSER=safari` here
 - [ ] A new function in `rust/src/api/` has a test in
       `example/integration_test/capabilities/` (`make coverage-example`)
 - [ ] Generated bindings are regenerated and committed, never hand-edited
@@ -396,7 +398,7 @@ needs most often; `make help` lists them all:
 | `make analyze` | Run static analysis |
 | `make doc` | Dartdoc gate — fails on an unresolved doc reference |
 | `make rust-doc` | Rustdoc gate — intra-doc links under `-D warnings` |
-| `make test-web` | Run the crate's browser tests (headless Chrome) |
+| `make test-web` | Run the crate's browser tests (Chrome, or `WEB_BROWSER=firefox` or `safari`) |
 | `make test-example` | Run the integration tests in the example app, on a device — see [Testing in a real app](#testing-in-a-real-app) |
 | `make test-example-web` | The same in a real browser (headless Chrome) |
 | `make drive-example` | The same under `flutter drive`, for profile mode (AOT) |
@@ -625,8 +627,9 @@ decision, and choosing the version number at release time. Nothing it writes
 sets a version.
 
 Whether the API moved is **measured** from the generated bindings rather than
-taken from the agent's own account of it; a disagreement between the two is
-reported on the pull request rather than resolved quietly.
+taken from the agent's own account of it. The bindings are only half of the API,
+though, so where the two disagree the pull request says so and waits for a
+person.
 
 Four labels carry state here, and one of them is a contract:
 
@@ -635,7 +638,7 @@ Four labels carry state here, and one of them is a contract:
 | `codegen-failed` | the bindings do not correspond to this branch's pin. A required check refuses the pull request while it is present, and this workflow is the only thing that removes it. |
 | `compile-failed` | the update workflow's `make rust-check` failed against the new pin before the pull request opened. Older update pull requests stay open while it stands; an agent's commit removes it. |
 | `agent-repaired` | an agent has committed to this branch. |
-| `needs-decision` | the repair widened the public API. Waiting on a person, not on more work. |
+| `needs-decision` | the repair widened the public API, by the bindings or by its own account. Waiting on a person, not on more work. |
 
 `agent-repaired` exists because of something that is not obvious: the repair
 commits with the App token, so its commits are authored by the same bot as the

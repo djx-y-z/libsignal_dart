@@ -195,6 +195,12 @@ would skip reports each of those contexts as passed. `integration / Package (…
 belongs in neither list: it runs on a release only, so it would be skipped on
 every pull request.
 
+`Browser tests (Firefox)` and `Browser tests (Safari)`, from `web-engines.yml`,
+run the crate's browser tests in the engines `test / Test (Linux x86_64)` does
+not. They are not required, and cannot be while that workflow filters its
+`pull_request` trigger by path: one it leaves out reports nothing, and a required
+context with no report holds the pull request forever.
+
 #### Field notes
 
 The `test / ` prefix is part of the context and comes from the **job id** in
