@@ -208,7 +208,7 @@ files are not interchangeable either, since cargo-deny also reports
 ### Step 10: Commit Changes
 
 ```bash
-git add rust/Cargo.toml rust/Cargo.lock rust/src/ lib/src/rust/ \
+git add rust/Cargo.toml rust/Cargo.lock rust/src/ lib/src/ \
   THIRD_PARTY_NOTICES.txt CHANGELOG.md
 git commit -m "fix: adapt for libsignal vX.Y.Z breaking changes"
 ```
@@ -291,7 +291,7 @@ make test
 ### Step 6: Commit Changes
 
 ```bash
-git add rust/Cargo.toml rust/Cargo.lock rust/src/ lib/src/rust/ \
+git add rust/Cargo.toml rust/Cargo.lock rust/src/ lib/src/ \
   THIRD_PARTY_NOTICES.txt .copier-answers.yml README.md CLAUDE.md CHANGELOG.md
 git commit -m "chore(deps): update libsignal to vX.Y.Z"
 git push

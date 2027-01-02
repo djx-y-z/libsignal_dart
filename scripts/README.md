@@ -21,6 +21,7 @@ Development scripts for managing the libsignal Dart package.
 | `verify_frb_pins.dart` | Check that every file names the same flutter_rust_bridge version | `make verify-frb-pins` |
 | `check_template_updates.dart` | Check for new copier template version | `make check-template-updates` |
 | `update_template.dart` | Apply a template update | `make update-template` |
+| `generate_rust_api_web.dart` | List the functions that free an object on the web, from the bindings | `make codegen` |
 | `web_module.dart` | Install and check the web module committed in `wasm/` | `make fetch-web`, `make verify-web`, `make verify-web-release`, `make check-web` |
 | `verify_example_coverage.dart` | Fail on a bridged function the example's integration tests never call | `make verify-example-coverage` |
 | `verify_example_library.dart` | Check the integration tests ran on the library they meant to | `make verify-example-library` |
