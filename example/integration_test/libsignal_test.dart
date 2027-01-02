@@ -31,6 +31,7 @@ import 'capabilities/sealed_sender.dart';
 import 'capabilities/security.dart';
 import 'capabilities/sessions.dart';
 import 'capabilities/stores.dart';
+import 'capabilities/tabs.dart';
 import 'support/harness.dart';
 
 void main() => declareCapabilities(
@@ -47,6 +48,7 @@ void main() => declareCapabilities(
     sealedSenderCapabilities();
     errorCapabilities();
     storeCapabilities();
+    tabCapabilities();
     securityCapabilities();
     bridgeCapabilities();
     appCapabilities();

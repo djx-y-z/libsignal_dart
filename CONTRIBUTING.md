@@ -445,6 +445,8 @@ Regenerate after anything in `rust/src/api/` changes — a signature, a type, an
 enum variant, or a doc comment, which flutter_rust_bridge copies into the Dart
 output verbatim. Commit the result: the bindings are checked in, and the runtime
 asserts that its own flutter_rust_bridge version equals the one recorded in them.
+`make codegen` also writes `lib/src/platform/rust_api_web_generated.dart`, a list
+taken from the web bindings. Commit it with them: `make test` compares the two.
 
 Never hand-edit a generated file to fix a build. The next `make codegen` reverts
 it, which turns a red build into a red build nobody can reproduce.
@@ -717,8 +719,9 @@ manifests and `frb_version` in `.copier-answers.yml` — then `make
 setup-frb-codegen` and `make codegen`, which writes the sixth, the bindings. A
 pull request that edits one of the six is wrong by construction, which is why
 Dependabot is told to leave `flutter_rust_bridge` alone. Read `loadWebModule` in
-`lib/src/platform/platform_web.dart` against the new version's own loader too, as
-its comment asks.
+`lib/src/platform/platform_web.dart` against the new version's own loader too, and
+`lib/src/platform/rust_api_web.dart` against `BaseEntrypoint.initImpl`,
+`PortManager` and `BaseLazyPortManager`, as their comments ask.
 
 ## Releasing (two stages)
 

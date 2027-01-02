@@ -1,9 +1,52 @@
 ## [Unreleased]
 
+### For Users
+
+#### ✨ Highlights
+
+- **On the web, two tabs of one site no longer break each other** — nor does a hot
+  restart break the app while you develop it
+- **On the web, a page that was reloaded no longer damages the memory of the new
+  one** — in Chrome it could
+- **libsignal v0.110.0** — unchanged this release
+- **libsignal_frb v9.0.1** — Rust FFI bindings, unchanged this release
+
+#### Fixed
+
+- **On the web, the calls to your stores stay in their own tab** — an operation that
+  is given a store calls it from Rust, through a channel of the browser's that
+  flutter_rust_bridge gave the same name in every tab. So the calls of one tab came to
+  the others as well, which took the addresses in them for addresses in their own
+  memory. With two tabs sending group messages at the same time, at least one of them
+  failed in five runs of five, with *"memory access out of bounds"* or
+  *"unreachable"*, and a sender key record of one tab could reach the store of the
+  other. A tab that had used its stores and then only stood open was damaged too, a
+  little with each call: after another tab had sent 1,050 group messages, it could send
+  none. In development one tab was enough: after a hot restart, no group message went
+  through. This is so in 9.1.1, and all releases since 2.0.0 are built in the same way.
+  The channel now has a random name in each tab, so a tab that still runs an earlier
+  release does not reach one that runs this. An application has nothing to change.
+- **On the web, a page frees only its own objects** — when a page was reloaded, or
+  another page of the site followed it in the same tab, Chrome went on freeing what
+  the old page had left: keys, records, addresses. It did that in the memory of the new
+  page, where other things lie at those addresses, and changed them. Calls then failed
+  or, more rarely, answered with the value of another object, and what your stores were
+  given at that moment could be damaged. This is so in 9.1.1 and earlier, in Chrome and
+  presumably in the browsers that are built on it. Firefox and WebKit, the engine of
+  Safari, were not seen to do it. A page that still runs an earlier release cannot do it
+  to one that runs this. An application has nothing to change.
+- **`LibSignal.init()` may be called again while it is still running** — one of the two
+  calls failed, on every platform. Two widgets that are built together make two such
+  calls when each calls `init()`. Each call now loads the library for itself, and all
+  of them are done as soon as one has succeeded.
+
 ### For Contributors
 
 #### Added
 
+- **A test that no other tab gets the calls to the stores**
+  (`example/integration_test/capabilities/tabs.dart`) — it listens on the channels that
+  flutter_rust_bridge would use while a group message is sent.
 - **The seven parsers that had no fuzz target have one** (`rust/fuzz/`,
   `SECURITY.md`) — `SenderKeyMessage`, `SenderKeyDistributionMessage` and
   `PlaintextContent` join the `messages` target, and three targets are new:
@@ -21,6 +64,13 @@
 
 #### Changed
 
+- **copier template adopted: v4.33.0 → v4.34.0** — the three fixes under *For Users*
+  come with it. `make codegen` also writes
+  `lib/src/platform/rust_api_web_generated.dart`, the functions that free an object, one
+  for each type that Rust hands out, and `make test` compares that list with the
+  bindings. The app tests call `init()` twice at once before every capability, and on
+  the web they first let two downloads hang. The native build refuses a web module that
+  Safari 15.0 to 16.3 cannot run.
 - **copier template adopted: v4.32.0 → v4.33.0** — Template-update PRs now
   identify changed files the package ships, or say when none changed. In
   `scripts/src/update_template.dart`, `pathsThatShip` selects `lib/`, `hook/`,
