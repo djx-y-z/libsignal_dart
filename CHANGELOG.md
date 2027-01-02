@@ -9,7 +9,7 @@
 - **On the web, a page that was reloaded no longer damages the memory of the new
   one** — in Chrome it could
 - **libsignal v0.110.0** — unchanged this release
-- **libsignal_frb v9.0.1** — Rust FFI bindings, unchanged this release
+- **libsignal_frb v9.0.2** — Rust FFI bindings
 
 #### Fixed
 
